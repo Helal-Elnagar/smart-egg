@@ -1,0 +1,13 @@
+<?php
+
+namespace Modules\Dashboard\Http\Requests\{{MODEL}};
+
+use App\Http\Requests\BasicAdminRequest;
+
+class {{MODEL}}UpdateRequest extends BasicAdminRequest
+{
+    public function rules(): array
+    {
+        return {{RULES}};
+    }
+}

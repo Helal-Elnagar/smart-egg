@@ -1,0 +1,81 @@
+<?php
+
+namespace Modules\Wallet\Models;
+
+use App\Models\User;
+use App\Traits\LogsLocalizedActivity;
+use App\Traits\Searchable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Modules\Wallet\Enums\TransactionStatus;
+use Modules\Wallet\Enums\TransactionType;
+
+class Transaction extends Model
+{
+    use HasFactory, LogsLocalizedActivity, Searchable;
+
+    protected $fillable = [
+        'user_id',
+        'reference',
+        'type',
+        'status',
+        'amount',
+        'balance_before',
+        'balance_after',
+        'description',
+    ];
+
+    protected $casts = [
+        'type' => TransactionType::class,
+        'status' => TransactionStatus::class,
+        'amount' => 'decimal:2',
+        'balance_before' => 'decimal:2',
+        'balance_after' => 'decimal:2',
+    ];
+
+    /**
+     * Searchable trait configuration
+     */
+    protected $searchableFields = ['type', 'status'];
+
+    protected $sortableColumns = ['id', 'reference', 'amount', 'status', 'type', 'created_at'];
+
+    protected $searchDateField = 'created_at';
+
+    /**
+     * Get filterable fields
+     */
+    protected $filterableFields = ['user_id', 'type', 'status', 'reference'];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function scopePending($query)
+    {
+        return $query->where('status', TransactionStatus::PENDING);
+    }
+
+    public function scopeCompleted($query)
+    {
+        return $query->where('status', TransactionStatus::COMPLETED);
+    }
+
+    public function scopeFailed($query)
+    {
+        return $query->where('status', TransactionStatus::FAILED);
+    }
+
+    public function scopeOfType($query, TransactionType $type)
+    {
+        return $query->where('type', $type);
+    }
+
+    protected static function booted()
+    {
+        static::creating(function ($transaction) {
+            $transaction->reference = 'TXN-'.strtoupper(uniqid());
+        });
+    }
+}

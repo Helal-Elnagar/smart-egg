@@ -1,0 +1,142 @@
+<?php
+
+namespace Modules\Admin\App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Modules\Setting\Models\Setting;
+
+class DashboardController extends Controller
+{
+    public function index()
+    {
+        $stats = [
+            'users' => 1250,
+            'messages' => 45,
+            'payments' => 234,
+            'admins' => 12,
+            'groups' => 8,
+            'pages' => 15,
+            'notifications' => 23,
+            'revenue' => 45678,
+        ];
+
+        return view('admin::index', compact('stats'));
+    }
+
+    public function forms()
+    {
+        return view('admin::examples.forms');
+    }
+
+    public function tables()
+    {
+        return view('admin::examples.tables');
+    }
+
+    public function modals()
+    {
+        return view('admin::examples.modals');
+    }
+
+    public function toasters()
+    {
+        return view('admin::examples.toasters');
+    }
+
+    public function payments()
+    {
+        return view('admin::payments');
+    }
+
+    public function contact()
+    {
+        return view('admin::contact');
+    }
+
+    public function settings()
+    {
+        $settingsData = Setting::all()->pluck('value', 'key')->toArray();
+
+        return view('admin::settings', compact('settingsData'));
+    }
+
+    public function settingsUpdate()
+    {
+        $data = request()->except(['_token', '_method']);
+
+        $firebaseKeys = [
+            'firebase_project_id',
+            'firebase_api_key',
+            'firebase_auth_domain',
+            'firebase_storage_bucket',
+            'firebase_messaging_sender_id',
+            'firebase_app_id',
+            'firebase_vapid_key',
+            'firebase_service_account_json',
+        ];
+        if (! config('firebase.show_settings_in_dashboard')) {
+            $submittedFirebaseKeys = array_intersect(array_keys($data), $firebaseKeys);
+            if (! empty($submittedFirebaseKeys)) {
+                foreach ($submittedFirebaseKeys as $key) {
+                    unset($data[$key]);
+                }
+                noty()->warning(__('You do not have permission to modify Firebase settings'));
+            }
+        }
+
+        if (request()->has('logo') || request()->has('favicon') || request()->has('footer_logo') || request()->has('login_background')) {
+            $fileFields = ['logo', 'favicon', 'footer_logo', 'login_background'];
+            foreach ($fileFields as $field) {
+                if (request()->hasFile($field)) {
+                    $file = request()->file($field);
+                    $path = $file->store('settings', 'public');
+                    $data[$field] = $path;
+                }
+            }
+        }
+
+        foreach ($data as $key => $value) {
+            Setting::updateOrCreate(
+                ['key' => $key],
+                ['value' => is_array($value) ? json_encode($value) : $value]
+            );
+        }
+
+        clear_settings_cache();
+        noty()->success('تم التعديل بنجاح');
+
+        return to_route('dashboard.settings');
+    }
+
+    public function toggleBoolean(string $model, int $id, string $field, ?string $module = null)
+    {
+        $class = $module
+            ? "Modules\\$module\\Models\\$model"
+            : "App\\Models\\$model";
+
+        if (! class_exists($class)) {
+            noty()->error(__('Model not found'));
+
+            return back();
+        }
+
+        $record = $class::find($id);
+        if (! $record) {
+            noty()->error(__('Record not found'));
+
+            return back();
+        }
+
+        if (! array_key_exists($field, $record->getAttributes())) {
+            noty()->error(__('Field not found'));
+
+            return back();
+        }
+
+        $current = (bool) $record->{$field};
+        $record->update([$field => ! $current]);
+        noty()->success(__('Updated successfully'));
+
+        return back();
+    }
+}

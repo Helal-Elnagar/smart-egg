@@ -1,0 +1,132 @@
+@extends('dashboard::layouts.master')
+
+@section('title', __('Transaction Details'))
+
+@section('breadcrumb')
+    <li class="breadcrumb-item"><a href="{{ route('wallet.transactions.index') }}">{{ __('Transactions') }}</a></li>
+    <li class="breadcrumb-item active">{{ __('Details') }}</li>
+@endsection
+
+@section('content')
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{{ __('Transaction Details') }}</h5>
+                <a href="{{ route('wallet.transactions.index') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    {{ __('Back to List') }}
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">{{ __('Reference') }}</label>
+                        <div class="fw-bold">
+                            <code class="fs-5">{{ $transaction->reference }}</code>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">{{ __('Status') }}</label>
+                        <div>
+                            <span class="badge bg-{{ $transaction->status->color() }} fs-6">
+                                {{ $transaction->status->label() }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">{{ __('User') }}</label>
+                        <div class="fw-bold">{{ $transaction->user?->name }}</div>
+                        <small class="text-muted">{{ __('ID') }}: {{ $transaction->user_id }}</small>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">{{ __('Type') }}</label>
+                        <div>
+                            @php
+                                $typeColors = [
+                                    'deposit' => 'success',
+                                    'withdrawal' => 'warning',
+                                    'transfer' => 'info',
+                                    'payment' => 'primary',
+                                    'refund' => 'secondary'
+                                ];
+                                $typeColor = $typeColors[$transaction->type->value] ?? 'secondary';
+                            @endphp
+                            <span class="badge bg-{{ $typeColor }} fs-6">
+                                {{ $transaction->type->label() }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label text-muted">{{ __('Amount') }}</label>
+                        <div class="fs-4 fw-bold">
+                            @if($transaction->type->isCredit())
+                                <span class="text-success">+{{ number_format($transaction->amount, 2) }}</span>
+                            @else
+                                <span class="text-danger">-{{ number_format($transaction->amount, 2) }}</span>
+                            @endif
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label text-muted">{{ __('Balance Before') }}</label>
+                        <div class="fs-5 fw-bold">{{ number_format($transaction->balance_before, 2) }}</div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label text-muted">{{ __('Balance After') }}</label>
+                        <div class="fs-5 fw-bold text-primary">{{ number_format($transaction->balance_after, 2) }}</div>
+                    </div>
+                    
+                    @if($transaction->description)
+                    <div class="col-12">
+                        <label class="form-label text-muted">{{ __('Description') }}</label>
+                        <div class="alert alert-light">{{ $transaction->description }}</div>
+                    </div>
+                    @endif
+                    
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">{{ __('Created At') }}</label>
+                        <div class="fw-bold">{{ $transaction->created_at->format('Y-m-d H:i:s') }}</div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">{{ __('Updated At') }}</label>
+                        <div class="fw-bold">{{ $transaction->updated_at->format('Y-m-d H:i:s') }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h6 class="mb-0">{{ __('User Information') }}</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label text-muted small">{{ __('Name') }}</label>
+                    <div class="fw-bold">{{ $transaction->user?->name }}</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small">{{ __('Email') }}</label>
+                    <div>{{ $transaction->user?->email }}</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small">{{ __('Phone') }}</label>
+                    <div>{{ $transaction->user?->phone }}</div>
+                </div>
+                <div>
+                    <label class="form-label text-muted small">{{ __('Current Balance') }}</label>
+                    <div class="fs-5 fw-bold text-success">{{ number_format($transaction->user?->balance ?? 0, 2) }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection

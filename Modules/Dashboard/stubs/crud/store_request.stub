@@ -1,0 +1,13 @@
+<?php
+
+namespace Modules\Dashboard\Http\Requests\{{MODEL}};
+
+use App\Http\Requests\BasicAdminRequest;
+
+class {{MODEL}}StoreRequest extends BasicAdminRequest
+{
+    public function rules(): array
+    {
+        return {{RULES}};
+    }
+}

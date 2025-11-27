@@ -1,0 +1,82 @@
+@extends('dashboard::layouts.master')
+
+@section('title', __('{{MESSAGE_KEY}}.title'))
+
+@section('content')
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">@lang('{{MESSAGE_KEY}}.title')</h5>
+            <a href="{{ route('dashboard.{{ROUTE_PREFIX}}.create') }}" class="btn btn-primary">@lang('global.create')</a>
+        </div>
+        <div class="card-body">
+            @php
+                $statusOptions = [
+                    ['value' => '', 'label' => 'الكل'],
+                ];
+            @endphp
+            @include('dashboard::shared.filters', [
+                'prefix' => '{{ROUTE_PREFIX}}',
+                'statusOptions' => $statusOptions,
+                'extraFilters' => [],
+                'showPerPage' => false,
+            ])
+            <div id="table-container">
+                @include('dashboard::{{ROUTE_PREFIX}}.partials.table', ['items' => $items])
+            </div>
+        </div>
+    </div>
+@endsection
+
+@push('scripts')
+    @include('dashboard::shared.confirm_modals')
+    @include('dashboard::shared.delete_js')
+    <script>
+      (function(){
+        const route = @json(route('dashboard.{{ROUTE_PREFIX}}.index'));
+        const wrapperSel = '#table-container';
+        const $wrapper = document.querySelector(wrapperSel);
+        const $search = document.getElementById('{{ROUTE_PREFIX}}-search');
+        const $status = document.getElementById('{{ROUTE_PREFIX}}-status');
+        const $dateFrom = document.getElementById('{{ROUTE_PREFIX}}-date-from');
+        const $dateTo = document.getElementById('{{ROUTE_PREFIX}}-date-to');
+        const $perPage = document.getElementById('{{ROUTE_PREFIX}}-per-page');
+        let page = 1, sortBy = 'id', sortDir = 'desc';
+
+        function buildQuery(){
+          const p = new URLSearchParams();
+          const q = $search?.value?.trim(); if(q) p.set('q', q);
+          const s = $status?.value; if(s!==undefined) p.set('status', s);
+          const df = $dateFrom?.value; if(df) p.set('date_from', df);
+          const dt = $dateTo?.value; if(dt) p.set('date_to', dt);
+          p.set('sort_by', sortBy); p.set('sort_dir', sortDir);
+          if ($perPage?.value) p.set('per_page', $perPage.value);
+          p.set('page', page);
+          return p.toString();
+        }
+
+        async function refresh(){
+          const res = await fetch(route + '?' + buildQuery(), { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+          const json = await res.json();
+          $wrapper.innerHTML = json.html;
+        }
+
+        const dm = new DeleteManager({
+          baseUrl: route,
+          bulkUrl: route,
+          wrapperSelector: wrapperSel,
+          selectAllId: '#select-all',
+          rowCheckboxClass: '.row-select',
+          deleteOneBtnClass: '.delete-one-btn',
+          bulkDeleteBtnId: '#bulk-delete-btn',
+          refreshFn: refresh,
+          singleModalId: '#deleteOneModal',
+          bulkModalId: '#deleteAllModal',
+          singleConfirmId: '#confirmDeleteOne',
+          bulkConfirmId: '#confirmDeleteAll'
+        });
+        dm.attach();
+
+        [$search, $status, $dateFrom, $dateTo, $perPage].forEach(el => el && el.addEventListener('change', () => { page = 1; refresh(); }));
+      })();
+    </script>
+@endpush

@@ -1,0 +1,17 @@
+{
+    "User": true,
+    "Cities": true,
+    "Setting": true,
+    "Dashboard": true,
+    "Product": true,
+    "Order": true,
+    "Cart": true,
+    "Coupon": true,
+    "Delivery": true,
+    "Category": true,
+    "Wallet": true,
+    "Landing": true,
+    "Content": true,
+    "Notification": true,
+    "Admin": true
+}

@@ -1,0 +1,169 @@
+<?php
+
+namespace Modules\Order\App\Http\Controllers\admin;
+
+use App\Http\Controllers\Controller;
+use App\Traits\HasDataTable;
+use Illuminate\Http\Request;
+use Modules\Coupon\Models\Coupon;
+use Modules\Order\App\Http\Requests\Order\StoreRequest;
+use Modules\Order\App\Http\Requests\Order\UpdateRequest;
+use Modules\Order\Enums\OrderStatus;
+use Modules\Order\Enums\PaymentMethod;
+use Modules\Order\Models\Order;
+use Modules\Order\Models\OrderItem;
+use Modules\Product\Models\Product;
+
+class OrderController extends Controller
+{
+    use HasDataTable;
+
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        return $this->handleDataTableRequest(
+            $request,
+            Order::class,
+            'order::orders.partials.table',
+            'items',
+            ['user', 'coupon', 'orderItems'] // Eager load relationships
+        );
+    }
+
+    /**
+     * change order status.
+     */
+    public function update(Request $request, $id)
+    {
+        if (! $request->has('status') || $request->status === null) {
+            return response()->json([
+                'ok' => false,
+                'message' => __('Order Status Required'),
+            ], 422);
+        }
+
+        if (! OrderStatus::isValid($request->status)) {
+            return response()->json([
+                'ok' => false,
+                'message' => __('Invalid Order Status'),
+            ], 422);
+        }
+
+        $item = Order::find($id);
+        if (! $item) {
+            return response()->json([
+                'ok' => false,
+                'message' => __('Order Not Found'),
+            ], 404);
+        }
+
+        $updateData = ['status' => $request->status];
+
+        if (in_array($request->status, ['delivered', 'completed', 'refunded']) && ! $item->paid_at) {
+            $updateData['paid_at'] = now();
+        }
+
+        $item->update($updateData);
+
+        return response()->json([
+            'ok' => true,
+            'message' => __('Order Status Updated Successfully'),
+        ]);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show($id)
+    {
+        $item = Order::with(['user', 'coupon', 'orderItems.product'])->findOrFail($id);
+
+        return view('order::orders.show', compact('item'));
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Order $order)
+    {
+        return $this->handleDelete($order->id, Order::class);
+    }
+
+    /**
+     * Bulk destroy orders
+     */
+    public function bulkDestroy(Request $request)
+    {
+        return $this->handleBulkDelete($request, Order::class);
+    }
+
+    /**
+     * Get list of delivery users (for modal dropdown)
+     */
+    public function deliveryUsers()
+    {
+        try {
+            $users = \App\Models\User::where('type', 'delivery')
+                ->select('id', 'name')
+                ->where('accept_orders', 1)
+                ->get();
+
+            return response()->json([
+                'ok' => true,
+                'data' => $users
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'ok' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Assign delivery person to an order
+     */
+    public function assignDelivery(Request $request, $id)
+    {
+        try {
+            $order = Order::findOrFail($id);
+            $deliveryUserId = $request->input('delivery_user_id');
+
+            if (!$deliveryUserId) {
+                return response()->json(['success' => false, 'message' => 'يرجى اختيار مندوب التوصيل'], 400);
+            }
+
+            $deliveryUser = \App\Models\User::where('id', $deliveryUserId)
+                ->where('type', 'delivery')
+                ->first();
+
+            if (!$deliveryUser) {
+                return response()->json(['success' => false, 'message' => 'مندوب التوصيل غير موجود أو غير صحيح'], 400);
+            }
+
+            $order->delivery_id = $deliveryUserId;
+            $order->status = OrderStatus::ASSIGNED_TO_DELIVERY;
+            $order->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'تم تعيين مندوب التوصيل بنجاح',
+                'delivery_id' => $order->delivery_id,
+                'status' => $order->status->value,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'حدث خطأ أثناء تعيين مندوب التوصيل: ' . $e->getMessage()], 500);
+        }
+    }
+
+    // /** Show form for creating new order
+    // public function create() {...}
+    // /** Show form for editing order
+    // public function edit($id) {...}
+    // /** Store new order
+    // public function store(StoreRequest $request) {...}
+    // /** Update order
+    // public function update(UpdateRequest $request, $id) {...}
+}
