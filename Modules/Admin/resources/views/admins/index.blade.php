@@ -40,7 +40,7 @@
         ]
     ]"
 >
-    @include('dashboard::admins.partials.table', ['admins' => $admins])
+    @include('admin::admins.partials.table', ['admins' => $admins])
 </x-dashboard::data-table>
 @endsection
 

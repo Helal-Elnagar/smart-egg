@@ -14,10 +14,9 @@ Route::prefix('tasawk')->group(function () {
         ]);
 
     Route::get('forgot-password', [AuthController::class, 'forgotPassword'])->name('login.forgot');
-    Route::post('forgot-password', [AuthController::class, 'sendResetOtp'])->name('login.forgot.send');
-    Route::get('verify-otp', [AuthController::class, 'verifyOtpForm'])->name('login.verify');
-    Route::post('verify-otp', [AuthController::class, 'verifyOtp'])->name('login.verify.perform');
-    Route::get('reset-password', [AuthController::class, 'resetPasswordForm'])->name('login.reset');
+    Route::post('forgot-password', [AuthController::class, 'sendResetLink'])->name('login.forgot.send');
+    Route::get('forgot-password/sent', [AuthController::class, 'forgotPasswordSent'])->name('login.forgot.sent');
+    Route::get('reset-password/{token}', [AuthController::class, 'resetPasswordForm'])->name('login.reset');
     Route::post('reset-password', [AuthController::class, 'resetPassword'])->name('login.reset.perform');
 });
 

@@ -2,6 +2,7 @@
 
 namespace Modules\Admin\Services;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Modules\Admin\Repositories\AdminRepository;
 
@@ -24,8 +25,33 @@ class AdminService
     {
         $admin = $this->adminRepository->getAdminByEmail($credentials['email']);
 
+        if ($admin) {
+            $lockKey = 'admin_login_lock:'.$admin->id;
+            if (Cache::has($lockKey)) {
+                noty()->error('تم قفل الحساب مؤقتًا بسبب محاولات تسجيل دخول فاشلة. الرجاء المحاولة لاحقًا');
+
+                return back();
+            }
+        }
+
         if (! Hash::check($credentials['password'], $admin?->password)) {
-            noty()->error('password invalid!');
+            if ($admin) {
+                $attemptKey = 'admin_login_attempts:'.$admin->id;
+                Cache::add($attemptKey, 0, now()->addHours(12));
+                $attempts = Cache::increment($attemptKey);
+
+                if ($attempts >= 10) {
+                    Cache::put('admin_login_lock:'.$admin->id, 'locked', now()->addHours(12)->addMinutes(30));
+                    Cache::forget($attemptKey);
+                    noty()->error('تم قفل الحساب لمدة 12 ساعة، ثم سيعاد فتحه تلقائيًا بعد 30 دقيقة إضافية');
+
+                    return back();
+                }
+
+                noty()->error('كلمة المرور غير صحيحة');
+            } else {
+                noty()->error('كلمة المرور غير صحيحة');
+            }
 
             return back();
         }
@@ -34,6 +60,10 @@ class AdminService
             noty()->error('admin is not active !');
 
             return back();
+        }
+
+        if ($admin) {
+            Cache::forget('admin_login_attempts:'.$admin->id);
         }
 
         auth()->guard('dashboard')->login($admin);

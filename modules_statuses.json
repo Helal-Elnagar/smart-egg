@@ -7,7 +7,7 @@
     "Order": true,
     "Cart": true,
     "Coupon": true,
-    "Delivery": true,
+    "Delivery": false,
     "Category": true,
     "Wallet": true,
     "Landing": true,

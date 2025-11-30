@@ -2,6 +2,7 @@
 
 namespace Modules\Admin\App\Providers;
 
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Nwidart\Modules\Traits\PathNamespace;
@@ -27,6 +28,10 @@ class AdminServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
+
+        ResetPassword::createUrlUsing(function ($user, string $token) {
+            return route('login.reset', ['token' => $token, 'email' => $user->email]);
+        });
     }
 
     /**

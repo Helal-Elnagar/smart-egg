@@ -205,7 +205,7 @@
                             </span>
                             <span class="text">{{ __('Remember Me') }}</span>
                         </label>
-                        <a href="{{ route('login.forgot') }}" class="auth-link">{{ __('Forgot Password') }}</a>
+                        <a href="{{ route('login.forgot') }}" class="auth-link">{{ __('Forgot Password?') }}</a>
                     </div>
 
                     <!-- Submit Button -->

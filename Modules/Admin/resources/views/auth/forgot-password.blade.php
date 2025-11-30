@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
-<html dir="rtl" lang="ar">
+<!DOCTYPE html>
+<html dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}" lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, user-scalable=no"/>
-    <title>لوحة اداره النظام - نسيت كلمة المرور</title>
-    <link rel="shortcut icon" type="img/png" href="{{ asset('dashboard-assets/images/logo.png') }}" />
+    <title>{{ setting('site_name', 'لوحة اداره النظام') }} - {{ __('Forgot Password') }}</title>
+    <link rel="shortcut icon" type="image/x-icon" href="{{ get_image_setting('favicon', asset('dashboard-assets/images/tasawk-logo-light.svg')) }}" />
 
     <!-- CSS Files -->
     <link rel="stylesheet" href="{{ asset('dashboard-assets/css/bootstrap.rtl.min.css') }}" />
@@ -15,15 +15,15 @@
 <body>
     <div class="auth-page">
         <div class="auth-content">
-            <div class="auth-card">
+            <div class="auth-card text-center">
                 <div class="logo-cont">
                     <a href="{{ route('dashboard.index') }}" class="logo">
-                        <img src="{{ get_image_setting('logo') ?? asset('dashboard-assets/images/logo.png') }}" />
+                        <img src="{{ get_image_setting('logo', asset('dashboard-assets/images/tasawk-logo-light.svg')) }}" alt="Logo" />
                     </a>
                 </div>
                 <div class="auth-head">
-                    <h1 class="auth-title">نسيت كلمة المرور</h1>
-                    <p class="text-muted">أدخل بريدك الإلكتروني لإرسال رمز التحقق</p>
+                    <h1 class="auth-title">{{ __('Forgot Password') }}</h1>
+                    <p class="text-muted">{{ __('Enter your email to receive the reset link') }}</p>
                 </div>
 
                 @if ($errors->any())
@@ -44,19 +44,19 @@
                                name="email"
                                class="form-control"
                                required
-                               placeholder="البريد الالكتروني"
-                               title="يرجى إدخال بريد إلكتروني صحيح">
+                               placeholder="{{ __('Email') }}"
+                               title="{{ __('Email') }}">
                         <span class="label-title">
                             <i class="fa-regular fa-envelope"></i>
                         </span>
                     </div>
 
                     <!-- Submit Button -->
-                    <button type="submit" class="form-submit">إرسال الرمز</button>
+                    <button type="submit" class="form-submit">{{ __('Send Link') }}</button>
                 </form>
 
                 <div class="form-line mt-3">
-                    <a href="{{ route('login') }}" class="auth-link">العودة لتسجيل الدخول</a>
+                    <a href="{{ route('login') }}" class="auth-link">{{ __('Back to Login') }}</a>
                 </div>
             </div>
         </div>

@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
-<html dir="rtl" lang="ar">
+<!DOCTYPE html>
+<html dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}" lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, user-scalable=no"/>
-    <title>لوحة اداره النظام - إعادة تعيين كلمة المرور</title>
-    <link rel="shortcut icon" type="img/png" href="{{ asset('dashboard-assets/images/logo.png') }}" />
+    <title>{{ setting('site_name', 'لوحة اداره النظام') }} - {{ __('Reset Password') }}</title>
+    <link rel="shortcut icon" type="image/x-icon" href="{{ get_image_setting('favicon', asset('dashboard-assets/images/tasawk-logo-light.svg')) }}" />
 
     <!-- CSS Files -->
     <link rel="stylesheet" href="{{ asset('dashboard-assets/css/bootstrap.rtl.min.css') }}" />
@@ -15,15 +15,15 @@
 <body>
     <div class="auth-page">
         <div class="auth-content">
-            <div class="auth-card">
+            <div class="auth-card text-center">
                 <div class="logo-cont">
                     <a href="{{ route('dashboard.index') }}" class="logo">
-                        <img src="{{ get_image_setting('logo') ?? asset('dashboard-assets/images/logo.png') }}" />
+                        <img src="{{ get_image_setting('logo', asset('dashboard-assets/images/tasawk-logo-light.svg')) }}" alt="Logo" />
                     </a>
                 </div>
                 <div class="auth-head">
-                    <h1 class="auth-title">إعادة تعيين كلمة المرور</h1>
-                    <p class="text-muted">أدخل كلمة المرور الجديدة</p>
+                    <h1 class="auth-title">{{ __('Reset Password') }}</h1>
+                    <p class="text-muted">{{ __('Enter new password') }}</p>
                 </div>
 
                 @if ($errors->any())
@@ -38,11 +38,8 @@
 
                 <form action="{{ route('login.reset.perform') }}" method="post">
                     @csrf
-                    @if (!empty($email))
-                        <div class="alert alert-info" role="alert" style="margin-bottom: 1rem;">
-                            البريد الإلكتروني: <strong>{{ $email }}</strong> تم التحقق منه
-                        </div>
-                    @endif
+                    <input type="hidden" name="email" value="{{ $email ?? '' }}">
+                    <input type="hidden" name="token" value="{{ $token ?? '' }}">
 
                     <!-- Password Field -->
                     <div class="form-group">
@@ -53,7 +50,7 @@
                                name="password"
                                class="form-control"
                                required
-                               placeholder="كلمة المرور الجديدة"
+                               placeholder="{{ __('New Password') }}"
                                style="text-transform: none;">
                         <span class="label-title">
                             <i class="fa-solid fa-beat-fade fa-lock"></i>
@@ -66,7 +63,7 @@
                                name="password_confirmation"
                                class="form-control"
                                required
-                               placeholder="تأكيد كلمة المرور"
+                               placeholder="{{ __('Confirm Password') }}"
                                style="text-transform: none;">
                         <span class="label-title">
                             <i class="fa-solid fa-beat-fade fa-lock"></i>
@@ -74,11 +71,11 @@
                     </div>
 
                     <!-- Submit Button -->
-                    <button type="submit" class="form-submit">تحديث كلمة المرور</button>
+                    <button type="submit" class="form-submit">{{ __('Update Password') }}</button>
                 </form>
 
                 <div class="form-line mt-3">
-                    <a href="{{ route('login.verify', ['email' => $email]) }}" class="auth-link">العودة لصفحة التحقق</a>
+                    <a href="{{ route('login') }}" class="auth-link">{{ __('Back to Login') }}</a>
                 </div>
             </div>
         </div>
