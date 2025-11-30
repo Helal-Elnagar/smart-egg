@@ -14,7 +14,7 @@
             <a href="{{ route('dashboard.categories.index') }}" class="btn btn-outline-secondary">{{ __('Back') }}</a>
         </div>
         <div class="card-body">
-            <form id="category_form" class="needs-validation" novalidate action="{{ route('dashboard.categories.store') }}" method="post" enctype="multipart/form-data">
+            <form id="category_form" data-validate="true" novalidate action="{{ route('dashboard.categories.store') }}" method="post" enctype="multipart/form-data">
                 @csrf
                 <div class="row g-3">
                     <div class="col-md-6">
@@ -27,6 +27,7 @@
                             value="{{ old('name.ar') }}"
                             maxlength="191"
                             required
+                            data-rules="required|maxLength:191"
                         >
                         <div id="name_ar_error" class="invalid-feedback">
                             @error('name.ar'){{ $message }}@enderror
@@ -42,6 +43,7 @@
                             value="{{ old('name.en') }}"
                             maxlength="191"
                             required
+                            data-rules="required|maxLength:191"
                         >
                         <div id="name_en_error" class="invalid-feedback">
                             @error('name.en'){{ $message }}@enderror
@@ -67,14 +69,13 @@
                             :required="true"
                         />
                     </div>
-                    <div class="col-12">
-                        <button class="btn btn-primary" type="submit">
-                            <i class="bi bi-check-circle me-1"></i> {{ __('Save') }}
-                        </button>
-                    </div>
+                <div class="col-12">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi bi-check-circle me-1"></i> {{ __('Save') }}
+                    </button>
+                </div>
                 </div>
             </form>
         </div>
     </div>
 @endsection
-

@@ -71,6 +71,7 @@ Route::prefix('tasawk')->middleware(['auth:dashboard', \Modules\Dashboard\App\Ht
         Route::delete('/{id}', [CityController::class, 'destroy'])->name('destroy');
         // JSON endpoint for regions by country (dependent dropdowns)
         Route::get('/regions', [CityController::class, 'regions'])->name('regions');
+        Route::get('/region-by-city', [CityController::class, 'regionByCity'])->name('regionByCity');
     });
 
     // Country

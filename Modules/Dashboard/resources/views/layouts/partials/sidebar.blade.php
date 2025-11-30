@@ -70,8 +70,8 @@
             @endif
 
             <!-- People Section: Admins, Users, Delivery -->
-            @php($peopleActive = request()->routeIs('dashboard.admins.*') || request()->routeIs('dashboard.users.*') || request()->routeIs('delivery.deliveries.*'))
-            @php($peopleVisible = \Illuminate\Support\Facades\Route::has('dashboard.admins.index') || \Illuminate\Support\Facades\Route::has('dashboard.users.index') || (\Illuminate\Support\Facades\Route::has('delivery.deliveries.index') && (class_exists('Nwidart\\Modules\\Facades\\Module') ? Nwidart\Modules\Facades\Module::isEnabled('Delivery') : false)))
+            @php($peopleActive = request()->routeIs('dashboard.admins.*') || request()->routeIs('dashboard.users.*') || request()->routeIs('delivery.deliveries.*') || request()->routeIs('dashboard.suppliers.*'))
+            @php($peopleVisible = \Illuminate\Support\Facades\Route::has('dashboard.admins.index') || \Illuminate\Support\Facades\Route::has('dashboard.users.index') || \Illuminate\Support\Facades\Route::has('dashboard.suppliers.index') || (\Illuminate\Support\Facades\Route::has('delivery.deliveries.index') && (class_exists('Nwidart\\Modules\\Facades\\Module') ? Nwidart\Modules\Facades\Module::isEnabled('Delivery') : false)))
             @if($peopleVisible)
             <li class="nav-item">
                 <button class="nav-link text-white w-100 d-flex justify-content-between align-items-center {{ $peopleActive ? 'bg-white bg-opacity-10 rounded' : '' }}" type="button" data-bs-toggle="collapse" data-bs-target="#secPeople" aria-expanded="{{ $peopleActive ? 'true' : 'false' }}" aria-controls="secPeople">
@@ -86,6 +86,16 @@
                             <a href="{{ route('dashboard.admins.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.admins.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
                                 <i class="bi bi-person-badge"></i>
                                 <span class="me-2">@lang('Admins')</span>
+                            </a>
+                        </li>
+                        @endrouteExists
+                        @endcanViewResource
+                        @canViewResource('suppliers')
+                        @routeExists('dashboard.suppliers.index')
+                        <li class="nav-item">
+                            <a href="{{ route('dashboard.suppliers.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.suppliers.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-briefcase"></i>
+                                <span class="me-2">@lang('Suppliers')</span>
                             </a>
                         </li>
                         @endrouteExists

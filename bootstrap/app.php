@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ForceHttps;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,15 +18,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Apply SetLocale middleware globally to all web routes
-        $middleware->web(append: [
+        // Apply SetLocale and ForceHttps globally to all web routes
+        $middleware->web(prepend: [
+            ForceHttps::class,
+        ], append: [
             SetLocale::class,
-            
         ]);
 
-          $middleware->api(append: [
-        SetLocale::class,
-    ]);
+        $middleware->api(append: [
+            SetLocale::class,
+        ]);
 
         // Register middleware aliases
         $middleware->alias([

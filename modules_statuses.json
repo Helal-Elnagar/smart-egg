@@ -13,5 +13,6 @@
     "Landing": true,
     "Content": true,
     "Notification": true,
-    "Admin": true
+    "Admin": true,
+    "Supplier": true
 }

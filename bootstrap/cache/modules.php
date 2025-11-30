@@ -12,8 +12,9 @@
     8 => 'Modules\\Order\\Providers\\OrderServiceProvider',
     9 => 'Modules\\Product\\Providers\\ProductServiceProvider',
     10 => 'Modules\\Setting\\Providers\\SettingServiceProvider',
-    11 => 'Modules\\User\\Providers\\UserServiceProvider',
-    12 => 'Modules\\Wallet\\Providers\\WalletServiceProvider',
+    11 => 'Modules\\Supplier\\Providers\\SupplierServiceProvider',
+    12 => 'Modules\\User\\Providers\\UserServiceProvider',
+    13 => 'Modules\\Wallet\\Providers\\WalletServiceProvider',
   ),
   'eager' => 
   array (
@@ -28,8 +29,9 @@
     8 => 'Modules\\Order\\Providers\\OrderServiceProvider',
     9 => 'Modules\\Product\\Providers\\ProductServiceProvider',
     10 => 'Modules\\Setting\\Providers\\SettingServiceProvider',
-    11 => 'Modules\\User\\Providers\\UserServiceProvider',
-    12 => 'Modules\\Wallet\\Providers\\WalletServiceProvider',
+    11 => 'Modules\\Supplier\\Providers\\SupplierServiceProvider',
+    12 => 'Modules\\User\\Providers\\UserServiceProvider',
+    13 => 'Modules\\Wallet\\Providers\\WalletServiceProvider',
   ),
   'deferred' => 
   array (
