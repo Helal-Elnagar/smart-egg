@@ -93,7 +93,30 @@ class CityController extends Controller
 
         return response()->json(['regions' => $regions]);
     }
+
+    public function regionByCity(Request $request)
+    {
+        $cityId = (int) $request->get('city_id');
+        if (! $cityId) {
+            return response()->json(['region' => null]);
+        }
+
+        $locale = app()->getLocale();
+        $city = City::find($cityId);
+        if (! $city || ! $city->region_id) {
+            return response()->json(['region' => null]);
+        }
+
+        $region = Region::find($city->region_id);
+        if (! $region) {
+            return response()->json(['region' => null]);
+        }
+
+        return response()->json([
+            'region' => [
+                'id' => $region->id,
+                'name' => $region->getTranslation('name', $locale),
+            ],
+        ]);
+    }
 }
-
-
-

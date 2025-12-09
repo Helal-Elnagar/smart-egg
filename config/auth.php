@@ -44,6 +44,10 @@ return [
             'driver' => 'session',
             'provider' => 'dashboard',
         ],
+        'supplier' => [
+            'driver' => 'session',
+            'provider' => 'suppliers',
+        ],
     ],
 
     /*
@@ -74,10 +78,10 @@ return [
             'model' => Modules\Admin\Models\Admin::class,
         ],
 
-        // 'users' => [
-        //     'driver' => 'database',
-        //     'table' => 'users',
-        // ],
+        'suppliers' => [
+            'driver' => 'eloquent',
+            'model' => Modules\Supplier\App\Models\Supplier::class,
+        ],
     ],
 
     /*
@@ -108,6 +112,12 @@ return [
         ],
         'dashboard' => [
             'provider' => 'dashboard',
+            'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+        'suppliers' => [
+            'provider' => 'suppliers',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
             'expire' => 60,
             'throttle' => 60,

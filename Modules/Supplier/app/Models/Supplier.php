@@ -1,0 +1,88 @@
+<?php
+
+namespace Modules\Supplier\App\Models;
+
+use App\Traits\HasAutoMedia;
+use App\Traits\HasOtp;
+use App\Traits\Searchable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Spatie\MediaLibrary\HasMedia;
+
+class Supplier extends Authenticatable implements HasMedia
+{
+    use HasAutoMedia, HasFactory, HasOtp, Notifiable, Searchable;
+
+    protected $fillable = [
+        'name',
+        'email',
+        'phone',
+        'password',
+        'account_type',
+        'product_types',
+        'commercial_registration_number',
+        'commercial_issue_date',
+        'commercial_expiry_date',
+
+        'tax_number',
+        'municipality_license_number',
+        'municipality_issue_date',
+        'municipality_expiry_date',
+
+        'region_id',
+        'city_id',
+        'map_location',
+        'bank_name',
+        'beneficiary_name',
+        'account_number',
+        'iban',
+        'review_status',
+        'is_active',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'product_types' => 'array',
+            'commercial_issue_date' => 'date',
+            'commercial_expiry_date' => 'date',
+            'municipality_issue_date' => 'date',
+            'municipality_expiry_date' => 'date',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected array $searchableFields = ['name', 'email', 'phone', 'account_type', 'review_status'];
+
+    protected array $sortableColumns = ['id', 'name', 'email', 'phone', 'account_type', 'review_status', 'is_active', 'created_at'];
+
+    protected string $searchDateField = 'created_at';
+
+    protected array $autoMedia = [
+        'logo' => 'supplier_logo',
+        'commercial_document' => 'supplier_commercial_document',
+        'tax_certificate_image' => 'supplier_tax_certificate',
+        'municipality_license_image' => 'supplier_municipality_license',
+        'phone_ownership_image' => 'supplier_phone_ownership',
+    ];
+
+    protected function generateOtpCode(?int $length = null): string
+    {
+        $length = $length ?? 5;
+
+        if (env('APP_ENV') == 'local') {
+            return str_pad('12345', $length, '0');
+        }
+
+        $min = (int) str_pad('1', $length, '0');
+        $max = (int) str_pad('9', $length, '9');
+
+        return (string) random_int($min, $max);
+    }
+}

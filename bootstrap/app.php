@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Middleware\ForceHttps;
 use App\Http\Middleware\SetLocale;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Modules\Setting\App\Http\Middleware\OptionalSanctumMiddleware;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
@@ -17,15 +20,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Apply SetLocale middleware globally to all web routes
-        $middleware->web(append: [
+        // Apply SetLocale and ForceHttps globally to all web routes
+        $middleware->web(prepend: [
+            ForceHttps::class,
+        ], append: [
             SetLocale::class,
-            
         ]);
 
-          $middleware->api(append: [
-        SetLocale::class,
-    ]);
+        $middleware->api(append: [
+            SetLocale::class,
+        ]);
 
         // Register middleware aliases
         $middleware->alias([
@@ -36,5 +40,15 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Unauthenticated'], 401);
+            }
+
+            if ($request->is('supplier*')) {
+                return redirect()->guest(route('supplier.auth.login'));
+            }
+
+            return redirect()->guest(route('login'));
+        });
     })->create();
