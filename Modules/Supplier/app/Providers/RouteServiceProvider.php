@@ -26,6 +26,7 @@ class RouteServiceProvider extends ServiceProvider
     {
         $this->mapApiRoutes();
         $this->mapWebRoutes();
+        $this->mapSupplierRoutes();
     }
 
     /**
@@ -36,6 +37,14 @@ class RouteServiceProvider extends ServiceProvider
     protected function mapWebRoutes(): void
     {
         Route::middleware('web')->group(module_path($this->name, '/routes/web.php'));
+    }
+
+    protected function mapSupplierRoutes(): void
+    {
+        Route::middleware('web')
+            ->prefix('supplier')
+            ->name('supplier.')
+            ->group(module_path($this->name, '/routes/Supplier.php'));
     }
 
     /**

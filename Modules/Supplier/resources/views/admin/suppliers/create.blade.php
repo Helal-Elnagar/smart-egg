@@ -15,33 +15,34 @@
     </div>
     <div class="card-body">
         
-        <form id="supplier_form" data-validate novalidate action="{{ route('dashboard.suppliers.store') }}" method="post" enctype="multipart/form-data">
+        <form id="supplier_form" data-validate="true" novalidate action="{{ route('dashboard.suppliers.store') }}" method="post" enctype="multipart/form-data">
             @csrf
             <div class="row g-3">
         <div class="col-md-4">
             <label class="form-label">{{ __('Name') }}</label>
-            <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" required data-rules="required|minLength:2|maxLength:255">
+            <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" placeholder="{{ __('مثال: مؤسسة اليمامة') }}" required data-rules="required|minLength:2|maxLength:255">
             <div class="invalid-feedback">@error('name'){{ $message }}@enderror</div>
         </div>
         <div class="col-md-4">
             <label class="form-label">{{ __('Email') }}</label>
-            <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required data-rules="required|email|maxLength:255">
+            <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" placeholder="{{ __('مثال: name@example.com') }}" required data-rules="required|email|maxLength:255">
             <div class="invalid-feedback">@error('email'){{ $message }}@enderror</div>
         </div>
         <div class="col-md-4">
             <label class="form-label">{{ __('Phone') }}</label>
-            <input type="text" name="phone" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone') }}" required data-rules="required|saudiMobile">
+            <input type="text" name="phone" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone') }}" placeholder="{{ __('مثال: 05XXXXXXXX') }}" required data-rules="required|saudiMobile">
             <div class="invalid-feedback">@error('phone'){{ $message }}@enderror</div>
         </div>
 
         <div class="col-md-4">
             <label class="form-label">{{ __('Password') }}</label>
-            <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" autocomplete="new-password" required data-rules="required|minLength:8">
+            <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" autocomplete="new-password" placeholder="{{ __('8 أحرف على الأقل') }}" required data-rules="required|minLength:8">
             <div class="invalid-feedback">@error('password'){{ $message }}@enderror</div>
         </div>
         <div class="col-md-4">
             <label class="form-label">{{ __('Account Type') }}</label>
             <select name="account_type" class="form-select @error('account_type') is-invalid @enderror" required data-rules="required|inList:farm,factory,supplier">
+                <option value="">{{ __('Select') }}</option>
                 @foreach($accountTypes as $t)
                     <option value="{{ $t }}" {{ old('account_type') == $t ? 'selected' : '' }}>{{ __($t) }}</option>
                 @endforeach
@@ -71,7 +72,7 @@
 
         <div class="col-md-4">
             <label class="form-label">{{ __('Commercial Registration Number') }}</label>
-            <input type="text" name="commercial_registration_number" class="form-control @error('commercial_registration_number') is-invalid @enderror" value="{{ old('commercial_registration_number') }}" data-rules="regex:^\\d{10}$">
+            <input type="text" name="commercial_registration_number" class="form-control @error('commercial_registration_number') is-invalid @enderror" value="{{ old('commercial_registration_number') }}" placeholder="{{ __('10 أرقام (مثال: 1234567890)') }}" data-rules="saudiCR">
             <div class="invalid-feedback">@error('commercial_registration_number'){{ $message }}@enderror</div>
         </div>
         <div class="col-md-4">
@@ -81,7 +82,7 @@
         </div>
         <div class="col-md-4">
             <label class="form-label">{{ __('Commercial Expiry Date') }}</label>
-            <input type="date" name="commercial_expiry_date" class="form-control @error('commercial_expiry_date') is-invalid @enderror" value="{{ old('commercial_expiry_date') }}" data-rules="afterField:commercial_issue_date">
+            <input type="date" name="commercial_expiry_date" class="form-control @error('commercial_expiry_date') is-invalid @enderror" value="{{ old('commercial_expiry_date') }}" placeholder="{{ __('بعد تاريخ الإصدار') }}" data-rules="afterField:commercial_issue_date">
             <div class="invalid-feedback">@error('commercial_expiry_date'){{ $message }}@enderror</div>
         </div>
         <div class="col-12">
@@ -107,13 +108,13 @@
         </div>
         <div class="col-md-4">
             <label class="form-label">{{ __('Tax Number') }}</label>
-            <input type="text" name="tax_number" class="form-control @error('tax_number') is-invalid @enderror" maxlength="255" value="{{ old('tax_number') }}" data-rules="regex:^3\\d{14}$">
+            <input type="text" name="tax_number" class="form-control @error('tax_number') is-invalid @enderror" maxlength="255" value="{{ old('tax_number') }}" placeholder="{{ __('15 رقماً ويبدأ بـ 3 (مثال: 3XXXXXXXXXXXXXX)') }}" data-rules="saudiVAT">
             <div class="invalid-feedback">@error('tax_number'){{ $message }}@enderror</div>
         </div>
 
         <div class="col-md-4">
             <label class="form-label">{{ __('Municipality License Number') }}</label>
-            <input type="text" name="municipality_license_number" class="form-control @error('municipality_license_number') is-invalid @enderror" maxlength="255" value="{{ old('municipality_license_number') }}" data-rules="regex:^\\d{8,12}$">
+            <input type="text" name="municipality_license_number" class="form-control @error('municipality_license_number') is-invalid @enderror" maxlength="255" value="{{ old('municipality_license_number') }}" placeholder="{{ __('بين 8 و 12 رقماً') }}" data-rules="baladiyaLicense">
             <div class="invalid-feedback">@error('municipality_license_number'){{ $message }}@enderror</div>
         </div>
         <div class="col-md-4">
@@ -123,7 +124,7 @@
         </div>
         <div class="col-md-4">
             <label class="form-label">{{ __('Municipality Expiry Date') }}</label>
-            <input type="date" name="municipality_expiry_date" id="municipality_expiry_date" class="form-control @error('municipality_expiry_date') is-invalid @enderror" value="{{ old('municipality_expiry_date') }}" data-rules="afterField:municipality_issue_date">
+            <input type="date" name="municipality_expiry_date" id="municipality_expiry_date" class="form-control @error('municipality_expiry_date') is-invalid @enderror" value="{{ old('municipality_expiry_date') }}" placeholder="{{ __('بعد تاريخ الإصدار') }}" data-rules="afterField:municipality_issue_date">
             <div class="invalid-feedback">@error('municipality_expiry_date'){{ $message }}@enderror</div>
         </div>
         <div class="col-12">
@@ -168,22 +169,22 @@
 
         <div class="col-md-4">
             <label class="form-label">{{ __('Bank Name') }}</label>
-            <input type="text" name="bank_name" class="form-control @error('bank_name') is-invalid @enderror" maxlength="255" value="{{ old('bank_name') }}" data-rules="maxLength:255">
+            <input type="text" name="bank_name" class="form-control @error('bank_name') is-invalid @enderror" maxlength="255" value="{{ old('bank_name') }}" placeholder="{{ __('حتى 255 حرفاً') }}" data-rules="maxLength:255">
             <div class="invalid-feedback">@error('bank_name'){{ $message }}@enderror</div>
         </div>
         <div class="col-md-4">
             <label class="form-label">{{ __('Beneficiary Name') }}</label>
-            <input type="text" name="beneficiary_name" class="form-control @error('beneficiary_name') is-invalid @enderror" maxlength="255" value="{{ old('beneficiary_name') }}" data-rules="maxLength:255">
+            <input type="text" name="beneficiary_name" class="form-control @error('beneficiary_name') is-invalid @enderror" maxlength="255" value="{{ old('beneficiary_name') }}" placeholder="{{ __('حتى 255 حرفاً') }}" data-rules="maxLength:255">
             <div class="invalid-feedback">@error('beneficiary_name'){{ $message }}@enderror</div>
         </div>
         <div class="col-md-4">
             <label class="form-label">{{ __('Account Number') }}</label>
-            <input type="text" name="account_number" class="form-control @error('account_number') is-invalid @enderror" maxlength="255" value="{{ old('account_number') }}" data-rules="regex:^\\d{8,20}$">
+            <input type="text" name="account_number" class="form-control @error('account_number') is-invalid @enderror" maxlength="255" value="{{ old('account_number') }}" placeholder="{{ __('بين 8 و 20 رقماً') }}" data-rules="accountNumber">
             <div class="invalid-feedback">@error('account_number'){{ $message }}@enderror</div>
         </div>
         <div class="col-md-4">
             <label class="form-label">{{ __('IBAN') }}</label>
-            <input type="text" name="iban" class="form-control @error('iban') is-invalid @enderror" maxlength="255" value="{{ old('iban') }}" data-rules="regex:^SA\\d{22}$">
+            <input type="text" name="iban" class="form-control @error('iban') is-invalid @enderror" maxlength="255" value="{{ old('iban') }}" placeholder="{{ __('SA + 22 رقم (مثال: SA123...)') }}" data-rules="saudiIBAN">
             <div class="invalid-feedback">@error('iban'){{ $message }}@enderror</div>
         </div>
 

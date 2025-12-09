@@ -21,8 +21,8 @@ class TaraFormValidator {
       },
       saudiPhone: (value) => {
         const clean = value.replace(/\D/g, "");
-        // ✅ Must start with 5 and have exactly 9 digits (e.g. 501234567)
-        return /^5\d{8}$/.test(clean);
+        // Accepts 9 digits starting with 5 or 10 digits starting with 05
+        return /^0?5\d{8}$/.test(clean);
       },
       equalTo: (value, target) => value === document.querySelector(`[name="${target}"]`).value,
       minLength: (value, min) => value.length >= parseInt(min),
@@ -45,7 +45,8 @@ class TaraFormValidator {
       regex: (value, pattern) => {
         try {
           const regex = new RegExp(pattern);
-          return regex.test(value);
+          const v = (value || '').trim();
+          return regex.test(v);
         } catch {
           return false;
         }
@@ -394,31 +395,36 @@ class TaraFormValidator {
         );
       }
     } else {
-      // Regular input
-      const existingWrapper = input.parentNode.classList?.contains('validation-wrapper')
-        ? input.parentNode
-        : null;
-
-      if (existingWrapper) {
-        // Already wrapped, just update message
+      // Regular input in custom website forms
+      const formInputDiv = input.closest('.form-input-div');
+      if (formInputDiv && formInputDiv.parentNode) {
+        // Do NOT change input wrapper; insert message after the input container
+        // This prevents container height changes that misalign absolute icons
         if (!errorMessage.parentNode) {
-          existingWrapper.parentNode.insertBefore(errorMessage, existingWrapper.nextSibling);
+          formInputDiv.parentNode.insertBefore(errorMessage, formInputDiv.nextSibling);
         }
       } else {
-        // Only wrap if input doesn't have focus to avoid cursor jumping
-        // If it has focus, just insert the error message next to the input
-        if (!hadFocus) {
-          // Create wrapper when input doesn't have focus
-          const wrapper = document.createElement("div");
-          wrapper.className = "validation-wrapper";
-          wrapper.style.cssText = "position: relative; width: 100%;";
+        // Fallback to previous behavior if no form-input-div
+        const existingWrapper = input.parentNode.classList?.contains('validation-wrapper')
+          ? input.parentNode
+          : null;
 
-          input.parentNode.insertBefore(wrapper, input);
-          wrapper.appendChild(input);
-          wrapper.parentNode.insertBefore(errorMessage, wrapper.nextSibling);
+        if (existingWrapper) {
+          if (!errorMessage.parentNode) {
+            existingWrapper.parentNode.insertBefore(errorMessage, existingWrapper.nextSibling);
+          }
         } else {
-          // Input has focus - just insert error message without wrapping
-          input.parentNode.insertBefore(errorMessage, input.nextSibling);
+          if (!hadFocus) {
+            const wrapper = document.createElement("div");
+            wrapper.className = "validation-wrapper";
+            wrapper.style.cssText = "position: relative; width: 100%;";
+
+            input.parentNode.insertBefore(wrapper, input);
+            wrapper.appendChild(input);
+            wrapper.parentNode.insertBefore(errorMessage, wrapper.nextSibling);
+          } else {
+            input.parentNode.insertBefore(errorMessage, input.nextSibling);
+          }
         }
       }
     }
@@ -478,13 +484,23 @@ class TaraFormValidator {
     const cursorPosition = hadFocus ? input.selectionStart : null;
 
     const errorIcon = col ? col.querySelector(".validation-error-icon") : null;
-    const errorMessage = col ? col.querySelector(".validation-error-message") : null;
+    let errorMessage = col ? col.querySelector(".validation-error-message") : null;
     const wrapper = col ? col.querySelector(".validation-wrapper") : null;
+
+    // If message was inserted after .form-input-div
+    if (!errorMessage) {
+      const formInputDiv = input.closest('.form-input-div');
+      if (formInputDiv && formInputDiv.parentNode) {
+        const sibling = formInputDiv.nextElementSibling;
+        if (sibling && sibling.classList.contains('validation-error-message')) {
+          errorMessage = sibling;
+        }
+      }
+    }
 
     if (errorIcon) errorIcon.remove();
     if (errorMessage) errorMessage.remove();
 
-    // Unwrap if we created a wrapper (but preserve focus)
     if (wrapper && wrapper.parentNode) {
       wrapper.parentNode.insertBefore(input, wrapper);
       wrapper.remove();

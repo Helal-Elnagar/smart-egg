@@ -18,7 +18,7 @@ class StoreRequest extends BasicAdminRequest
 
             'phone' => [
                 'required', 'string',
-                'regex:/^05[0-9]{8}$/', // Saudi mobile 050–059
+                'regex:/^0?5[0-9]{8}$/',
                 'unique:suppliers,phone',
             ],
 
@@ -81,6 +81,7 @@ class StoreRequest extends BasicAdminRequest
             // ---------------------------------------------
             'region_id' => ['nullable', 'integer', 'exists:regions,id'],
             'city_id' => ['nullable', 'integer', 'exists:cities,id'],
+            'district_id' => ['nullable', 'integer', 'exists:districts,id'],
             'map_location' => ['nullable', 'string', 'max:1000'],
 
             // ---------------------------------------------
@@ -146,6 +147,7 @@ class StoreRequest extends BasicAdminRequest
             'municipality_license_image' => 'صورة رخصة البلدية',
             'phone_ownership_image' => 'صورة ملكية الهاتف',
             'city_id' => 'المدينة',
+            'district_id' => 'الحي',
             'region_id' => 'المنطقة',
             'bank_name' => 'اسم البنك',
             'beneficiary_name' => 'اسم المستفيد',

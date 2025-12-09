@@ -44,7 +44,7 @@ class UpdateRequest extends BasicAdminRequest
             'iban' => ['nullable', 'string', 'max:255'],
 
             'is_active' => ['nullable', 'boolean'],
-            'review_status' => ['required', 'string', 'in:pending,approved,rejected'],
+            'review_status' => ['required', 'string', 'in:Pending,Approved,Rejected'],
         ];
     }
 }

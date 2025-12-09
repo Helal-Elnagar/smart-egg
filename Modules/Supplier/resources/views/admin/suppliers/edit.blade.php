@@ -198,9 +198,12 @@
         <div class="col-md-4">
             <label class="form-label">{{ __('Review Status') }}</label>
             <select name="review_status" class="form-select" required>
-                @foreach(['pending','approved','rejected'] as $st)
-                    <option value="{{ $st }}" {{ old('review_status', $supplier->review_status) == $st ? 'selected' : '' }}>{{ __($st) }}</option>
-                @endforeach
+              @foreach(['Pending','Approved','Rejected'] as $st)
+    <option value="{{ $st }}" {{ old('review_status', $supplier->review_status) == $st ? 'selected' : '' }}>
+        {{ __($st) }}
+    </option>
+@endforeach
+
             </select>
         </div>
         <div class="col-md-4">

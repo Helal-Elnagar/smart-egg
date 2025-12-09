@@ -59,10 +59,11 @@ class SupplierController extends Controller
         }
 
         $data['password'] = Hash::make($data['password']);
-        $data['review_status'] = 'pending';
+        $data['review_status'] = 'Pending';
         $data['is_active'] = isset($data['is_active']) ? (bool) $data['is_active'] : false;
 
-        Supplier::create($data);
+        $supplier = Supplier::create($data);
+        $supplier->autoUploadMediaFromRequest();
 
         noty()->success(__('Supplier created successfully'));
 
@@ -91,6 +92,7 @@ class SupplierController extends Controller
         }
 
         $supplier->update($data);
+        $supplier->autoUploadMediaFromRequest();
 
         noty()->success(__('Supplier updated successfully'));
 
