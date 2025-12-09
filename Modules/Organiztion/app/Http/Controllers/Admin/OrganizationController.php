@@ -1,0 +1,177 @@
+<?php
+
+namespace Modules\Organiztion\App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Traits\HasDataTable;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Modules\Organiztion\App\Http\Requests\Admin\OrganizationStoreRequest;
+use Modules\Organiztion\App\Http\Requests\Admin\OrganizationUpdateRequest;
+use Modules\Organiztion\App\Models\Organization;
+use Modules\Organiztion\App\Services\OrganizationService;
+
+class OrganizationController extends Controller
+{
+    use HasDataTable;
+
+    public function __construct(public OrganizationService $service) {}
+
+    public function index(Request $request)
+    {
+        return $this->handleDataTableRequest(
+            $request,
+            Organization::class,
+            'organiztion::organizations.partials.table',
+            'items'
+        );
+    }
+
+    public function pending(Request $request)
+    {
+        return $this->handleDataTableRequest(
+            $request,
+            Organization::class,
+            'organiztion::organizations.partials.table',
+            'items',
+            [],
+            function ($query) {
+                return $query->where('account_status', 'pending');
+            }
+        );
+    }
+
+    public function approved(Request $request)
+    {
+        return $this->handleDataTableRequest(
+            $request,
+            Organization::class,
+            'organiztion::organizations.partials.table',
+            'items',
+            [],
+            function ($query) {
+                return $query->where('account_status', 'approved');
+            }
+        );
+    }
+
+    public function rejected(Request $request)
+    {
+        return $this->handleDataTableRequest(
+            $request,
+            Organization::class,
+            'organiztion::organizations.partials.table',
+            'items',
+            [],
+            function ($query) {
+                return $query->where('account_status', 'rejected');
+            }
+        );
+    }
+
+    public function create()
+    {
+        $accountTypes = ['government', 'institution', 'factory', 'company', 'hospital'];
+        $cities = \Modules\Setting\Models\City::orderBy('name')->get(['id', 'name']);
+
+        return view('organiztion::organizations.create', compact('accountTypes', 'cities'));
+    }
+
+    public function edit($id)
+    {
+        $organization = Organization::findOrFail($id);
+        $accountTypes = ['government', 'institution', 'factory', 'company', 'hospital'];
+        $cities = \Modules\Setting\Models\City::orderBy('name')->get(['id', 'name']);
+
+        return view('organiztion::organizations.edit', compact('organization', 'accountTypes', 'cities'));
+    }
+
+    public function show($id)
+    {
+        $organization = Organization::with(['city', 'region'])->findOrFail($id);
+
+        return view('organiztion::organizations.show', compact('organization'));
+    }
+
+    public function store(OrganizationStoreRequest $request)
+    {
+        $data = $request->validated();
+
+        foreach ([
+            'establishment_logo',
+            'commercial_registration_image',
+            'agency_document_image',
+        ] as $mediaField) {
+            unset($data[$mediaField]);
+        }
+
+        $data['password'] = Hash::make($data['password']);
+        $data['account_status'] = 'pending';
+
+        $organization = Organization::create($data);
+        $organization->autoUploadMediaFromRequest();
+
+        noty()->success(__('Organization created successfully'));
+
+        return to_route('dashboard.organizations.index');
+    }
+
+    public function update(OrganizationUpdateRequest $request, $id)
+    {
+        $organization = Organization::findOrFail((int) $id);
+        $data = $request->validated();
+
+        foreach ([
+            'establishment_logo',
+            'commercial_registration_image',
+            'agency_document_image',
+        ] as $mediaField) {
+            unset($data[$mediaField]);
+        }
+
+        $organization->update($data);
+        $organization->autoUploadMediaFromRequest();
+
+        noty()->success(__('Organization updated successfully'));
+
+        return to_route('dashboard.organizations.index');
+    }
+
+    public function destroy($id)
+    {
+        return $this->handleDelete($id, Organization::class);
+    }
+
+    public function bulkDestroy(Request $request): JsonResponse
+    {
+        return $this->handleBulkDelete($request, Organization::class);
+    }
+
+    public function approve($id)
+    {
+        $this->service->updateStatus((int) $id, 'approved');
+
+        noty()->success(__('Organization Approved'));
+
+        return to_route('dashboard.organizations.index');
+    }
+
+    public function reject($id)
+    {
+        $this->service->updateStatus((int) $id, 'rejected');
+
+        noty()->success(__('Organization Rejected'));
+
+        return to_route('dashboard.organizations.index');
+    }
+
+    public function download($id, string $collection)
+    {
+        $organization = Organization::findOrFail($id);
+        $media = $organization->getFirstMedia($collection);
+        abort_unless($media, 404);
+
+        return response()->download($media->getPath(), $media->file_name);
+    }
+}

@@ -3,7 +3,6 @@
 namespace App\Traits;
 
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Request;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
 trait HasAutoMedia
@@ -33,7 +32,7 @@ trait HasAutoMedia
     {
         foreach ($this->normalizeMediaMap($this->getAutoMediaMap()) as $cfg) {
             $mc = $this->addMediaCollection($cfg['collection']);
-            if (!$cfg['multiple']) {
+            if (! $cfg['multiple']) {
                 $mc->singleFile();
             }
         }
@@ -42,15 +41,15 @@ trait HasAutoMedia
     public function autoUploadMediaFromRequest(): void
     {
         $request = request();
-        if (!$request || !$request->method()) {
+        if (! $request || ! $request->method()) {
             return;
         }
 
         foreach ($this->normalizeMediaMap($this->getAutoMediaMap()) as $cfg) {
-            $field            = $cfg['field'];
-            $collection       = $cfg['collection'];
-            $multiple         = $cfg['multiple'];
-            $clearOnUpdate    = $cfg['clear_on_update'];
+            $field = $cfg['field'];
+            $collection = $cfg['collection'];
+            $multiple = $cfg['multiple'];
+            $clearOnUpdate = $cfg['clear_on_update'];
             $preserveOriginal = $cfg['preserve_original'];
 
             if ($multiple) {
@@ -61,11 +60,17 @@ trait HasAutoMedia
                     }
                     foreach ($files as $file) {
                         if ($file instanceof UploadedFile) {
-                            $adder = $this->addMedia($file);
-                            if ($preserveOriginal) {
-                                $adder->preservingOriginal();
+                            [$compressedPath, $compressedExt] = $this->compressUpload($file);
+                            try {
+                                $encodedName = $this->encodedFileNameFromPath($compressedPath, $compressedExt);
+                                $adder = $this->addMedia($compressedPath)->usingFileName($encodedName);
+                                if ($preserveOriginal) {
+                                    $adder->preservingOriginal();
+                                }
+                                $adder->toMediaCollection($collection);
+                            } finally {
+                                $this->cleanupTemporary($compressedPath);
                             }
-                            $adder->toMediaCollection($collection);
                         }
                     }
                 }
@@ -74,11 +79,18 @@ trait HasAutoMedia
                     if ($clearOnUpdate) {
                         $this->clearMediaCollection($collection);
                     }
-                    $adder = $this->addMediaFromRequest($field);
-                    if ($preserveOriginal) {
-                        $adder->preservingOriginal();
+                    $file = $request->file($field);
+                    [$compressedPath, $compressedExt] = $this->compressUpload($file);
+                    try {
+                        $encodedName = $this->encodedFileNameFromPath($compressedPath, $compressedExt);
+                        $adder = $this->addMedia($compressedPath)->usingFileName($encodedName);
+                        if ($preserveOriginal) {
+                            $adder->preservingOriginal();
+                        }
+                        $adder->toMediaCollection($collection);
+                    } finally {
+                        $this->cleanupTemporary($compressedPath);
                     }
-                    $adder->toMediaCollection($collection);
                 } elseif ($request->boolean("{$field}_remove")) {
                     $this->clearMediaCollection($collection);
                 }
@@ -105,12 +117,13 @@ trait HasAutoMedia
             if (is_int($key)) {
                 $field = (string) $value;
                 $normalized[] = [
-                    'field'             => $field,
-                    'collection'        => $field,
-                    'multiple'          => false,
-                    'clear_on_update'   => true,
+                    'field' => $field,
+                    'collection' => $field,
+                    'multiple' => false,
+                    'clear_on_update' => true,
                     'preserve_original' => false,
                 ];
+
                 continue;
             }
 
@@ -118,26 +131,101 @@ trait HasAutoMedia
 
             if (is_string($value)) {
                 $normalized[] = [
-                    'field'             => $field,
-                    'collection'        => $value,
-                    'multiple'          => false,
-                    'clear_on_update'   => true,
+                    'field' => $field,
+                    'collection' => $value,
+                    'multiple' => false,
+                    'clear_on_update' => true,
                     'preserve_original' => false,
                 ];
+
                 continue;
             }
 
             if (is_array($value)) {
                 $normalized[] = [
-                    'field'             => $field,
-                    'collection'        => (string) ($value['collection'] ?? $field),
-                    'multiple'          => (bool) ($value['multiple'] ?? false),
-                    'clear_on_update'   => (bool) ($value['clear_on_update'] ?? !($value['multiple'] ?? false)),
+                    'field' => $field,
+                    'collection' => (string) ($value['collection'] ?? $field),
+                    'multiple' => (bool) ($value['multiple'] ?? false),
+                    'clear_on_update' => (bool) ($value['clear_on_update'] ?? ! ($value['multiple'] ?? false)),
                     'preserve_original' => (bool) ($value['preserve_original'] ?? false),
                 ];
             }
         }
 
         return $normalized;
+    }
+
+    protected function encodedFileName(UploadedFile $file): string
+    {
+        return $this->encodedFileNameFromPath($file->getPathname(), ($file->getClientOriginalExtension() ?: $file->extension()) ?: 'bin');
+    }
+
+    protected function encodedFileNameFromPath(string $path, string $extension): string
+    {
+        $full = @hash_file('sha256', $path) ?: bin2hex(random_bytes(16));
+        $hash = substr($full, 0, 16);
+        $ext = $extension ?: 'bin';
+
+        return $hash.'.'.$ext;
+    }
+
+    protected function compressUpload(UploadedFile $file): array
+    {
+        $mime = strtolower((string) $file->getMimeType());
+        $tmpDir = storage_path('app/media-tmp');
+        if (! is_dir($tmpDir)) {
+            @mkdir($tmpDir, 0775, true);
+        }
+
+        // JPEG
+        if (str_contains($mime, 'image/jpeg') || str_contains($mime, 'image/jpg')) {
+            $image = @imagecreatefromjpeg($file->getPathname());
+            if ($image) {
+                $out = $tmpDir.'/'.bin2hex(random_bytes(16)).'.jpg';
+                // Quality 85
+                @imagejpeg($image, $out, 85);
+                @imagedestroy($image);
+
+                return [$out, 'jpg'];
+            }
+        }
+
+        // PNG
+        if (str_contains($mime, 'image/png')) {
+            $image = @imagecreatefrompng($file->getPathname());
+            if ($image) {
+                $out = $tmpDir.'/'.bin2hex(random_bytes(16)).'.png';
+                // Compression level 6 (0-9)
+                @imagepng($image, $out, 6);
+                @imagedestroy($image);
+
+                return [$out, 'png'];
+            }
+        }
+
+        // GIF (minimal compression)
+        if (str_contains($mime, 'image/gif')) {
+            $image = @imagecreatefromgif($file->getPathname());
+            if ($image) {
+                $out = $tmpDir.'/'.bin2hex(random_bytes(16)).'.gif';
+                @imagegif($image, $out);
+                @imagedestroy($image);
+
+                return [$out, 'gif'];
+            }
+        }
+
+        // Non-image or failed: return original path
+        $ext = ($file->getClientOriginalExtension() ?: $file->extension()) ?: 'bin';
+
+        return [$file->getPathname(), $ext];
+    }
+
+    protected function cleanupTemporary(string $path): void
+    {
+        $tmpDir = storage_path('app/media-tmp');
+        if ($path && str_starts_with($path, $tmpDir) && file_exists($path)) {
+            @unlink($path);
+        }
     }
 }

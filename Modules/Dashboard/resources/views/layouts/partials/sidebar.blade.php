@@ -110,6 +110,16 @@
                         </li>
                         @endrouteExists
                         @endcanViewResource
+                        @canViewResource('organizations')
+                        @routeExists('dashboard.organizations.index')
+                        <li class="nav-item">
+                            <a href="{{ route('dashboard.organizations.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.organizations.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-building"></i>
+                                <span class="me-2">@lang('Organizations')</span>
+                            </a>
+                        </li>
+                        @endrouteExists
+                        @endcanViewResource
                         @canViewResource('deliveries')
                         @moduleEnabled('Delivery')
                         @routeExists('delivery.deliveries.index')

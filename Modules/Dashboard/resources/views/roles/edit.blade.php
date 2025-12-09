@@ -42,11 +42,11 @@
                                 </div>
                                 <div class="d-flex gap-2">
                                     <a href="#" class="text-primary text-decoration-none small select-all-link" data-resource="{{ $resource }}" data-action="select">
-                                        @lang('Roles')
+                                        @lang('Select All')
                                     </a>
                                     <span class="text-muted small">|</span>
                                     <a href="#" class="text-danger text-decoration-none small deselect-all-link" data-resource="{{ $resource }}" data-action="deselect">
-                                        @lang('Roles')
+                                        @lang('Deselect All')
                                     </a>
                                 </div>
                             </div>
@@ -66,16 +66,16 @@
                                                     <label class="form-check-label d-flex align-items-center gap-2" for="permission-{{ $permission }}">
                                                         @if($action === 'view')
                                                             <i class="bi bi-eye text-info"></i>
-                                                            <span>@lang('Roles')</span>
+                                                            <span>@lang('View')</span>
                                                         @elseif($action === 'create')
                                                             <i class="bi bi-plus-circle text-success"></i>
-                                                            <span>@lang('Roles')</span>
+                                                            <span>@lang('Create')</span>
                                                         @elseif($action === 'edit')
                                                             <i class="bi bi-pencil text-warning"></i>
-                                                            <span>@lang('Roles')</span>
+                                                            <span>@lang('Edit')</span>
                                                         @elseif($action === 'delete')
                                                             <i class="bi bi-trash text-danger"></i>
-                                                            <span>@lang('Roles')</span>
+                                                            <span>@lang('Delete')</span>
                                                         @else
                                                             <i class="bi bi-gear text-secondary"></i>
                                                             <span>{{ $action }}</span>
@@ -93,7 +93,7 @@
             </div>
             
             <div class="mt-4 d-flex gap-2">
-                <button type="submit" class="btn btn-primary">@lang('Roles')</button>
+                <button type="submit" class="btn btn-primary">@lang('Save')</button>
                 <a href="{{ route('dashboard.roles.index') }}" class="btn btn-light">@lang('Roles')</a>
             </div>
         </form>
