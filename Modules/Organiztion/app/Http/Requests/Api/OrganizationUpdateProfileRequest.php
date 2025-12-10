@@ -11,7 +11,7 @@ class OrganizationUpdateProfileRequest extends BasicRequest
         return [
             'account_type' => ['sometimes', 'in:government,institution,factory,company,hospital'],
             'full_name' => ['sometimes', 'string', 'max:255'],
-            'mobile_number' => ['sometimes', 'string', 'max:30', 'unique:organizations,mobile_number,'.auth()->id()],
+            'mobile_number' => ['sometimes', 'max:30', 'unique:organizations,mobile_number,'.auth()->id()],
             'email' => ['sometimes', 'email', 'unique:organizations,email,'.auth()->id()],
             'password' => ['sometimes', 'string', 'min:8'],
             'establishment_name' => ['sometimes', 'string', 'max:255'],
@@ -19,6 +19,8 @@ class OrganizationUpdateProfileRequest extends BasicRequest
             'establishment_logo' => ['sometimes', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'commercial_registration_number' => ['sometimes', 'string', 'max:255'],
             'commercial_registration_image' => ['sometimes', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'profile' => ['sometimes', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+
             'registration_issue_date' => ['sometimes', 'date'],
             'registration_expiry_date' => ['sometimes', 'date', 'after:registration_issue_date'],
             'tax_number' => ['sometimes', 'string', 'max:255'],

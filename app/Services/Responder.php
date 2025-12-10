@@ -7,9 +7,9 @@ class Responder
     /**
      * Return success response with status code
      *
-     * @param mixed $data - Can be array, object, null, or string (for message-only responses)
-     * @param array|string $extra - Additional fields or message string
-     * @param int $code
+     * @param  mixed  $data  - Can be array, object, null, or string (for message-only responses)
+     * @param  array|string  $extra  - Additional fields or message string
+     * @param  int  $code
      * @return \Illuminate\Http\JsonResponse
      */
     public static function success($data = [], $extra = [], $code = 200)
@@ -18,8 +18,9 @@ class Responder
         if (is_string($data)) {
             $response = [
                 'status' => $code,
-                'message' => $data
+                'message' => $data,
             ];
+
             return response()->json($response, $code);
         }
 
@@ -27,7 +28,7 @@ class Responder
         if (is_string($extra)) {
             $response = [
                 'status' => $code,
-                'message' => $extra
+                'message' => $extra,
             ];
 
             // Only include data if it's not null
@@ -41,7 +42,7 @@ class Responder
         // Original behavior for backward compatibility
         $response = [
             'status' => $code,
-            'message' => $extra['message'] ?? __('apis.success')
+            'message' => $extra['message'] ?? __('Success'),
         ];
 
         // Only include data if it's not null
@@ -62,9 +63,9 @@ class Responder
     /**
      * Return error response with status code
      *
-     * @param string $message
-     * @param array $errors
-     * @param int $code
+     * @param  string  $message
+     * @param  array  $errors
+     * @param  int  $code
      * @return \Illuminate\Http\JsonResponse
      */
     public static function error($message, $errors = [], $code = 422)
@@ -72,11 +73,11 @@ class Responder
         $response = [
             'status' => $code,
             'data' => null,
-            'message' => $message
+            'message' => $message,
         ];
 
         // Add errors if provided
-        if (!empty($errors)) {
+        if (! empty($errors)) {
             $response['errors'] = $errors;
         }
 
@@ -97,23 +98,23 @@ class Responder
                     'total' => $resourceCollection->total(),
                     'from' => $resourceCollection->firstItem(),
                     'to' => $resourceCollection->lastItem(),
-                ]
+                ],
             ]);
         }
-    
+
         // Handle raw collection manually BEFORE resource wrapping
         $page = request()->get('page', 1);
         $perPage = request()->get('per_page', 15);
         $offset = ($page - 1) * $perPage;
-    
+
         // Make sure we're working with raw collection
         $total = $resourceCollection->count();
         $paginatedItems = $resourceCollection->slice($offset, $perPage)->values();
-    
+
         return response()->json([
             'status' => 200,
             'message' => __('apis.success'),
-            'data' =>$paginatedItems, // ✅ resource after slicing
+            'data' => $paginatedItems, // ✅ resource after slicing
             'pagination' => [
                 'current_page' => (int) $page,
                 'last_page' => (int) ceil($total / $perPage),
@@ -121,8 +122,7 @@ class Responder
                 'total' => $total,
                 'from' => $offset + 1,
                 'to' => min($offset + $perPage, $total),
-            ]
+            ],
         ]);
     }
-        
 }
