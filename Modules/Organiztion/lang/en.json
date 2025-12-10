@@ -1,0 +1,12 @@
+{
+  "Your organization account has been approved": "Your organization account has been approved",
+  "Your organization account has been rejected": "Your organization account has been rejected",
+  "We are pleased to inform you that your organization account has been approved by the administration.": "We are pleased to inform you that your organization account has been approved by the administration.",
+  "We regret to inform you that your organization account has been rejected by the administration.": "We regret to inform you that your organization account has been rejected by the administration.",
+  "Rejection Reason: :reason": "Rejection Reason: :reason",
+  "If you have any questions, please reply to this email.": "If you have any questions, please reply to this email.",
+  "Hello :name": "Hello :name"
+  ,
+  "Your account has been activated": "Your account has been activated",
+  "Your account has been deactivated": "Your account has been deactivated"
+}

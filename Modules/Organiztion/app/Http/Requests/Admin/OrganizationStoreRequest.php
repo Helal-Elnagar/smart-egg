@@ -28,7 +28,7 @@ class OrganizationStoreRequest extends FormRequest
             'tax_number' => ['required', 'string', 'max:255'],
             'legal_agent_name' => ['required', 'string', 'max:255'],
             'agency_document_image' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
-            'region' => ['required', 'string', 'max:255'],
+            'region_id' => ['required', 'integer', 'exists:regions,id'],
             'city_id' => ['required', 'integer', 'exists:cities,id'],
         ];
     }

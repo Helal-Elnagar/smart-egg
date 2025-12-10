@@ -108,6 +108,15 @@ class OrganizationController extends Controller
             unset($data[$mediaField]);
         }
 
+        if (array_key_exists('password', $data)) {
+            $pwd = (string) ($data['password'] ?? '');
+            if ($pwd === '') {
+                unset($data['password']);
+            } else {
+                $data['password'] = Hash::make($pwd);
+            }
+        }
+
         $data['password'] = Hash::make($data['password']);
         $data['account_status'] = 'pending';
 
@@ -122,6 +131,8 @@ class OrganizationController extends Controller
     public function update(OrganizationUpdateRequest $request, $id)
     {
         $organization = Organization::findOrFail((int) $id);
+        $originalIsActive = (bool) ($organization->is_active ?? false);
+        $originalStatus = (string) $organization->account_status;
         $data = $request->validated();
 
         foreach ([
@@ -132,8 +143,31 @@ class OrganizationController extends Controller
             unset($data[$mediaField]);
         }
 
+         if (! empty($data['password'])) {
+            $data['password'] = Hash::make($data['password']);
+        } else {
+            unset($data['password']);
+        }
+
         $organization->update($data);
         $organization->autoUploadMediaFromRequest();
+
+        $activeChanged = array_key_exists('is_active', $data) && (bool) $organization->is_active !== $originalIsActive;
+        $statusChanged = array_key_exists('account_status', $data) && (string) $organization->account_status !== $originalStatus;
+
+        if ($activeChanged) {
+            try {
+                $organization->notify((new \Modules\Organiztion\App\Notifications\OrganizationActivationChanged(isActive: (bool) $organization->is_active))->locale(app()->getLocale()));
+            } catch (\Throwable $e) {
+            }
+        }
+
+        if ($statusChanged) {
+            try {
+                $organization->notify((new \Modules\Organiztion\App\Notifications\OrganizationReviewDecision(status: (string) $organization->account_status))->locale(app()->getLocale()));
+            } catch (\Throwable $e) {
+            }
+        }
 
         noty()->success(__('Organization updated successfully'));
 
@@ -156,7 +190,7 @@ class OrganizationController extends Controller
         $this->service->updateStatus((int) $id, 'approved');
 
         try {
-            $organization->notify(new OrganizationReviewDecision(status: 'approved'));
+            $organization->notify((new OrganizationReviewDecision(status: 'approved'))->locale(app()->getLocale()));
         } catch (\Throwable $e) {
         }
 
@@ -175,7 +209,7 @@ class OrganizationController extends Controller
         $this->service->updateStatus((int) $id, 'rejected');
 
         try {
-            $organization->notify(new OrganizationReviewDecision(status: 'rejected', reason: $request->input('reason')));
+            $organization->notify((new OrganizationReviewDecision(status: 'rejected', reason: $request->input('reason')))->locale(app()->getLocale()));
         } catch (\Throwable $e) {
         }
 

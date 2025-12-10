@@ -44,4 +44,18 @@
   "Municipality License Image": "صورة رخصة البلدية",
   "Phone Ownership Image": "صورة ملكية رقم الجوال",
   "No Image": "لا توجد صورة"
+  ,
+  "Your supplier account has been approved": "تمت الموافقة على حساب المورد الخاص بك",
+  "Your supplier account has been rejected": "تم رفض حساب المورد الخاص بك",
+  "We are pleased to inform you that your supplier account has been approved by the administration.": "يسعدنا إبلاغك بأنه تمت الموافقة على حساب المورد الخاص بك من قبل الإدارة.",
+  "We regret to inform you that your supplier account has been rejected by the administration.": "نأسف لإبلاغك بأنه تم رفض حساب المورد الخاص بك من قبل الإدارة.",
+  "Rejection Reason: :reason": "سبب الرفض: :reason",
+  "If you have any questions, please reply to this email.": "إذا كانت لديك أي أسئلة، يرجى الرد على هذه الرسالة.",
+  "Your supplier account status has been updated": "تم تحديث حالة حساب المورد الخاص بك",
+  "Review Status: :status": "حالة المراجعة: :status",
+  "Activation: :status": "التفعيل: :status",
+  "Hello :name": "مرحباً :name"
+  ,
+  "Your account has been activated": "تم تنشيط حسابك",
+  "Your account has been deactivated": "تم إلغاء تنشيط حسابك"
 }

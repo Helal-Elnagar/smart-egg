@@ -120,18 +120,37 @@
 
                 <div class="col-md-6">
                     <label class="form-label">{{ __('Region') }}</label>
-                    <input type="text" name="region" class="form-control @error('region') is-invalid @enderror" value="{{ old('region', $organization->region) }}" required data-rules="maxLength:255">
-                    <div class="invalid-feedback">@error('region'){{ $message }}@enderror</div>
+                    <select name="region_id" id="organization-region" class="form-select @error('region_id') is-invalid @enderror" required>
+                        @php
+                            $initialRegionId = $organization->region_id ?? null;
+                            $initialRegionName = optional($organization->region)->getTranslation('name', app()->getLocale());
+                        @endphp
+                        @if($initialRegionId && $initialRegionName)
+                            <option value="{{ $initialRegionId }}" selected>{{ $initialRegionName }}</option>
+                        @else
+                            <option value="">{{ __('Select') }}</option>
+                        @endif
+                    </select>
+                    <div class="invalid-feedback">@error('region_id'){{ $message }}@enderror</div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">{{ __('City') }}</label>
-                    <select name="city_id" class="form-select @error('city_id') is-invalid @enderror" required>
-                        <option value="">اختيار</option>
+                    <select name="city_id" id="organization-city" class="form-select @error('city_id') is-invalid @enderror" required>
+                        <option value="">{{ __('Select') }}</option>
                         @foreach($cities as $c)
-                            <option value="{{ $c->id }}" {{ old('city_id', $organization->city_id) == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
+                            <option value="{{ $c->id }}" {{ old('city_id', $organization->city_id) == $c->id ? 'selected' : '' }}>{{ method_exists($c, 'getTranslation') ? $c->getTranslation('name', app()->getLocale()) : $c->name }}</option>
                         @endforeach
                     </select>
                     <div class="invalid-feedback">@error('city_id'){{ $message }}@enderror</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">{{ __('Active') }}</label>
+                    <select name="is_active" class="form-select @error('is_active') is-invalid @enderror">
+                        <option value="1" {{ old('is_active', $organization->is_active ? '1' : '0') == '1' ? 'selected' : '' }}>{{ __('Active') }}</option>
+                        <option value="0" {{ old('is_active', $organization->is_active ? '1' : '0') == '0' ? 'selected' : '' }}>{{ __('Inactive') }}</option>
+                    </select>
+                    <div class="invalid-feedback">@error('is_active'){{ $message }}@enderror</div>
                 </div>
             </div>
 
@@ -144,4 +163,30 @@
         </form>
     </div>
 </div>
+@push('scripts')
+<script>
+$(function(){
+    function setRegionByCity(cityId){
+        const $region = $('#organization-region');
+        if(!cityId){
+            $region.empty().append('<option value="">{{ __('Select') }}</option>').trigger('change');
+            return;
+        }
+        $.get('{{ route('dashboard.cities.regionByCity') }}', { city_id: cityId }).done(function(res){
+            $region.empty();
+            if(res && res.region){
+                $region.append($('<option>', { value: res.region.id, text: res.region.name }));
+                $region.val(res.region.id).trigger('change');
+            } else {
+                $region.append('<option value="">{{ __('Select') }}</option>').trigger('change');
+            }
+        });
+    }
+
+    $('#organization-city').on('change', function(){
+        setRegionByCity($(this).val());
+    });
+});
+</script>
+@endpush
 @endsection

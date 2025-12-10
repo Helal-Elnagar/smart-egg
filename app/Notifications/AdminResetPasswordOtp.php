@@ -10,9 +10,7 @@ class AdminResetPasswordOtp extends Notification
 {
     use Queueable;
 
-    public function __construct(public $otp)
-    {
-    }
+    public function __construct(public $otp) {}
 
     public function via(object $notifiable): array
     {
@@ -21,11 +19,23 @@ class AdminResetPasswordOtp extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
+        $title = 'رمز التحقق لإعادة تعيين كلمة المرور';
+
+        $lines = [
+            'مرحباً!',
+            'رمز التحقق الخاص بك هو: '.$this->otp->otp,
+            'ينتهي الرمز خلال 5 دقائق.',
+            'إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذه الرسالة.',
+        ];
+
         return (new MailMessage)
-            ->subject('رمز التحقق لإعادة تعيين كلمة المرور')
-            ->greeting('مرحباً!')
-            ->line('رمز التحقق الخاص بك هو: ' . $this->otp->otp)
-            ->line('ينتهي الرمز خلال 5 دقائق.')
-            ->line('إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذه الرسالة.');
+            ->subject($title)
+            ->markdown('supplier::emails.status', [
+                'title' => $title,
+                'name' => $notifiable->name ?? '',
+                'lines' => $lines,
+                'brand' => 'Smartegg',
+                'logo' => asset('supplier/images/logo.png'),
+            ]);
     }
 }

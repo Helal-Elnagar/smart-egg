@@ -88,7 +88,7 @@ class StoreController extends Controller
         $this->service->updateStatus((int) $id, 'approved');
 
         try {
-            $store->notify(new StoreReviewDecision(status: 'approved'));
+            $store->notify((new StoreReviewDecision(status: 'approved'))->locale(app()->getLocale()));
         } catch (\Throwable $e) {
         }
 
@@ -107,7 +107,7 @@ class StoreController extends Controller
         $this->service->updateStatus((int) $id, 'rejected');
 
         try {
-            $store->notify(new StoreReviewDecision(status: 'rejected', reason: $request->input('reason')));
+            $store->notify((new StoreReviewDecision(status: 'rejected', reason: $request->input('reason')))->locale(app()->getLocale()));
         } catch (\Throwable $e) {
         }
 

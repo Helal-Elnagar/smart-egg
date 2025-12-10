@@ -16,4 +16,12 @@
   "Your account is not verified yet.": "حسابك غير مُفعّل بعد",
   "Your account is pending approval.": "حسابك قيد المراجعة",
   "Logged out successfully": "تم تسجيل الخروج بنجاح"
+  ,
+  "Your store account has been approved": "تمت الموافقة على حساب المتجر الخاص بك",
+  "Your store account has been rejected": "تم رفض حساب المتجر الخاص بك",
+  "We are pleased to inform you that your store account has been approved by the administration.": "يسعدنا إبلاغك بأنه تمت الموافقة على حساب المتجر الخاص بك من قبل الإدارة.",
+  "We regret to inform you that your store account has been rejected by the administration.": "نأسف لإبلاغك بأنه تم رفض حساب المتجر الخاص بك من قبل الإدارة.",
+  "Rejection Reason: :reason": "سبب الرفض: :reason",
+  "If you have any questions, please reply to this email.": "إذا كانت لديك أي أسئلة، يرجى الرد على هذه الرسالة.",
+  "Hello :name": "مرحباً :name"
 }

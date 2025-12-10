@@ -29,10 +29,11 @@ class Organization extends Authenticatable implements HasMedia
         'registration_expiry_date',
         'tax_number',
         'legal_agent_name',
-        'region',
+        'region_id',
         'city_id',
         'otp_verified',
         'account_status',
+        'is_active',
     ];
 
     protected function casts(): array
@@ -41,6 +42,7 @@ class Organization extends Authenticatable implements HasMedia
             'registration_issue_date' => 'date',
             'registration_expiry_date' => 'date',
             'otp_verified' => 'boolean',
+            'is_active' => 'boolean',
         ];
     }
 

@@ -22,17 +22,28 @@ class StoreReviewDecision extends Notification implements ShouldQueue
     {
         $isApproved = strtolower($this->status) === 'approved';
 
-        $mail = (new MailMessage)
-            ->subject($isApproved ? __('Your store account has been approved') : __('Your store account has been rejected'))
-            ->greeting(__('Hello :name', ['name' => $notifiable->full_name]))
-            ->line($isApproved ? __('We are pleased to inform you that your store account has been approved by the administration.') : __('We regret to inform you that your store account has been rejected by the administration.'));
+        $title = $isApproved ? __('Your store account has been approved') : __('Your store account has been rejected');
+
+        $lines = [
+            $isApproved
+                ? __('We are pleased to inform you that your store account has been approved by the administration.')
+                : __('We regret to inform you that your store account has been rejected by the administration.'),
+        ];
 
         if (! $isApproved && $this->reason) {
-            $mail->line(__('Rejection Reason: :reason', ['reason' => $this->reason]));
+            $lines[] = __('Rejection Reason: :reason', ['reason' => $this->reason]);
         }
 
-        $mail->line(__('If you have any questions, please reply to this email.'));
+        $lines[] = __('If you have any questions, please reply to this email.');
 
-        return $mail;
+        return (new MailMessage)
+            ->subject($title)
+            ->markdown('supplier::emails.status', [
+                'title' => $title,
+                'name' => $notifiable->full_name,
+                'lines' => $lines,
+                'brand' => 'Smartegg',
+                'logo' => asset('supplier/images/logo.png'),
+            ]);
     }
 }
