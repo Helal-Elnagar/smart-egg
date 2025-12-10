@@ -5,11 +5,13 @@ namespace Modules\Organiztion\App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Traits\HasDataTable;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Modules\Organiztion\App\Http\Requests\Admin\OrganizationStoreRequest;
 use Modules\Organiztion\App\Http\Requests\Admin\OrganizationUpdateRequest;
 use Modules\Organiztion\App\Models\Organization;
+use Modules\Organiztion\App\Notifications\OrganizationReviewDecision;
 use Modules\Organiztion\App\Services\OrganizationService;
 
 class OrganizationController extends Controller
@@ -148,18 +150,34 @@ class OrganizationController extends Controller
         return $this->handleBulkDelete($request, Organization::class);
     }
 
-    public function approve($id)
+    public function approve($id): RedirectResponse
     {
+        $organization = Organization::findOrFail((int) $id);
         $this->service->updateStatus((int) $id, 'approved');
+
+        try {
+            $organization->notify(new OrganizationReviewDecision(status: 'approved'));
+        } catch (\Throwable $e) {
+        }
 
         noty()->success(__('Organization Approved'));
 
         return to_route('dashboard.organizations.index');
     }
 
-    public function reject($id)
+    public function reject(Request $request, $id): RedirectResponse
     {
+        $request->validate([
+            'reason' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $organization = Organization::findOrFail((int) $id);
         $this->service->updateStatus((int) $id, 'rejected');
+
+        try {
+            $organization->notify(new OrganizationReviewDecision(status: 'rejected', reason: $request->input('reason')));
+        } catch (\Throwable $e) {
+        }
 
         noty()->success(__('Organization Rejected'));
 

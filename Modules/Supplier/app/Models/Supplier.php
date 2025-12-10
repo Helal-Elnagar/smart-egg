@@ -6,6 +6,7 @@ use App\Traits\HasAutoMedia;
 use App\Traits\HasOtp;
 use App\Traits\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\MediaLibrary\HasMedia;
@@ -71,6 +72,16 @@ class Supplier extends Authenticatable implements HasMedia
         'municipality_license_image' => 'supplier_municipality_license',
         'phone_ownership_image' => 'supplier_phone_ownership',
     ];
+
+    public function city(): BelongsTo
+    {
+        return $this->belongsTo(\Modules\Setting\Models\City::class);
+    }
+
+    public function region(): BelongsTo
+    {
+        return $this->belongsTo(\Modules\Setting\Models\Region::class);
+    }
 
     protected function generateOtpCode(?int $length = null): string
     {

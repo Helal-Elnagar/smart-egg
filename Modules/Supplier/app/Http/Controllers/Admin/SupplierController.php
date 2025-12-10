@@ -4,11 +4,13 @@ namespace Modules\Supplier\App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Traits\HasDataTable;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Modules\Supplier\App\Http\Requests\Suppliers\StoreRequest;
 use Modules\Supplier\App\Http\Requests\Suppliers\UpdateRequest;
 use Modules\Supplier\App\Models\Supplier;
+use Modules\Supplier\App\Notifications\SupplierReviewDecision;
 
 class SupplierController extends Controller
 {
@@ -107,5 +109,55 @@ class SupplierController extends Controller
     public function bulkDestroy(Request $request)
     {
         return $this->handleBulkDelete($request, Supplier::class);
+    }
+
+    public function show($id)
+    {
+        $supplier = Supplier::with(['city', 'region'])->findOrFail($id);
+
+        return view('supplier::admin.suppliers.show', compact('supplier'));
+    }
+
+    public function approve($id): RedirectResponse
+    {
+        $supplier = Supplier::findOrFail((int) $id);
+        $supplier->update(['review_status' => 'approved']);
+
+        try {
+            $supplier->notify(new SupplierReviewDecision(status: 'approved'));
+        } catch (\Throwable $e) {
+        }
+
+        noty()->success(__('Supplier Approved'));
+
+        return to_route('dashboard.suppliers.index');
+    }
+
+    public function reject(Request $request, $id): RedirectResponse
+    {
+        $request->validate([
+            'reason' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $supplier = Supplier::findOrFail((int) $id);
+        $supplier->update(['review_status' => 'rejected']);
+
+        try {
+            $supplier->notify(new SupplierReviewDecision(status: 'rejected', reason: $request->input('reason')));
+        } catch (\Throwable $e) {
+        }
+
+        noty()->success(__('Supplier Rejected'));
+
+        return to_route('dashboard.suppliers.index');
+    }
+
+    public function download($id, string $collection)
+    {
+        $supplier = Supplier::findOrFail((int) $id);
+        $media = $supplier->getFirstMedia($collection);
+        abort_unless($media, 404);
+
+        return response()->download($media->getPath(), $media->file_name);
     }
 }

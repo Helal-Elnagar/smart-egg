@@ -52,6 +52,7 @@
                         @endrouteExists
                         @endmoduleEnabled
                         @endcanViewResource
+                        
                         @canViewResource('products')
                         @moduleEnabled('Product')
                         @routeExists('product.products.index')
@@ -86,6 +87,16 @@
                             <a href="{{ route('dashboard.admins.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.admins.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
                                 <i class="bi bi-person-badge"></i>
                                 <span class="me-2">@lang('Admins')</span>
+                            </a>
+                        </li>
+                        @endrouteExists
+                        @endcanViewResource
+                        @canViewResource('stores')
+                        @routeExists('dashboard.stores.index')
+                        <li class="nav-item">
+                            <a href="{{ route('dashboard.stores.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.stores.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-shop"></i>
+                                <span class="me-2">@lang('Stores')</span>
                             </a>
                         </li>
                         @endrouteExists

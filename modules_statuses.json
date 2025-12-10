@@ -1,5 +1,5 @@
 {
-    "User": true,
+    "User": false,
     "Cities": true,
     "Setting": true,
     "Dashboard": true,
@@ -15,5 +15,6 @@
     "Notification": true,
     "Admin": true,
     "Supplier": true,
-    "Organiztion": true
+    "Organiztion": true,
+    "Stores": true
 }

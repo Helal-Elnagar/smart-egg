@@ -6,5 +6,10 @@ use Modules\Supplier\App\Http\Controllers\Admin\SupplierController as AdminSuppl
 
 Route::prefix('tasawk')->middleware(['auth:dashboard', CheckRoutePermission::class])->name('dashboard.')->group(function () {
     Route::resource('suppliers', AdminSupplierController::class)->except(['show']);
+    Route::get('/suppliers/{id}', [AdminSupplierController::class, 'show'])->name('suppliers.show');
+    Route::post('/suppliers/{id}/approve', [AdminSupplierController::class, 'approve'])->name('suppliers.approve');
+    Route::post('/suppliers/{id}/reject', [AdminSupplierController::class, 'reject'])->name('suppliers.reject');
+    Route::get('/suppliers/{id}/download/{collection}', [AdminSupplierController::class, 'download'])->name('suppliers.download');
+
     Route::delete('/suppliers', [AdminSupplierController::class, 'bulkDestroy'])->name('suppliers.bulkDestroy');
 });
