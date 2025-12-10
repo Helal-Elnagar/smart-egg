@@ -119,15 +119,29 @@
 
                 <div class="col-md-6">
                     <label class="form-label">{{ __('Region') }}</label>
-                    <input type="text" name="region" class="form-control @error('region') is-invalid @enderror" value="{{ old('region') }}" required data-rules="required|maxLength:255">
-                    <div class="invalid-feedback">@error('region'){{ $message }}@enderror</div>
+                    <select name="region_id" id="organization-region" class="form-select @error('region_id') is-invalid @enderror" required>
+                        <option value="">{{ __('Select') }}</option>
+                        @if(old('city_id'))
+                            @php
+                                $locale = app()->getLocale();
+                                $city = \Modules\Setting\Models\City::find(old('city_id'));
+                                if($city && $city->region_id){
+                                    $region = \Modules\Setting\Models\Region::find($city->region_id);
+                                    if($region){
+                                        echo '<option value="'.$region->id.'" selected>'.(method_exists($region, 'getTranslation') ? $region->getTranslation('name', $locale) : $region->name).'</option>';
+                                    }
+                                }
+                            @endphp
+                        @endif
+                    </select>
+                    <div class="invalid-feedback">@error('region_id'){{ $message }}@enderror</div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">{{ __('City') }}</label>
-                    <select name="city_id" class="form-select @error('city_id') is-invalid @enderror" required>
+                    <select name="city_id" id="organization-city" class="form-select @error('city_id') is-invalid @enderror" required>
                         <option value="">{{ __('Select') }}</option>
                         @foreach($cities as $c)
-                            <option value="{{ $c->id }}">{{ $c->name }}</option>
+                            <option value="{{ $c->id }}">{{ method_exists($c, 'getTranslation') ? $c->getTranslation('name', app()->getLocale()) : $c->name }}</option>
                         @endforeach
                     </select>
                     <div class="invalid-feedback">@error('city_id'){{ $message }}@enderror</div>
@@ -144,3 +158,28 @@
     </div>
 </div>
 @endsection
+@push('scripts')
+<script>
+$(function(){
+    function setRegionByCity(cityId){
+        const $region = $('#organization-region');
+        if(!cityId){
+            $region.empty().append('<option value="">{{ __('Select') }}</option>').trigger('change');
+            return;
+        }
+        $.get('{{ route('dashboard.cities.regionByCity') }}', { city_id: cityId }).done(function(res){
+            $region.empty();
+            if(res && res.region){
+                $region.append($('<option>', { value: res.region.id, text: res.region.name }));
+                $region.val(res.region.id).trigger('change');
+            } else {
+                $region.append('<option value="">{{ __('Select') }}</option>').trigger('change');
+            }
+        });
+    }
+    $('#organization-city').on('change', function(){
+        setRegionByCity($(this).val());
+    });
+});
+</script>
+@endpush

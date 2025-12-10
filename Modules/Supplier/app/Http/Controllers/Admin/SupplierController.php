@@ -75,6 +75,8 @@ class SupplierController extends Controller
     public function update(UpdateRequest $request, $id)
     {
         $supplier = Supplier::findOrFail($id);
+        $originalIsActive = (bool) $supplier->is_active;
+        $originalReviewStatus = (string) $supplier->review_status;
         $data = $request->validated();
 
         foreach ([
@@ -95,6 +97,23 @@ class SupplierController extends Controller
 
         $supplier->update($data);
         $supplier->autoUploadMediaFromRequest();
+
+        $reviewChanged = array_key_exists('review_status', $data) && (string) $supplier->review_status !== $originalReviewStatus;
+        $activeChanged = array_key_exists('is_active', $data) && (bool) $supplier->is_active !== $originalIsActive;
+
+        if ($activeChanged) {
+            try {
+                $supplier->notify((new \Modules\Supplier\App\Notifications\SupplierActivationChanged(isActive: (bool) $supplier->is_active))->locale(app()->getLocale()));
+            } catch (\Throwable $e) {
+            }
+        }
+
+        if ($reviewChanged) {
+            try {
+                $supplier->notify((new SupplierReviewDecision(status: (string) $supplier->review_status))->locale(app()->getLocale()));
+            } catch (\Throwable $e) {
+            }
+        }
 
         noty()->success(__('Supplier updated successfully'));
 
@@ -121,10 +140,10 @@ class SupplierController extends Controller
     public function approve($id): RedirectResponse
     {
         $supplier = Supplier::findOrFail((int) $id);
-        $supplier->update(['review_status' => 'approved']);
+        $supplier->update(['review_status' => 'Approved']);
 
         try {
-            $supplier->notify(new SupplierReviewDecision(status: 'approved'));
+            $supplier->notify((new SupplierReviewDecision(status: 'Approved'))->locale(app()->getLocale()));
         } catch (\Throwable $e) {
         }
 
@@ -140,10 +159,10 @@ class SupplierController extends Controller
         ]);
 
         $supplier = Supplier::findOrFail((int) $id);
-        $supplier->update(['review_status' => 'rejected']);
+        $supplier->update(['review_status' => 'Rejected']);
 
         try {
-            $supplier->notify(new SupplierReviewDecision(status: 'rejected', reason: $request->input('reason')));
+            $supplier->notify((new SupplierReviewDecision(status: 'Rejected', reason: $request->input('reason')))->locale(app()->getLocale()));
         } catch (\Throwable $e) {
         }
 

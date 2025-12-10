@@ -16,4 +16,12 @@
   "Your account is not verified yet.": "Your account is not verified yet.",
   "Your account is pending approval.": "Your account is pending approval.",
   "Logged out successfully": "Logged out successfully"
+  ,
+  "Your store account has been approved": "Your store account has been approved",
+  "Your store account has been rejected": "Your store account has been rejected",
+  "We are pleased to inform you that your store account has been approved by the administration.": "We are pleased to inform you that your store account has been approved by the administration.",
+  "We regret to inform you that your store account has been rejected by the administration.": "We regret to inform you that your store account has been rejected by the administration.",
+  "Rejection Reason: :reason": "Rejection Reason: :reason",
+  "If you have any questions, please reply to this email.": "If you have any questions, please reply to this email.",
+  "Hello :name": "Hello :name"
 }

@@ -1,0 +1,12 @@
+{
+  "Your organization account has been approved": "تمت الموافقة على حساب المنظمة الخاص بك",
+  "Your organization account has been rejected": "تم رفض حساب المنظمة الخاص بك",
+  "We are pleased to inform you that your organization account has been approved by the administration.": "يسعدنا إبلاغك بأنه تمت الموافقة على حساب المنظمة الخاص بك من قبل الإدارة.",
+  "We regret to inform you that your organization account has been rejected by the administration.": "نأسف لإبلاغك بأنه تم رفض حساب المنظمة الخاص بك من قبل الإدارة.",
+  "Rejection Reason: :reason": "سبب الرفض: :reason",
+  "If you have any questions, please reply to this email.": "إذا كانت لديك أي أسئلة، يرجى الرد على هذه الرسالة.",
+  "Hello :name": "مرحباً :name"
+  ,
+  "Your account has been activated": "تم تنشيط حسابك",
+  "Your account has been deactivated": "تم إلغاء تنشيط حسابك"
+}
