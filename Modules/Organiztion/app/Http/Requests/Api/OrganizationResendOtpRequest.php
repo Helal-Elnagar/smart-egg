@@ -2,9 +2,9 @@
 
 namespace Modules\Organiztion\App\Http\Requests\Api;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\BasicRequest;
 
-class OrganizationResendOtpRequest extends FormRequest
+class OrganizationResendOtpRequest extends BasicRequest
 {
     public function authorize(): bool
     {

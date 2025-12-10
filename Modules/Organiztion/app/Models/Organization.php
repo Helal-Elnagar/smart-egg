@@ -59,6 +59,8 @@ class Organization extends Authenticatable implements HasMedia
         'establishment_logo' => 'organization_logo',
         'commercial_registration_image' => 'organization_commercial_document',
         'agency_document_image' => 'organization_agency_document',
+        'profile' => 'profile',
+
     ];
 
     protected function getPhoneColumnName(): string

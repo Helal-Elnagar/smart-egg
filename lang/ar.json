@@ -792,5 +792,15 @@
   "organic": "عضوي",
   "Please enter a valid email" : "صيغة البريد غير صحيحه",
 
-  "mobile_number" : "رقم الهاتف"
+  "mobile_number" : "رقم الهاتف",
+  "Registration completed. Please check your WhatsApp": "اكتمل التسجيل. يرجى التحقق من واتساب",
+  "Invalid OTP code.": "رمز التحقق غير صالح.",
+  "OTP verified successfully": "تم التحقق من رمز التحقق بنجاح",
+  "OTP sent successfully.": "تم إرسال رمز التحقق بنجاح.",
+  "Your account is not verified yet.": "حسابك لم يتم توثيقه بعد.",
+  "Your account is pending approval.": "حسابك قيد الموافقة.",
+  "Invalid password": "كلمة المرور غير صحيحة",
+  "Logged out successfully": "تم تسجيل الخروج بنجاح",
+  "The provided OTP does not match this phone number.": "رمز التحقق المقدم لا يتطابق مع رقم الجوال هذا.",
+  "Password reset successfully": "تم إعادة تعيين كلمة المرور بنجاح"
 }

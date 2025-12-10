@@ -5,6 +5,7 @@ namespace Modules\Organiztion\App\Services;
 use App\Facades\Responder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
+use Modules\Organiztion\App\Http\Resources\OrganizationResource;
 use Modules\Organiztion\App\Repositories\OrganizationRepository;
 
 class OrganizationService
@@ -64,6 +65,38 @@ class OrganizationService
         return Responder::success(__('OTP sent successfully.'));
     }
 
+    public function sendResetPasswordOtp(array $data): JsonResponse
+    {
+        $org = $this->repository->getByMobile($data['mobile_number']);
+
+        if (! $org) {
+            return Responder::error(__('apis.not_found'), [], 404);
+        }
+
+        $org->generateAndSendOtp();
+
+        return Responder::success(__('OTP sent successfully.'));
+    }
+
+    public function resetPasswordWhenLogout(array $data): JsonResponse
+    {
+        $org = $this->repository->getByMobile($data['mobile_number']);
+
+        if (! $org) {
+            return Responder::error(__('apis.not_found'), [], 404);
+        }
+
+        if (! $org->verifyAndDeleteOtp($data['otp'])) {
+            return Responder::error(__('The provided OTP does not match this phone number.'), [], 422);
+        }
+
+        $org->update([
+            'password' => Hash::make($data['password']),
+        ]);
+
+        return Responder::success(__('Password reset successfully'));
+    }
+
     public function login(array $credentials): JsonResponse
     {
         $org = $this->repository->getByMobile($credentials['mobile_number']);
@@ -87,6 +120,7 @@ class OrganizationService
 
         return Responder::success([
             'token' => $token->plainTextToken,
+            'organization' => new OrganizationResource($org),
         ]);
     }
 

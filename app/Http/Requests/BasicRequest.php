@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Facades\Responder;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -20,7 +19,10 @@ class BasicRequest extends FormRequest
     protected function failedValidation(Validator $validator)
     {
         throw new HttpResponseException(
-            Responder::error($validator->errors()->first())
+            response()->json([
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors()->toArray(),
+            ], 422)
         );
     }
 }

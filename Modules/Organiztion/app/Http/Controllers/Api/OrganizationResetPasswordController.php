@@ -1,0 +1,30 @@
+<?php
+
+namespace Modules\Organiztion\App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Modules\Organiztion\App\Http\Requests\Api\OrganizationResetPasswordRequest;
+use Modules\Organiztion\App\Http\Requests\Api\OrganizationSendResetPasswordRequest;
+use Modules\Organiztion\App\Services\OrganizationService;
+
+class OrganizationResetPasswordController extends Controller
+{
+    public function __construct(public OrganizationService $service) {}
+
+    /**
+     * POST `/api/organization/send-reset-password`
+     */
+    public function sendResetPassword(OrganizationSendResetPasswordRequest $request): JsonResponse
+    {
+        return $this->service->sendResetPasswordOtp($request->validated());
+    }
+
+    /**
+     * POST `/api/organization/reset-password`
+     */
+    public function resetPassword(OrganizationResetPasswordRequest $request): JsonResponse
+    {
+        return $this->service->resetPasswordWhenLogout($request->validated());
+    }
+}
