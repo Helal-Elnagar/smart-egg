@@ -1,0 +1,11 @@
+{
+    "name": "Organiztion",
+    "alias": "organiztion",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Organiztion\\Providers\\OrganiztionServiceProvider"
+    ],
+    "files": []
+}

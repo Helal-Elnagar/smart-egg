@@ -1,0 +1,104 @@
+<?php
+
+namespace Modules\Organiztion\App\Services;
+
+use App\Facades\Responder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Hash;
+use Modules\Organiztion\App\Repositories\OrganizationRepository;
+
+class OrganizationService
+{
+    public function __construct(public OrganizationRepository $repository) {}
+
+    public function register(array $data): JsonResponse
+    {
+        foreach ([
+            'establishment_logo',
+            'commercial_registration_image',
+            'agency_document_image',
+        ] as $mediaField) {
+            unset($data[$mediaField]);
+        }
+
+        $data['password'] = Hash::make($data['password']);
+        $data['account_status'] = 'pending';
+
+        $organization = $this->repository->store($data);
+
+        $organization->generateAndSendOtp();
+
+        return Responder::success(new \Modules\Organiztion\App\Http\Resources\OrganizationResource($organization), __('Registration completed. Please check your WhatsApp'), 201);
+    }
+
+    public function verifyOtp(array $data): JsonResponse
+    {
+        $org = $this->repository->getByMobile($data['mobile_number']);
+
+        if (! $org) {
+            return Responder::error(__('apis.not_found'), [], 404);
+        }
+
+        if (! $org->verifyAndDeleteOtp($data['otp'])) {
+            return Responder::error(__('Invalid OTP code.'), [], 422);
+        }
+
+        $org->update(['otp_verified' => true]);
+
+        return Responder::success(__('OTP verified successfully'));
+    }
+
+    public function resendOtp(string $mobile): JsonResponse
+    {
+        $org = $this->repository->getByMobile($mobile);
+        if (! $org) {
+            return Responder::error(__('apis.not_found'), [], 404);
+        }
+
+        try {
+            $org->resendOtp();
+        } catch (\Exception $e) {
+            return Responder::error($e->getMessage(), [], 429);
+        }
+
+        return Responder::success(__('OTP sent successfully.'));
+    }
+
+    public function login(array $credentials): JsonResponse
+    {
+        $org = $this->repository->getByMobile($credentials['mobile_number']);
+        if (! $org) {
+            return Responder::error(__('apis.not_found'), [], 404);
+        }
+
+        if (! $org->otp_verified) {
+            return Responder::error(__('Your account is not verified yet.'), [], 403);
+        }
+
+        if ($org->account_status !== 'approved') {
+            return Responder::error(__('Your account is pending approval.'), [], 403);
+        }
+
+        if (! Hash::check($credentials['password'], $org->password)) {
+            return Responder::error(__('Invalid password'), [], 403);
+        }
+
+        $token = $org->createToken('device');
+
+        return Responder::success([
+            'token' => $token->plainTextToken,
+        ]);
+    }
+
+    public function logout(): JsonResponse
+    {
+        request()->user()->currentAccessToken()->delete();
+
+        return Responder::success(__('Logged out successfully'));
+    }
+
+    public function updateStatus(int $id, string $status): bool
+    {
+        return (bool) ($this->repository->update($id, ['account_status' => $status]));
+    }
+}

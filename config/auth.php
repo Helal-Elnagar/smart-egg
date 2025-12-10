@@ -48,6 +48,10 @@ return [
             'driver' => 'session',
             'provider' => 'suppliers',
         ],
+        'organization' => [
+            'driver' => 'session',
+            'provider' => 'organizations',
+        ],
     ],
 
     /*
@@ -81,6 +85,10 @@ return [
         'suppliers' => [
             'driver' => 'eloquent',
             'model' => Modules\Supplier\App\Models\Supplier::class,
+        ],
+        'organizations' => [
+            'driver' => 'eloquent',
+            'model' => Modules\Organiztion\App\Models\Organization::class,
         ],
     ],
 

@@ -14,5 +14,6 @@
     "Content": true,
     "Notification": true,
     "Admin": true,
-    "Supplier": true
+    "Supplier": true,
+    "Organiztion": true
 }
