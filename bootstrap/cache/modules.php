@@ -13,8 +13,8 @@
     9 => 'Modules\\Organiztion\\Providers\\OrganiztionServiceProvider',
     10 => 'Modules\\Product\\Providers\\ProductServiceProvider',
     11 => 'Modules\\Setting\\Providers\\SettingServiceProvider',
-    12 => 'Modules\\Supplier\\Providers\\SupplierServiceProvider',
-    13 => 'Modules\\User\\Providers\\UserServiceProvider',
+    12 => 'Modules\\Stores\\Providers\\StoresServiceProvider',
+    13 => 'Modules\\Supplier\\Providers\\SupplierServiceProvider',
     14 => 'Modules\\Wallet\\Providers\\WalletServiceProvider',
   ),
   'eager' => 
@@ -31,8 +31,8 @@
     9 => 'Modules\\Organiztion\\Providers\\OrganiztionServiceProvider',
     10 => 'Modules\\Product\\Providers\\ProductServiceProvider',
     11 => 'Modules\\Setting\\Providers\\SettingServiceProvider',
-    12 => 'Modules\\Supplier\\Providers\\SupplierServiceProvider',
-    13 => 'Modules\\User\\Providers\\UserServiceProvider',
+    12 => 'Modules\\Stores\\Providers\\StoresServiceProvider',
+    13 => 'Modules\\Supplier\\Providers\\SupplierServiceProvider',
     14 => 'Modules\\Wallet\\Providers\\WalletServiceProvider',
   ),
   'deferred' => 

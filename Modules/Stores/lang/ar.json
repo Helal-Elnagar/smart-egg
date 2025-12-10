@@ -1,0 +1,19 @@
+{
+  "Stores": "المحلات",
+  "Stores List": "قائمة المحلات",
+  "Add Store": "إضافة متجر",
+  "Edit Store": "تعديل متجر",
+  "Store Details": "تفاصيل المتجر",
+  "Grocery": "بقالة",
+  "Poultry Shop": "محل دواجن",
+  "Supermarket": "سوبر ماركت",
+  "Store created successfully": "تم إنشاء المتجر بنجاح",
+  "Store updated successfully": "تم تحديث بيانات المتجر بنجاح",
+  "Store Approved": "تمت الموافقة على المتجر",
+  "Store Rejected": "تم رفض المتجر",
+  "Invalid OTP code.": "رمز التحقق غير صحيح",
+  "OTP verified successfully": "تم التحقق من الرمز بنجاح",
+  "Your account is not verified yet.": "حسابك غير مُفعّل بعد",
+  "Your account is pending approval.": "حسابك قيد المراجعة",
+  "Logged out successfully": "تم تسجيل الخروج بنجاح"
+}

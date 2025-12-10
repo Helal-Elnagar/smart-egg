@@ -1,0 +1,136 @@
+<?php
+
+namespace Modules\Stores\App\Services;
+
+use App\Facades\Responder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Hash;
+use Modules\Stores\App\Http\Resources\StoreResource;
+use Modules\Stores\App\Repositories\StoreRepository;
+
+class StoreService
+{
+    public function __construct(public StoreRepository $repository) {}
+
+    public function register(array $data): JsonResponse
+    {
+        foreach ([
+            'commercial_registration_image',
+        ] as $mediaField) {
+            unset($data[$mediaField]);
+        }
+
+        $data['password'] = Hash::make($data['password']);
+        $data['account_status'] = 'pending';
+
+        $store = $this->repository->store($data);
+
+        $store->generateAndSendOtp();
+
+        return Responder::success(new StoreResource($store), __('Registration completed. Please check your WhatsApp'), 201);
+    }
+
+    public function verifyOtp(array $data): JsonResponse
+    {
+        $store = $this->repository->getByMobile($data['mobile_number']);
+
+        if (! $store) {
+            return Responder::error(__('apis.not_found'), [], 404);
+        }
+
+        if (! $store->verifyAndDeleteOtp($data['otp'])) {
+            return Responder::error(__('Invalid OTP code.'), [], 422);
+        }
+
+        $store->update(['otp_verified' => true]);
+
+        return Responder::success(__('OTP verified successfully'));
+    }
+
+    public function resendOtp(string $mobile): JsonResponse
+    {
+        $store = $this->repository->getByMobile($mobile);
+        if (! $store) {
+            return Responder::error(__('apis.not_found'), [], 404);
+        }
+
+        try {
+            $store->resendOtp();
+        } catch (\Exception $e) {
+            return Responder::error($e->getMessage(), [], 429);
+        }
+
+        return Responder::success(__('OTP sent successfully.'));
+    }
+
+    public function login(array $credentials): JsonResponse
+    {
+        $store = $this->repository->getByMobile($credentials['mobile_number']);
+        if (! $store) {
+            return Responder::error(__('apis.not_found'), [], 404);
+        }
+
+        if (! $store->otp_verified) {
+            return Responder::error(__('Your account is not verified yet.'), [], 403);
+        }
+
+        if ($store->account_status !== 'approved') {
+            return Responder::error(__('Your account is pending approval.'), [], 403);
+        }
+
+        if (! Hash::check($credentials['password'], $store->password)) {
+            return Responder::error(__('Invalid password'), [], 403);
+        }
+
+        $token = $store->createToken('device');
+
+        return Responder::success([
+            'token' => $token->plainTextToken,
+            'store' => new StoreResource($store),
+        ]);
+    }
+
+    public function logout(): JsonResponse
+    {
+        request()->user()->currentAccessToken()->delete();
+
+        return Responder::success(__('Logged out successfully'));
+    }
+
+    public function updateStatus(int $id, string $status): bool
+    {
+        return (bool) ($this->repository->update($id, ['account_status' => $status]));
+    }
+
+    public function sendResetPasswordOtp(array $data): JsonResponse
+    {
+        $store = $this->repository->getByMobile($data['mobile_number']);
+
+        if (! $store) {
+            return Responder::error(__('apis.not_found'), [], 404);
+        }
+
+        $store->generateAndSendOtp();
+
+        return Responder::success(__('OTP sent successfully.'));
+    }
+
+    public function resetPasswordWhenLogout(array $data): JsonResponse
+    {
+        $store = $this->repository->getByMobile($data['mobile_number']);
+
+        if (! $store) {
+            return Responder::error(__('apis.not_found'), [], 404);
+        }
+
+        if (! $store->verifyAndDeleteOtp($data['otp'])) {
+            return Responder::error(__('The provided OTP does not match this phone number.'), [], 422);
+        }
+
+        $store->update([
+            'password' => Hash::make($data['password']),
+        ]);
+
+        return Responder::success(__('Password reset successfully'));
+    }
+}

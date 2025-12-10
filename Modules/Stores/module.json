@@ -1,0 +1,11 @@
+{
+  "name": "Stores",
+  "alias": "stores",
+  "description": "Retail stores module",
+  "keywords": [],
+  "priority": 0,
+  "providers": [
+    "Modules\\Stores\\Providers\\StoresServiceProvider"
+  ],
+  "files": []
+}

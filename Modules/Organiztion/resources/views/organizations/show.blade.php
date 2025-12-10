@@ -23,10 +23,7 @@
                 </form>
             @endif
             @if($organization->account_status !== 'rejected')
-                <form method="POST" action="{{ route('dashboard.organizations.reject', $organization->id) }}">
-                    @csrf
-                    <button class="btn btn-danger">{{ __('Reject') }}</button>
-                </form>
+                <button class="btn btn-danger" type="button" data-bs-toggle="collapse" data-bs-target="#rejectForm" aria-expanded="false" aria-controls="rejectForm">{{ __('Reject') }}</button>
             @endif
             <a href="{{ route('dashboard.organizations.edit', $organization->id) }}" class="btn btn-outline-primary">
                 <i class="bi bi-pencil"></i> {{ __('Edit') }}
@@ -35,6 +32,23 @@
         </div>
     </div>
     <div class="card-body">
+        <div id="rejectForm" class="collapse mb-3">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">{{ __('Provide Rejection Reason') }}</div>
+                <div class="card-body">
+                    <form method="POST" action="{{ route('dashboard.organizations.reject', $organization->id) }}" class="row g-3">
+                        @csrf
+                        <div class="col-12">
+                            <label class="form-label">{{ __('Reason') }}</label>
+                            <textarea name="reason" class="form-control" rows="3" required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <button class="btn btn-danger">{{ __('Submit Rejection') }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
         <ul class="nav nav-tabs" id="orgTabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" id="tab-personal" data-bs-toggle="tab" data-bs-target="#pane-personal" type="button" role="tab">{{ __('Personal Information') }}</button>

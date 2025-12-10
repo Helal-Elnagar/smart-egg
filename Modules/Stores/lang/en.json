@@ -1,0 +1,19 @@
+{
+  "Stores": "Stores",
+  "Stores List": "Stores List",
+  "Add Store": "Add Store",
+  "Edit Store": "Edit Store",
+  "Store Details": "Store Details",
+  "Grocery": "Grocery",
+  "Poultry Shop": "Poultry Shop",
+  "Supermarket": "Supermarket",
+  "Store created successfully": "Store created successfully",
+  "Store updated successfully": "Store updated successfully",
+  "Store Approved": "Store Approved",
+  "Store Rejected": "Store Rejected",
+  "Invalid OTP code.": "Invalid OTP code.",
+  "OTP verified successfully": "OTP verified successfully",
+  "Your account is not verified yet.": "Your account is not verified yet.",
+  "Your account is pending approval.": "Your account is pending approval.",
+  "Logged out successfully": "Logged out successfully"
+}

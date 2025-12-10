@@ -52,6 +52,9 @@
         </td>
         <td class="text-center">
           <div class="btn-group" role="group">
+            <a href="{{ route('dashboard.suppliers.show', $i->id) }}" class="btn btn-sm btn-outline-secondary" title="@lang('View')">
+              <i class="bi bi-eye"></i>
+            </a>
             <a href="{{ route('dashboard.suppliers.edit', $i->id) }}" class="btn btn-sm btn-outline-primary" title="@lang('Edit')">
               <i class="bi bi-pencil"></i>
             </a>
