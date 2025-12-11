@@ -1,4 +1,5 @@
 <?php
+
 namespace Modules\Product\App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -11,10 +12,9 @@ class ProductIndexResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'image' => $this->resource->getFirstMediaUrl('products') ?: asset('storage/images/default.png'),
-            'category_id' => $this->category_id,
-            'category_name' => $this->category?->name,
-            'parent_category_id' => $this->parent_category_id,
-            'parent_category_name' => $this->parentCategory?->name,
+            'product_type' => $this->product_type,
+            'packaging' => $this->packaging->map(fn ($p) => $p->name),
+            'units' => $this->units->map(fn ($u) => $u->name),
             'quantity' => $this->quantity,
             'base_price' => $this->base_price,
             'discount_percentage' => $this->discount_percentage,

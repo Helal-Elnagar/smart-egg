@@ -1,0 +1,32 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('products', function (Blueprint $table) {
+            if (Schema::hasColumn('products', 'unit_id')) {
+                $table->dropConstrainedForeignId('unit_id');
+            }
+            if (Schema::hasColumn('products', 'package_id')) {
+                $table->dropConstrainedForeignId('package_id');
+            }
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('products', function (Blueprint $table) {
+            if (! Schema::hasColumn('products', 'unit_id')) {
+                $table->foreignId('unit_id')->nullable()->constrained('units')->cascadeOnUpdate()->restrictOnDelete();
+            }
+            if (! Schema::hasColumn('products', 'package_id')) {
+                $table->foreignId('package_id')->nullable()->constrained('packaging')->cascadeOnUpdate()->restrictOnDelete();
+            }
+        });
+    }
+};

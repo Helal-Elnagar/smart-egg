@@ -8,17 +8,12 @@ use App\Traits\Searchable;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Modules\Category\Models\Category;
 use Spatie\MediaLibrary\HasMedia;
-use Spatie\Translatable\HasTranslations;
 
 class Product extends Model implements HasMedia
 {
-    use HasAutoMedia, HasFactory, HasTranslations, LogsLocalizedActivity, Searchable, SoftDeletes;
-
-    protected $translatable = ['name', 'description'];
+    use HasAutoMedia, HasFactory, LogsLocalizedActivity, Searchable, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -28,11 +23,12 @@ class Product extends Model implements HasMedia
     protected $fillable = [
         'name',
         'description',
-        'parent_category_id',
-        'category_id',
         'base_price',
         'discount_percentage',
         'quantity',
+        'package_id',
+        'unit_id',
+        'product_type',
         'is_active',
         'is_refunded',
     ];
@@ -79,14 +75,19 @@ class Product extends Model implements HasMedia
         return $this->getFirstMediaUrl('products');
     }
 
-    public function category(): BelongsTo
+    public function units()
     {
-        return $this->belongsTo(Category::class);
+        return $this->belongsToMany(Unit::class, 'product_unit')->withTimestamps();
     }
 
-    public function parentCategory(): BelongsTo
+    public function packaging()
     {
-        return $this->belongsTo(Category::class, 'parent_category_id');
+        return $this->belongsToMany(Packaging::class, 'product_packaging')->withTimestamps();
+    }
+
+    public function prices()
+    {
+        return $this->hasMany(ProductPrice::class);
     }
 
     public function getFinalPriceAttribute()

@@ -23,7 +23,7 @@ class ProductRepository
      */
     public function find($id)
     {
-        return Product::with(['category'])->findOrFail($id);
+        return Product::findOrFail($id);
     }
 
     /**
@@ -42,14 +42,6 @@ class ProductRepository
 
         if (! empty($filters['name'])) {
             $query->where('name', 'like', '%'.$filters['name'].'%');
-        }
-
-        if (! empty($filters['category_id'])) {
-            $query->where('category_id', $filters['category_id']);
-        }
-
-        if (! empty($filters['parent_category_id'])) {
-            $query->where('parent_category_id', $filters['parent_category_id']);
         }
 
         if (! empty($filters['min_price'])) {
@@ -137,18 +129,6 @@ class ProductRepository
 
         if (! empty($filters['name'])) {
             $query->where('name', 'like', '%'.$filters['name'].'%');
-        }
-
-        if (! empty($filters['category_id'])) {
-            $query->where('category_id', $filters['category_id']);
-        }
-
-        if (! empty($filters['parent_category_id'])) {
-            $query->where('parent_category_id', $filters['parent_category_id']);
-        }
-
-        if (! empty($filters['category_ids']) && is_array($filters['category_ids'])) {
-            $query->whereIn('category_id', $filters['category_ids']);
         }
 
         if (! empty($filters['brand_id'])) {
