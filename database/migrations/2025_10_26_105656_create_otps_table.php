@@ -14,7 +14,6 @@ return new class extends Migration
     {
         Schema::create('otps', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(User::class)->nullable();
             $table->string('otp')->nullable();
             $table->string('expired_at')->nullable();
             $table->integer('attempts')->unsigned()->default(3);
