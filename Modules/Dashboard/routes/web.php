@@ -6,6 +6,7 @@ use Modules\Dashboard\App\Http\Controllers\CityController;
 use Modules\Dashboard\App\Http\Controllers\ContactUsController;
 use Modules\Dashboard\App\Http\Controllers\CountryController;
 // Dashboard controller moved to Admin module
+use Modules\Dashboard\App\Http\Controllers\MarketPricesController;
 use Modules\Dashboard\App\Http\Controllers\OrderController;
 use Modules\Dashboard\App\Http\Controllers\PaymentMethodController;
 use Modules\Dashboard\App\Http\Controllers\ProfileController;
@@ -73,6 +74,8 @@ Route::prefix('tasawk')->middleware(['auth:dashboard', \Modules\Dashboard\App\Ht
         Route::get('/regions', [CityController::class, 'regions'])->name('regions');
         Route::get('/region-by-city', [CityController::class, 'regionByCity'])->name('regionByCity');
     });
+
+    Route::get('/market-prices', [MarketPricesController::class, 'index'])->name('market.prices');
 
     // Country
     Route::prefix('countries')->name('countries.')->group(function () {

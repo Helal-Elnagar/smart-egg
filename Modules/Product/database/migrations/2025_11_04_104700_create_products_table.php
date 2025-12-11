@@ -15,13 +15,8 @@ return new class extends Migration
             $table->id();
             $table->json('name');
             $table->json('description')->nullable();
-            $table->foreignId('parent_category_id')->constrained('categories')->onDelete('cascade');
-            $table->foreignId('category_id')->constrained('categories')->onDelete('cascade');
-            $table->decimal('base_price', 10, 2);
-            $table->decimal('discount_percentage', 5, 2)->nullable();
             $table->integer('quantity')->default(0);
             $table->boolean('is_active')->default(true);
-            $table->boolean('is_refunded')->default(false);
             $table->timestamps();
             $table->softDeletes();
         });
@@ -35,4 +30,3 @@ return new class extends Migration
         Schema::dropIfExists('products');
     }
 };
-
