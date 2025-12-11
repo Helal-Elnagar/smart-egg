@@ -1,8 +1,9 @@
 <?php
 
-use App\Http\Controllers\TestNotificationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Artisan;
+use App\Http\Controllers\TestNotificationController;
 
 Route::get('/', [\Modules\Landing\App\Http\Controllers\LandingController::class, 'home'])->name('landing.home');
 
