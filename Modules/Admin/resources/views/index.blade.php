@@ -29,7 +29,7 @@
     <!-- Statistics Cards -->
     <div class="row g-4 mb-4">
         <!-- Users Card -->
-        <div class="col-xl-3 col-md-6">
+        {{-- <div class="col-xl-3 col-md-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
@@ -51,7 +51,7 @@
                     </a>
                 </div>
             </div>
-        </div>
+        </div> --}}
 
         <!-- Admins Card -->
         <div class="col-xl-3 col-md-6">
