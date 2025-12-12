@@ -2,10 +2,12 @@
 
 namespace Modules\Cart\Services;
 
+use App\Models\User;
 use Modules\Cart\Models\Cart;
 use Modules\Cart\Models\CartItem;
 use Modules\Coupon\Models\Coupon;
 use Modules\Product\Models\Product;
+use Modules\Wallet\Models\Wallet;
 
 class CartService
 {
@@ -74,7 +76,7 @@ class CartService
     {
         $cartItem = $this->findUserCartItem($userId, $itemId);
 
-        if (!$cartItem) {
+        if (! $cartItem) {
             return null;
         }
 
@@ -90,12 +92,15 @@ class CartService
     {
         $cartItem = $this->findUserCartItem($userId, $itemId);
 
-        if (!$cartItem) return null;
+        if (! $cartItem) {
+            return null;
+        }
 
         $cart = $cartItem->cart;
 
         $cartItem->delete();
         $this->recalculateCartTotals($cart);
+
         return $cartItem->cart->fresh(['cartItems.product', 'coupon']);
     }
 
@@ -108,7 +113,7 @@ class CartService
         $coupon = Coupon::where('code', $couponCode)->firstOrFail();
 
         // Validate coupon
-        if (!$coupon->isValid()) {
+        if (! $coupon->isValid()) {
             throw new \Exception('Coupon is not valid or has expired');
         }
 
@@ -123,7 +128,7 @@ class CartService
 
         $cart->coupon_id = $coupon->id;
         $cart->save();
-        
+
         $this->recalculateCartTotals($cart);
 
         return $cart->fresh(['cartItems.product', 'coupon']);
@@ -135,10 +140,10 @@ class CartService
     public function removeCoupon(int $userId): Cart
     {
         $cart = $this->getUserCart($userId);
-        
+
         $cart->coupon_id = null;
         $cart->save();
-        
+
         $this->recalculateCartTotals($cart);
 
         return $cart->fresh(['cartItems.product', 'coupon']);
@@ -188,6 +193,7 @@ class CartService
         // Apply product discount if exists
         if ($product->discount_percentage && $product->discount_percentage > 0) {
             $discountAmount = ($basePrice * $product->discount_percentage) / 100;
+
             return $basePrice - $discountAmount;
         }
 
@@ -201,7 +207,7 @@ class CartService
     {
         // Reload cart items to ensure we have latest data
         $cart->load('cartItems');
-        
+
         // Calculate subtotal from all items
         $subtotal = $cart->cartItems->sum('total');
         $cart->subtotal = $subtotal;
@@ -214,8 +220,13 @@ class CartService
         $vatAmount = $this->calculateVAT($subtotal);
         $cart->vat_amount = $vatAmount;
 
-        // Calculate final total
-        $cart->total = $subtotal - $discount + $vatAmount;
+        // Calculate final total minus wallet deduction
+        $walletDeduction = (float) ($cart->wallet_deduction ?? 0);
+        $payable = $subtotal - $discount + $vatAmount;
+        if ($walletDeduction > $payable) {
+            $walletDeduction = $payable;
+        }
+        $cart->total = $payable - $walletDeduction;
         $cart->save();
     }
 
@@ -224,13 +235,13 @@ class CartService
      */
     private function calculateCartDiscount(Cart $cart, float $subtotal): float
     {
-        if (!$cart->coupon_id) {
+        if (! $cart->coupon_id) {
             return 0;
         }
 
         $cart->load('coupon');
-        
-        if (!$cart->coupon) {
+
+        if (! $cart->coupon) {
             return 0;
         }
 
@@ -239,10 +250,9 @@ class CartService
 
     /**
      * Calculate VAT amount
-     * 
-     * @param float $amount Amount to calculate VAT on
-     * @param float $vatRate VAT rate (default 15%)
-     * @return float
+     *
+     * @param  float  $amount  Amount to calculate VAT on
+     * @param  float  $vatRate  VAT rate (default 15%)
      */
     private function calculateVAT(float $amount, float $vatRate = 0.15): float
     {
@@ -255,6 +265,7 @@ class CartService
     public function getCartWithRelations(int $userId): Cart
     {
         $cart = $this->getOrCreateCart($userId);
+
         return $cart->load(['cartItems.product', 'coupon']);
     }
 
@@ -264,10 +275,11 @@ class CartService
     public function clearCart(int $userId): Cart
     {
         $cart = $this->getUserCart($userId);
-        
+
         $cart->cartItems()->delete();
         $cart->coupon_id = null;
-        
+        $cart->wallet_deduction = 0;
+
         $this->recalculateCartTotals($cart);
 
         return $cart->fresh(['cartItems.product', 'coupon']);
@@ -285,9 +297,53 @@ class CartService
             'subtotal' => (float) $cart->subtotal,
             'discount' => (float) $cart->discount,
             'vat_amount' => (float) $cart->vat_amount,
+            'wallet_deduction' => (float) ($cart->wallet_deduction ?? 0),
             'total' => (float) $cart->total,
-            'has_coupon' => !is_null($cart->coupon_id),
+            'has_coupon' => ! is_null($cart->coupon_id),
             'coupon_code' => $cart->coupon?->code,
         ];
+    }
+
+    /**
+     * Apply wallet deduction to the user's cart total
+     */
+    public function applyWalletDeduction(int $userId, float $amount): Cart
+    {
+        $cart = $this->getOrCreateCart($userId);
+
+        if ($amount <= 0) {
+            $cart->wallet_deduction = 0;
+            $this->recalculateCartTotals($cart);
+
+            return $cart->fresh(['cartItems.product', 'coupon']);
+        }
+
+        $wallet = Wallet::query()
+            ->where('walletable_type', User::class)
+            ->where('walletable_id', $userId)
+            ->first();
+
+        $available = (float) ($wallet?->balance ?? 0);
+
+        $this->recalculateCartTotals($cart);
+        $payable = (float) ($cart->subtotal - $cart->discount + $cart->vat_amount);
+
+        $maxDeductible = max(0.0, min($available, $payable));
+        $cart->wallet_deduction = min($amount, $maxDeductible);
+        $this->recalculateCartTotals($cart);
+
+        return $cart->fresh(['cartItems.product', 'coupon']);
+    }
+
+    /**
+     * Remove wallet deduction from the user's cart
+     */
+    public function removeWalletDeduction(int $userId): Cart
+    {
+        $cart = $this->getOrCreateCart($userId);
+        $cart->wallet_deduction = 0;
+        $this->recalculateCartTotals($cart);
+
+        return $cart->fresh(['cartItems.product', 'coupon']);
     }
 }

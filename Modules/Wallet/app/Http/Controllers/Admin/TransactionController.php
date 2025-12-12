@@ -21,7 +21,7 @@ class TransactionController extends Controller
             Transaction::class,
             'wallet::transactions.partials.table',
             'items',
-            ['user'] // Eager load user relationship
+            ['user', 'transactionable'] // Eager load relationships
         );
     }
 
@@ -31,7 +31,7 @@ class TransactionController extends Controller
     public function show($id)
     {
         $transaction = Transaction::with('user')->findOrFail($id);
-        
+
         return view('wallet::transactions.show', compact('transaction'));
     }
 }

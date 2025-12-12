@@ -52,13 +52,24 @@ class OrderService
             $subtotal = $this->calculateSubtotal($orderItems);
             $vatAmount = $this->calculateVAT($subtotal);
             $discount = $this->calculateDiscount($subtotal, $data['coupon_id'] ?? null);
-            $total = $subtotal + $vatAmount - $discount;
+
+            // Pull wallet deduction from user's cart, if present
+            $cart = \Modules\Cart\Models\Cart::where('user_id', $user->id)->first();
+            $walletDeduction = (float) ($data['wallet_deduction'] ?? ($cart?->wallet_deduction ?? 0));
+
+            $payableBeforeWallet = $subtotal + $vatAmount - $discount;
+            if ($walletDeduction > $payableBeforeWallet) {
+                $walletDeduction = $payableBeforeWallet;
+            }
+
+            $total = $payableBeforeWallet - $walletDeduction;
 
             // Add calculated fields to order data
             $data['subtotal'] = $subtotal;
             $data['vat_amount'] = $vatAmount;
             $data['discount'] = $discount;
             $data['total'] = $total;
+            $data['wallet_deduction'] = $walletDeduction;
 
             // Set default status if not provided
             if (empty($data['status'])) {

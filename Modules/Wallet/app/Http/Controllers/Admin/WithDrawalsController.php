@@ -29,7 +29,7 @@ class WithDrawalsController extends Controller
             Transaction::class,
             'wallet::withdrawals.partials.table',
             'items',
-            ['user'],
+            ['user', 'transactionable'],
             function ($query) {
                 return $query->where('type', TransactionType::WITHDRAWAL)
                     ->whereIn('status', [TransactionStatus::PENDING, TransactionStatus::FAILED])

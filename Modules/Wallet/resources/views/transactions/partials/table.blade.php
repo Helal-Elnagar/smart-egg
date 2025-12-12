@@ -5,6 +5,7 @@
                 <th>{{ __('ID') }}</th>
                 <th>{{ __('Reference') }}</th>
                 <th>{{ __('User') }}</th>
+                <th>{{ __('Owner') }}</th>
                 <th>{{ __('Type') }}</th>
                 <th>{{ __('Amount') }}</th>
                 <th>{{ __('Balance After') }}</th>
@@ -19,6 +20,12 @@
                     <td>{{ $item->id }}</td>
                     <td>
                         <code>{{ $item->reference }}</code>
+                    </td>
+                    <td>
+                        <div class="small text-muted">
+                            <div>{{ class_basename($item->transactionable_type) }}</div>
+                            <div>{{ __('ID') }}: {{ $item->transactionable_id }}</div>
+                        </div>
                     </td>
                     <td>
                         <div class="d-flex align-items-center">

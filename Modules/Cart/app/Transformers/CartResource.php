@@ -19,6 +19,7 @@ class CartResource extends JsonResource
             'subtotal' => (float) $this->subtotal,
             'discount' => (float) $this->discount,
             'vat_amount' => (float) $this->vat_amount,
+            'wallet_deduction' => (float) ($this->wallet_deduction ?? 0),
             'total' => (float) $this->total,
             'items' => CartItemResource::collection($this->whenLoaded('cartItems')),
             'coupon' => $this->whenLoaded('coupon', function () {

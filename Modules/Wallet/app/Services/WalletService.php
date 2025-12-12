@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Wallet\Enums\TransactionStatus;
 use Modules\Wallet\Enums\TransactionType;
 use Modules\Wallet\Models\Transaction;
+use Modules\Wallet\Models\Wallet;
 use Modules\Wallet\Repositories\TransactionRepository;
 
 class WalletService
@@ -20,9 +21,12 @@ class WalletService
 
     public function getUserBalance($userId)
     {
-        $user = User::findOrFail($userId);
+        $wallet = Wallet::query()
+            ->where('walletable_type', User::class)
+            ->where('walletable_id', $userId)
+            ->first();
 
-        return $user?->balance ?? 0;
+        return $wallet?->balance ?? 0;
     }
 
     public function getUserTransactions($userId, $perPage = 15)
@@ -33,14 +37,26 @@ class WalletService
     public function deposit($userId, $amount, $description = null)
     {
         return DB::transaction(function () use ($userId, $amount, $description) {
-            $user = User::lockForUpdate()->findOrFail($userId);
+            $wallet = Wallet::query()
+                ->lockForUpdate()
+                ->where('walletable_type', User::class)
+                ->where('walletable_id', $userId)
+                ->first();
 
-            $balanceBefore = $user->balance;
+            if (! $wallet) {
+                $wallet = Wallet::create([
+                    'walletable_type' => User::class,
+                    'walletable_id' => $userId,
+                    'balance' => 0,
+                ]);
+            }
+
+            $balanceBefore = $wallet->balance;
             $balanceAfter = $balanceBefore + $amount;
 
             $transaction = $this->generateTransaction($userId, $amount, TransactionType::DEPOSIT, TransactionStatus::COMPLETED, $balanceBefore, $balanceAfter, $description);
 
-            $user->update(['balance' => $balanceAfter]);
+            $wallet->update(['balance' => $balanceAfter]);
 
             return $transaction;
         });
@@ -50,6 +66,8 @@ class WalletService
     {
         return $this->transactionRepository->store([
             'user_id' => $userId,
+            'transactionable_type' => User::class,
+            'transactionable_id' => $userId,
             'type' => $type,
             'status' => $status,
             'amount' => $amount,
@@ -62,9 +80,21 @@ class WalletService
     public function withdraw($userId, $amount, $description = null)
     {
         return DB::transaction(function () use ($userId, $amount, $description) {
-            $user = User::lockForUpdate()->findOrFail($userId);
+            $wallet = Wallet::query()
+                ->lockForUpdate()
+                ->where('walletable_type', User::class)
+                ->where('walletable_id', $userId)
+                ->first();
 
-            $balanceBefore = $user->balance;
+            if (! $wallet) {
+                $wallet = Wallet::create([
+                    'walletable_type' => User::class,
+                    'walletable_id' => $userId,
+                    'balance' => 0,
+                ]);
+            }
+
+            $balanceBefore = $wallet->balance;
 
             if ($balanceBefore < $amount) {
                 throw new \Exception(__('User has insufficient balance'), 400);
@@ -74,8 +104,6 @@ class WalletService
 
             $transaction = $this->generateTransaction($userId, $amount, TransactionType::WITHDRAWAL, TransactionStatus::PENDING, $balanceBefore, $balanceAfter, $description);
 
-            // $user->update(['balance' => $balanceAfter]);
-
             return $transaction;
         });
     }
@@ -83,28 +111,53 @@ class WalletService
     public function transfer($fromUserId, $toUserId, $amount, $description = null)
     {
         return DB::transaction(function () use ($fromUserId, $toUserId, $amount, $description) {
-            $fromUser = User::lockForUpdate()->findOrFail($fromUserId);
-            $toUser = User::lockForUpdate()->findOrFail($toUserId);
+            $fromWallet = Wallet::query()
+                ->lockForUpdate()
+                ->where('walletable_type', User::class)
+                ->where('walletable_id', $fromUserId)
+                ->first();
 
-            if ($fromUser->balance < $amount) {
+            if (! $fromWallet) {
+                $fromWallet = Wallet::create([
+                    'walletable_type' => User::class,
+                    'walletable_id' => $fromUserId,
+                    'balance' => 0,
+                ]);
+            }
+
+            if ($fromWallet->balance < $amount) {
                 throw new \Exception('Insufficient balance');
             }
 
             // Debit from sender
-            $fromBalanceBefore = $fromUser->balance;
+            $fromBalanceBefore = $fromWallet->balance;
             $fromBalanceAfter = $fromBalanceBefore - $amount;
 
             $this->generateTransaction($fromUserId, $amount, TransactionType::TRANSFER, TransactionStatus::COMPLETED, $fromBalanceBefore, $fromBalanceAfter, $description ?? "Transfer to user #{$toUserId}");
 
-            $fromUser->update(['balance' => $fromBalanceAfter]);
+            $fromWallet->update(['balance' => $fromBalanceAfter]);
 
             // Credit to receiver
-            $toBalanceBefore = $toUser->balance;
+            $toWallet = Wallet::query()
+                ->lockForUpdate()
+                ->where('walletable_type', User::class)
+                ->where('walletable_id', $toUserId)
+                ->first();
+
+            if (! $toWallet) {
+                $toWallet = Wallet::create([
+                    'walletable_type' => User::class,
+                    'walletable_id' => $toUserId,
+                    'balance' => 0,
+                ]);
+            }
+
+            $toBalanceBefore = $toWallet->balance;
             $toBalanceAfter = $toBalanceBefore + $amount;
 
             $transaction = $this->generateTransaction($toUserId, $amount, TransactionType::DEPOSIT, TransactionStatus::COMPLETED, $toBalanceBefore, $toBalanceAfter, $description ?? "Transfer from user #{$fromUserId}");
 
-            $toUser->update(['balance' => $toBalanceAfter]);
+            $toWallet->update(['balance' => $toBalanceAfter]);
 
             return $transaction;
         });
@@ -113,14 +166,26 @@ class WalletService
     public function refund($userId, $amount, $description = null)
     {
         return DB::transaction(function () use ($userId, $amount, $description) {
-            $user = User::lockForUpdate()->findOrFail($userId);
+            $wallet = Wallet::query()
+                ->lockForUpdate()
+                ->where('walletable_type', User::class)
+                ->where('walletable_id', $userId)
+                ->first();
 
-            $balanceBefore = $user->balance;
+            if (! $wallet) {
+                $wallet = Wallet::create([
+                    'walletable_type' => User::class,
+                    'walletable_id' => $userId,
+                    'balance' => 0,
+                ]);
+            }
+
+            $balanceBefore = $wallet->balance;
             $balanceAfter = $balanceBefore + $amount;
 
             $transaction = $this->generateTransaction($userId, $amount, TransactionType::REFUND, TransactionStatus::COMPLETED, $balanceBefore, $balanceAfter, $description);
 
-            $user->update(['balance' => $balanceAfter]);
+            $wallet->update(['balance' => $balanceAfter]);
 
             return $transaction;
         });
@@ -129,9 +194,21 @@ class WalletService
     public function payment($userId, $amount, $description = null)
     {
         return DB::transaction(function () use ($userId, $amount, $description) {
-            $user = User::lockForUpdate()->findOrFail($userId);
+            $wallet = Wallet::query()
+                ->lockForUpdate()
+                ->where('walletable_type', User::class)
+                ->where('walletable_id', $userId)
+                ->first();
 
-            $balanceBefore = $user->balance;
+            if (! $wallet) {
+                $wallet = Wallet::create([
+                    'walletable_type' => User::class,
+                    'walletable_id' => $userId,
+                    'balance' => 0,
+                ]);
+            }
+
+            $balanceBefore = $wallet->balance;
 
             if ($balanceBefore < $amount) {
                 throw new \Exception('Insufficient balance');
@@ -141,7 +218,7 @@ class WalletService
 
             $transaction = $this->generateTransaction($userId, $amount, TransactionType::PAYMENT, TransactionStatus::COMPLETED, $balanceBefore, $balanceAfter, $description);
 
-            $user->update(['balance' => $balanceAfter]);
+            $wallet->update(['balance' => $balanceAfter]);
 
             return $transaction;
         });
@@ -183,9 +260,22 @@ class WalletService
             }
 
             if ($status === TransactionStatus::COMPLETED) {
-                // Accept withdrawal - deduct from user balance
-                $user = User::lockForUpdate()->findOrFail($transaction->user_id);
-                $balanceBefore = $user->balance;
+                // Accept withdrawal - deduct from user wallet
+                $wallet = Wallet::query()
+                    ->lockForUpdate()
+                    ->where('walletable_type', User::class)
+                    ->where('walletable_id', $transaction->user_id)
+                    ->first();
+
+                if (! $wallet) {
+                    $wallet = Wallet::create([
+                        'walletable_type' => User::class,
+                        'walletable_id' => $transaction->user_id,
+                        'balance' => 0,
+                    ]);
+                }
+
+                $balanceBefore = $wallet->balance;
 
                 if ($balanceBefore < $transaction->amount) {
                     throw new \Exception(__('User has insufficient balance'), 400);
@@ -199,7 +289,7 @@ class WalletService
                     'balance_after' => $balanceAfter,
                 ]);
 
-                $user->update(['balance' => $balanceAfter]);
+                $wallet->update(['balance' => $balanceAfter]);
             } else {
                 // Reject withdrawal - just update status
                 $transaction->update([

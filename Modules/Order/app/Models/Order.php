@@ -26,6 +26,7 @@ class Order extends Model
         'subtotal',
         'vat_amount',
         'discount',
+        'wallet_deduction',
         'total',
         'status',
         'payment_method',
@@ -39,6 +40,7 @@ class Order extends Model
         'subtotal' => 'decimal:2',
         'vat_amount' => 'decimal:2',
         'discount' => 'decimal:2',
+        'wallet_deduction' => 'decimal:2',
         'total' => 'decimal:2',
         'paid_at' => 'datetime',
     ];

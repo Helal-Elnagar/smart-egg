@@ -6,7 +6,8 @@
                 <th>{{ __('Reference') }}</th>
                 <th>{{ __('User') }}</th>
                 <th>{{ __('Type') }}</th>
-                <th>{{ __('User Balance') }}</th>
+                <th>{{ __('Owner') }}</th>
+                <th>{{ __('Wallet Balance') }}</th>
                 <th>{{ __('Amount') }}</th>
                 <th>{{ __('Balance After') }}</th>
                 <th>{{ __('Status') }}</th>
@@ -44,7 +45,21 @@
                             {{ __($item->type->label()) }}
                         </span>
                     </td>
-                    <td>{{ $item->user?->balance ?? '0.00' }}</td>
+                    <td>
+                        <div class="small text-muted">
+                            <div>{{ class_basename($item->transactionable_type) }}</div>
+                            <div>{{ __('ID') }}: {{ $item->transactionable_id }}</div>
+                        </div>
+                    </td>
+                    <td>
+                        @php
+                            $balance = \Modules\Wallet\Models\Wallet::query()
+                                ->where('walletable_type', $item->transactionable_type)
+                                ->where('walletable_id', $item->transactionable_id)
+                                ->value('balance');
+                        @endphp
+                        {{ number_format($balance ?? 0, 2) }}
+                    </td>
                     <td>
                         @if($item->type->isCredit())
                             <span class="text-success fw-bold">+{{ number_format($item->amount, 2) }}</span>

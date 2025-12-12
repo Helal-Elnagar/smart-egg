@@ -15,6 +15,13 @@
         foreach (\Modules\Wallet\Enums\TransactionStatus::cases() as $status) {
             $statusOptions[$status->value] = $status->label();
         }
+
+        $ownerTypeOptions = [
+            '' => __('All Owners'),
+            'Modules\\Stores\\App\\Models\\Store' => __('Store'),
+            'Modules\\Supplier\\App\\Models\\Supplier' => __('Supplier'),
+            'Modules\\Organiztion\\App\\Models\\Organization' => __('Organization'),
+        ];
     @endphp
     <x-dashboard::data-table route="{{ route('wallet.withdrawals.index') }}" prefix="withdrawals"
         title="{{ __('Withdrawals List') }}" icon="bi-wallet2" :dateFilter="true" :searchFields="[
@@ -22,6 +29,16 @@
                 'type' => 'select',
                 'label' => __('Status'),
                 'options' => $statusOptions,
+            ],
+            'transactionable_type' => [
+                'type' => 'select',
+                'label' => __('Owner Type'),
+                'options' => $ownerTypeOptions,
+            ],
+            'transactionable_id' => [
+                'type' => 'text',
+                'label' => __('Owner ID'),
+                'placeholder' => __('Owner ID'),
             ],
         ]">
         @include('wallet::withdrawals.partials.table', ['items' => $items])

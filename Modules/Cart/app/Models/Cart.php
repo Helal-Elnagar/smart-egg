@@ -19,6 +19,7 @@ class Cart extends Model
         'vat_amount',
         'subtotal',
         'discount',
+        'wallet_deduction',
         'total',
     ];
 
@@ -26,6 +27,7 @@ class Cart extends Model
         'vat_amount' => 'decimal:2',
         'subtotal' => 'decimal:2',
         'discount' => 'decimal:2',
+        'wallet_deduction' => 'decimal:2',
         'total' => 'decimal:2',
     ];
 
@@ -64,8 +66,13 @@ class Cart extends Model
         $vatAmount = $subtotal * 0.15;
         $this->vat_amount = $vatAmount;
 
-        // Calculate total
-        $this->total = $subtotal - $discount + $vatAmount;
+        // Calculate total with wallet deduction
+        $walletDeduction = (float) ($this->wallet_deduction ?? 0);
+        $payable = $subtotal - $discount + $vatAmount;
+        if ($walletDeduction > $payable) {
+            $walletDeduction = $payable;
+        }
+        $this->total = $payable - $walletDeduction;
         $this->save();
     }
 }
