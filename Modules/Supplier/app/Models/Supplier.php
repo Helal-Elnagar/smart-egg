@@ -7,8 +7,10 @@ use App\Traits\HasOtp;
 use App\Traits\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Modules\Address\Models\Address;
 use Spatie\MediaLibrary\HasMedia;
 
 class Supplier extends Authenticatable implements HasMedia
@@ -81,6 +83,11 @@ class Supplier extends Authenticatable implements HasMedia
     public function region(): BelongsTo
     {
         return $this->belongsTo(\Modules\Setting\Models\Region::class);
+    }
+
+    public function addresses(): MorphMany
+    {
+        return $this->morphMany(Address::class, 'addressable');
     }
 
     protected function generateOtpCode(?int $length = null): string

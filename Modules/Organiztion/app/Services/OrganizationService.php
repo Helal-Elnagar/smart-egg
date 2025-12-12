@@ -37,7 +37,7 @@ class OrganizationService
         $org = $this->repository->getByMobile($data['mobile_number']);
 
         if (! $org) {
-            return Responder::error(__('apis.not_found'), [], 404);
+            return Responder::error(__('Item Not Found'), [], 404);
         }
 
         if (! $org->verifyAndDeleteOtp($data['otp'])) {
@@ -53,7 +53,7 @@ class OrganizationService
     {
         $org = $this->repository->getByMobile($mobile);
         if (! $org) {
-            return Responder::error(__('apis.not_found'), [], 404);
+            return Responder::error(__('Item Not Found'), [], 404);
         }
 
         try {
@@ -70,7 +70,7 @@ class OrganizationService
         $org = $this->repository->getByMobile($data['mobile_number']);
 
         if (! $org) {
-            return Responder::error(__('apis.not_found'), [], 404);
+            return Responder::error(__('Item Not Found'), [], 404);
         }
 
         $org->generateAndSendOtp();
@@ -83,7 +83,7 @@ class OrganizationService
         $org = $this->repository->getByMobile($data['mobile_number']);
 
         if (! $org) {
-            return Responder::error(__('apis.not_found'), [], 404);
+            return Responder::error(__('Item Not Found'), [], 404);
         }
 
         if (! $org->verifyAndDeleteOtp($data['otp'])) {
@@ -101,7 +101,7 @@ class OrganizationService
     {
         $org = $this->repository->getByMobile($credentials['mobile_number']);
         if (! $org) {
-            return Responder::error(__('apis.not_found'), [], 404);
+            return Responder::error(__('Item Not Found'), [], 404);
         }
 
         if (! $org->otp_verified) {

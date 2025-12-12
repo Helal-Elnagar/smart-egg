@@ -6,9 +6,11 @@ use App\Traits\HasAutoMedia;
 use App\Traits\HasOtp;
 use App\Traits\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Modules\Address\Models\Address;
 use Modules\Setting\Models\City;
 use Modules\Setting\Models\Region;
 use Spatie\MediaLibrary\HasMedia;
@@ -70,5 +72,10 @@ class Store extends Authenticatable implements HasMedia
     public function region()
     {
         return $this->belongsTo(Region::class);
+    }
+
+    public function addresses(): MorphMany
+    {
+        return $this->morphMany(Address::class, 'addressable');
     }
 }

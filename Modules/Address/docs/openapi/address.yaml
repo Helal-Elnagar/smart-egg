@@ -1,0 +1,122 @@
+openapi: 3.0.3
+info:
+  title: Address API
+  version: 1.0.0
+paths:
+  /api/addresses:
+    get:
+      summary: List addresses
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+        - in: query
+          name: addressable_type
+          schema:
+            type: string
+        - in: query
+          name: addressable_id
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Create address
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressCreate'
+      responses:
+        '200':
+          description: Created
+  /api/addresses/{id}:
+    get:
+      summary: Get address
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Not Found
+    put:
+      summary: Update address
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressUpdate'
+      responses:
+        '200':
+          description: Updated
+    delete:
+      summary: Delete address
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Deleted
+components:
+  schemas:
+    AddressCreate:
+      type: object
+      required: [name, receiver_name, phone, addressable_type, addressable_id]
+      properties:
+        name:
+          type: string
+        receiver_name:
+          type: string
+        phone:
+          type: string
+        lat:
+          type: number
+          format: float
+        lang:
+          type: number
+          format: float
+        description:
+          type: string
+        is_default:
+          type: boolean
+        addressable_type:
+          type: string
+        addressable_id:
+          type: integer
+    AddressUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        receiver_name:
+          type: string
+        phone:
+          type: string
+        lat:
+          type: number
+          format: float
+        lang:
+          type: number
+          format: float
+        description:
+          type: string
+        is_default:
+          type: boolean
