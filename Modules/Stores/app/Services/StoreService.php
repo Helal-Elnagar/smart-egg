@@ -35,7 +35,7 @@ class StoreService
         $store = $this->repository->getByMobile($data['mobile_number']);
 
         if (! $store) {
-            return Responder::error(__('apis.not_found'), [], 404);
+            return Responder::error(__('Item Not Found'), [], 404);
         }
 
         if (! $store->verifyAndDeleteOtp($data['otp'])) {
@@ -51,7 +51,7 @@ class StoreService
     {
         $store = $this->repository->getByMobile($mobile);
         if (! $store) {
-            return Responder::error(__('apis.not_found'), [], 404);
+            return Responder::error(__('Item Not Found'), [], 404);
         }
 
         try {
@@ -67,7 +67,7 @@ class StoreService
     {
         $store = $this->repository->getByMobile($credentials['mobile_number']);
         if (! $store) {
-            return Responder::error(__('apis.not_found'), [], 404);
+            return Responder::error(__('Item Not Found'), [], 404);
         }
 
         if (! $store->otp_verified) {
@@ -107,7 +107,7 @@ class StoreService
         $store = $this->repository->getByMobile($data['mobile_number']);
 
         if (! $store) {
-            return Responder::error(__('apis.not_found'), [], 404);
+            return Responder::error(__('Item Not Found'), [], 404);
         }
 
         $store->generateAndSendOtp();
@@ -120,7 +120,7 @@ class StoreService
         $store = $this->repository->getByMobile($data['mobile_number']);
 
         if (! $store) {
-            return Responder::error(__('apis.not_found'), [], 404);
+            return Responder::error(__('Item Not Found'), [], 404);
         }
 
         if (! $store->verifyAndDeleteOtp($data['otp'])) {

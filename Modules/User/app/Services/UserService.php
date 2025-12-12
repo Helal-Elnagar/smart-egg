@@ -4,8 +4,6 @@ namespace Modules\User\Services;
 
 use App\Facades\Responder;
 use App\Notifications\SendOtp;
-use App\Traits\ApiResponseTrait;
-
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Modules\User\Repositories\OtpRepository;
@@ -34,13 +32,13 @@ class UserService
         $user = $this->userRepository->getUserByPhone($credentials['phone']);
 
         if (! $user) {
-            return Responder::error(__('apis.not_found'), [], 404);
+            return Responder::error(__('Item Not Found'), [], 404);
         }
 
-        if(! $user->verifyAndDeleteOtp($credentials['otp'])) {
+        if (! $user->verifyAndDeleteOtp($credentials['otp'])) {
             return Responder::error('The provided OTP does not match this phone number.', [], 422);
         }
-        
+
         $this->userRepository->activeUser($credentials['phone']);
 
         return Responder::success('OTP verified successfully');
@@ -56,7 +54,7 @@ class UserService
         $user = $this->userRepository->getUserByPhone($credentials['phone']);
 
         if (! $user) {
-            return Responder::error(__('apis.not_found'), [], 404);
+            return Responder::error(__('Item Not Found'), [], 404);
         }
 
         if (! $user->active()) {
@@ -98,11 +96,11 @@ class UserService
         $user = $this->userRepository->getUserByPhone($data['phone']);
 
         if (! $user) {
-            return Responder::error(__('apis.not_found'), [], 404);
+            return Responder::error(__('Item Not Found'), [], 404);
         }
 
         $user->generateAndSendOtp();
-        
+
         return Responder::success('OTP sent successfully.');
     }
 
@@ -111,10 +109,10 @@ class UserService
         $user = $this->userRepository->getUserByPhone($data['phone']);
 
         if (! $user) {
-            return Responder::error(__('apis.not_found'), [], 404);
+            return Responder::error(__('Item Not Found'), [], 404);
         }
 
-        if(! $user->verifyAndDeleteOtp($data['otp'])) {
+        if (! $user->verifyAndDeleteOtp($data['otp'])) {
             return Responder::error('The provided OTP does not match this phone number.', [], 422);
         }
 
