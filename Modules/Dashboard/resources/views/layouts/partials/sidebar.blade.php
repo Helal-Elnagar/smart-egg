@@ -65,6 +65,16 @@
                         @endrouteExists
                         @endmoduleEnabled
                         @endcanViewResource
+                        @routeExists('dashboard.market.prices')
+                        @canAccessRoute('dashboard.market.prices')
+                        <li class="nav-item">
+                            <a href="{{ route('dashboard.market.prices') }}" class="nav-link text-white {{ request()->routeIs('dashboard.market.prices') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-graph-up"></i>
+                                <span class="me-2">{{ __('سوق الأسعار') }}</span>
+                            </a>
+                        </li>
+                        @endcanAccessRoute
+                        @endrouteExists
                     </ul>
                 </div>
             </li>

@@ -6,10 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Traits\HasDataTable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use Modules\Category\Models\Category;
 use Modules\Product\App\Http\Requests\Product\ProductStoreRequest;
 use Modules\Product\App\Http\Requests\Product\ProductUpdateRequest;
+use Modules\Product\Models\Packaging;
 use Modules\Product\Models\Product;
+use Modules\Product\Models\Unit;
 
 class ProductController extends Controller
 {
@@ -33,9 +34,11 @@ class ProductController extends Controller
      */
     public function create()
     {
-        $categories = Category::whereNull('parent_id')->with('children')->get();
+        $packaging = Packaging::orderBy('id')->get(['id', 'name']);
+        $units = Unit::orderBy('id')->get(['id', 'name']);
+        $types = ['egg', 'meat', 'organics'];
 
-        return view('product::products.create', compact('categories'));
+        return view('product::products.create', compact('packaging', 'units', 'types'));
     }
 
     /**
@@ -43,10 +46,18 @@ class ProductController extends Controller
      */
     public function store(ProductStoreRequest $request)
     {
-        $data = Arr::except($request->validated(), ['image']);
+        $data = Arr::except($request->validated(), ['image', 'unit_ids', 'packaging_ids']);
         $data['is_active'] = isset($data['is_active']);
+        $unitIds = $request->input('unit_ids', []);
+        $packagingIds = $request->input('packaging_ids', []);
 
-        Product::create($data);
+        $product = Product::create($data);
+        if (! empty($unitIds)) {
+            $product->units()->sync($unitIds);
+        }
+        if (! empty($packagingIds)) {
+            $product->packaging()->sync($packagingIds);
+        }
 
         noty()->success(__('Product Created Successfully'));
 
@@ -59,9 +70,19 @@ class ProductController extends Controller
     public function edit($id)
     {
         $item = Product::findOrFail($id);
-        $categories = Category::whereNull('parent_id')->with('children')->get();
+        $packaging = Packaging::orderBy('id')->get(['id', 'name']);
+        $units = Unit::orderBy('id')->get(['id', 'name']);
+        $types = ['egg', 'meat', 'organics'];
 
-        return view('product::products.edit', compact('item', 'categories'));
+        return view('product::products.edit', compact('item', 'packaging', 'units', 'types'));
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show($id)
+    {
+        return to_route('product.products.edit', $id);
     }
 
     /**
@@ -70,11 +91,14 @@ class ProductController extends Controller
     public function update(ProductUpdateRequest $request, $id)
     {
         $item = Product::findOrFail($id);
-        $data = Arr::except($request->validated(), ['image']);
+        $data = Arr::except($request->validated(), ['image', 'unit_ids', 'packaging_ids']);
         $data['is_active'] = isset($data['is_active']);
-        $data['is_refunded'] = isset($data['is_refunded']);
+        $unitIds = $request->input('unit_ids', []);
+        $packagingIds = $request->input('packaging_ids', []);
 
         $item->update($data);
+        $item->units()->sync($unitIds);
+        $item->packaging()->sync($packagingIds);
 
         noty()->success(__('Product Updated Successfully'));
 

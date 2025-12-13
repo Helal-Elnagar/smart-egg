@@ -34,7 +34,7 @@ class SettingController extends Controller
         $notification = auth()->user()->notifications()->find($notification_id);
 
         if (! $notification) {
-            return Responder::error(__('apis.not_found'));
+            return Responder::error(__('Item Not Found'));
         }
 
         $notification->markAsRead();
@@ -54,7 +54,7 @@ class SettingController extends Controller
         $notification = auth()->user()->notifications()->find($notification_id);
 
         if (! $notification) {
-            return Responder::error([], ['message' => __('apis.not_found')], 404);
+            return Responder::error([], ['message' => __('Item Not Found')], 404);
         }
 
         $notification->delete();

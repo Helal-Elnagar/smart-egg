@@ -4,7 +4,6 @@
         ['label' => '#', 'key' => 'id', 'sortable' => true],
         ['label' => __('Name'), 'key' => 'name', 'sortable' => true],
         ['label' => __('Status'), 'key' => 'is_active', 'sortable' => true],
-        ['label' => __('Is Refunded'), 'key' => 'is_active', 'sortable' => true],
         ['label' => __('Created At'), 'key' => 'created_at', 'sortable' => true],
         ['label' => __('Actions'), 'key' => 'actions', 'sortable' => false],
     ];
@@ -43,19 +42,20 @@
                     <td><input type="checkbox" class="row-select" value="{{ $i->id }}" /></td>
                     <td>{{ $i->id }}</td>
                     <td>{{ $i->name }}</td>
-                    <td>{{ $i->quantity }}</td>
                     <td>
                         {!! toggleBooleanView($i, route('dashboard.model.toggle', ['model' => 'Product', 'id' => $i->id, 'field' => 'is_active', 'module' => 'Product']), 'is_active', 1) !!}
                     </td>
-                    <td>
-                        {!! toggleBooleanView($i, route('dashboard.model.toggle', ['model' => 'Product', 'id' => $i->id, 'field' => 'is_refunded', 'module' => 'Product']), 'is_refunded', 1) !!}
-                    </td>
+                
                     <td>{{ $i->created_at->format('Y-m-d') }}</td>
                     <td class="text-center">
                         <div class="btn-group" role="group">
                             <a href="{{ route('product.products.edit', $i->id) }}"
                                 class="btn btn-sm btn-outline-primary" title="@lang('dashboard::global.edit')">
                                 <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{{ route('product.products.prices.index', $i->id) }}"
+                                class="btn btn-sm btn-outline-success" title="{{ __('Pricing') }}">
+                                <i class="bi bi-cash-coin"></i>
                             </a>
                             <button type="button" class="btn btn-sm btn-outline-danger delete-one-btn"
                                 data-id="{{ $i->id }}" title="@lang('dashboard::global.delete')">

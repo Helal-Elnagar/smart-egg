@@ -105,7 +105,7 @@ trait HasOtp
             'otp' => $otpCode,
             'attempts' => $maxAttempts,
             'expired_at' => now()->addMinutes($expirationMinutes),
-            'user_id' => $this->getUserIdForOtp(),
+            // 'user_id' => $this->getUserIdForOtp(),
         ]);
 
         // Send notification

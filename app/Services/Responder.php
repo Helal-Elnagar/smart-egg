@@ -89,7 +89,7 @@ class Responder
         if (method_exists($resourceCollection, 'items')) {
             return response()->json([
                 'status' => 200,
-                'message' => __('apis.success'),
+                'message' => __('Success'),
                 'data' => $resourceCollection->items(),
                 'pagination' => [
                     'current_page' => $resourceCollection->currentPage(),
@@ -113,7 +113,7 @@ class Responder
 
         return response()->json([
             'status' => 200,
-            'message' => __('apis.success'),
+            'message' => __('Success'),
             'data' => $paginatedItems, // ✅ resource after slicing
             'pagination' => [
                 'current_page' => (int) $page,

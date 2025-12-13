@@ -19,7 +19,7 @@ class PageController extends Controller
     {
         $page = Page::where('slug', $slug)->where('is_active', true)->first();
         if (! $page) {
-            return Responder::error(null, __('apis.not_found'), 404);
+            return Responder::error(null, __('Item Not Found'), 404);
         }
 
         return Responder::success($page);
