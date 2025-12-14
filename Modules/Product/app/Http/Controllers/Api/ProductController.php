@@ -27,7 +27,7 @@ class ProductController extends Controller
     {
         $product = $this->service->get($id);
         if (! $product || ! $product->is_active) {
-            return Responder::error(null, __('apis.not_found'), 404);
+            return Responder::error(null, __('Item Not Found'), 404);
         }
 
         return Responder::success(new ProductDetailsResource($product), __('apis.success'));

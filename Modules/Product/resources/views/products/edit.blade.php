@@ -20,112 +20,71 @@
             @csrf
             @method('PUT')
             <div class="row g-3">
-                <div class="col-md-6">
-                    <label class="form-label">{{ __('Name (Arabic)') }}</label>
-                    <input type="text" name="name[ar]" class="form-control @error('name.ar') is-invalid @enderror"
-                        placeholder="{{ __('Name (Arabic)') }}"
-                        value="{{ old('name.ar', $item->getTranslation('name', 'ar')) }}" required>
-                    @error('name.ar')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label">{{ __('Name (English)') }}</label>
-                    <input type="text" name="name[en]" class="form-control @error('name.en') is-invalid @enderror"
-                        placeholder="{{ __('Name (English)') }}"
-                        value="{{ old('name.en', $item->getTranslation('name', 'en')) }}" required>
-                    @error('name.en')
+                <div class="col-md-12">
+                    <label class="form-label">{{ __('Name') }}</label>
+                    <input type="text" name="name" class="form-control @error('name') is-invalid @enderror"
+                        placeholder="{{ __('Name') }}"
+                        value="{{ old('name', $item->name) }}" required>
+                    @error('name')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
 
-                <div class="col-md-6">
-                    <label class="form-label">{{ __('Description (Arabic)') }}</label>
-
-                    <textarea name="description[ar]" required
-                        class="form-control @error('description.ar') is-invalid @enderror"
-                        placeholder="{{ __('Description (Arabic)') }}">{{ old('description.ar', $item->getTranslation('description', 'ar')) }}</textarea>
-
-                    @error('description.ar')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label">{{ __('Description (English)') }}</label>
-
-                    <textarea name="description[en]" required
-                        class="form-control @error('description.en') is-invalid @enderror"
-                        placeholder="{{ __('Description (English)') }}">{{ old('description.en', $item->getTranslation('description', 'en')) }}</textarea>
-
-                    @error('description.en')
+                <div class="col-md-12">
+                    <label class="form-label">{{ __('Description') }}</label>
+                    <textarea name="description"
+                        class="form-control @error('description') is-invalid @enderror"
+                        placeholder="{{ __('Description') }}">{{ old('description', $item->description) }}</textarea>
+                    @error('description')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
 
+           
                 <div class="col-md-6">
-                    <label class="form-label">{{ __('Parent Category') }}</label>
-                    <select name="parent_category_id"
-                        class="form-select @error('parent_category_id') is-invalid @enderror">
-                        <option value="">{{ __('Select Parent Category') }}</option>
-                        @foreach ($categories as $parentCategory)
-                        <option value="{{ $parentCategory->id }}" {{ old('parent_category_id', $item->
-                            parent_category_id) == $parentCategory->id ? 'selected' : '' }}>
-                            {{ $parentCategory->name }}
+                    <label class="form-label">{{ __('Packaging') }}</label>
+                    <select name="packaging_ids[]" multiple class="form-select select2 @error('packaging_ids') is-invalid @enderror" data-placeholder="{{ __('Select Packaging') }}">
+                        @php($selectedPackaging = $item->packaging->pluck('id')->all())
+                        @foreach ($packaging as $p)
+                        <option value="{{ $p->id }}" {{ in_array($p->id, old('packaging_ids', $selectedPackaging)) ? 'selected' : '' }}>
+                            {{ $p->name }}
                         </option>
                         @endforeach
                     </select>
-                    @error('parent_category_id')
+                    @error('packaging_ids')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">{{ __('Category') }}</label>
-                    <select name="category_id" class="form-select @error('category_id') is-invalid @enderror">
-                        <option value="">{{ __('Select Category') }}</option>
-                        @foreach ($categories as $parentCategory)
-                        <optgroup label="{{ $parentCategory->name }}">
-                            @foreach ($parentCategory->children as $childCategory)
-                            <option value="{{ $childCategory->id }}" {{ old('category_id', $item->category_id) ==
-                                $childCategory->id ? 'selected' : '' }}>
-                                {{ $childCategory->name }}
-                            </option>
-                            @endforeach
-                        </optgroup>
+                    <label class="form-label">{{ __('Unit') }}</label>
+                    <select name="unit_ids[]" multiple class="form-select select2 @error('unit_ids') is-invalid @enderror" data-placeholder="{{ __('Select Unit') }}">
+                        @php($selectedUnits = $item->units->pluck('id')->all())
+                        @foreach ($units as $u)
+                        <option value="{{ $u->id }}" {{ in_array($u->id, old('unit_ids', $selectedUnits)) ? 'selected' : '' }}>
+                            {{ $u->name }}
+                        </option>
                         @endforeach
                     </select>
-                    @error('category_id')
+                    @error('unit_ids')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
+
                 <div class="col-md-6">
-                    <label class="form-label">{{ __('Base Price') }}</label>
-                    <input type="number" name="base_price" step="0.01" min="0"
-                        class="form-control @error('base_price') is-invalid @enderror"
-                        placeholder="{{ __('Base Price') }}"
-                        value="{{ old('base_price', $item->base_price) }}" required>
-                    @error('base_price')
+                    <label class="form-label">{{ __('Product Type') }}</label>
+                    <select name="product_type" class="form-select @error('product_type') is-invalid @enderror">
+                        <option value="">{{ __('Select Type') }}</option>
+                        @foreach ($types as $t)
+                        <option value="{{ $t }}" {{ old('product_type', $item->product_type)==$t ? 'selected' : '' }}>
+                            {{ __($t) }}
+                        </option>
+                        @endforeach
+                    </select>
+                    @error('product_type')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
-                <div class="col-md-6">
-                    <label class="form-label">{{ __('Discount Percentage') }}</label>
-                    <input type="number" name="discount_percentage" step="0.01" min="0" max="100"
-                        class="form-control @error('discount_percentage') is-invalid @enderror"
-                        placeholder="{{ __('Discount Percentage') }}"
-                        value="{{ old('discount_percentage', $item->discount_percentage) }}">
-                    @error('discount_percentage')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label">{{ __('Quantity') }}</label>
-                    <input type="number" name="quantity" step="1" min="0"
-                        class="form-control @error('quantity') is-invalid @enderror"
-                        placeholder="{{ __('Quantity') }}" value="{{ old('quantity',$item->quantity) }}" required>
-                    @error('quantity')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
+          
 
 
                 <div class="col-md-6">
@@ -137,12 +96,7 @@
                     </div>
                 </div>
 
-                <div class="form-check form-switch mt-2">
-                    <input class="form-check-input" type="checkbox" name="is_refunded" value="1" id="is_refunded" {{
-                        old('is_refunded', $item->is_refunded) ? 'checked' : '' }}>
-                    <label class="form-check-label" for="is_refunded">{{ __('Is Refunded')
-                        }}</label>
-                </div>
+            
                 <div class="col-12">
                     <x-dashboard::image-upload name="image" :label="__('Image')"
                         :placeholder="__('Click to Upload')" :currentImage="$item->image_url" />

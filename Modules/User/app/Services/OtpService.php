@@ -3,9 +3,6 @@
 namespace Modules\User\Services;
 
 use App\Facades\Responder;
-use App\Notifications\SendOtp;
-use App\Traits\ApiResponseTrait;
-
 use Illuminate\Http\JsonResponse;
 use Modules\User\Repositories\OtpRepository;
 use Modules\User\Repositories\UserRepository;
@@ -35,7 +32,7 @@ class OtpService
         $user = $this->userRepository->getUserByPhone($data['phone']);
 
         if (! $user) {
-            return Responder::error(__('apis.not_found'), [], 404);
+            return Responder::error(__('Item Not Found'), [], 404);
         }
 
         try {
@@ -43,7 +40,7 @@ class OtpService
         } catch (\Exception $e) {
             return Responder::error($e->getMessage(), [], 400);
         }
-        
+
         return Responder::success('OTP resent');
     }
 }
