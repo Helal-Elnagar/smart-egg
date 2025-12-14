@@ -15,7 +15,7 @@ class BlogUpdateRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
+            'description' => ['required', 'string'],
             'is_active' => ['nullable', 'boolean'],
         ];
     }
@@ -27,3 +27,4 @@ class BlogUpdateRequest extends FormRequest
         ];
     }
 }
+

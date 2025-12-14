@@ -15,7 +15,7 @@ class BlogStoreRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
+            'description' => ['required', 'string'],
             'is_active' => ['nullable', 'boolean'],
         ];
     }

@@ -1,4 +1,4 @@
-﻿@extends('dashboard::layouts.master')
+﻿﻿@extends('dashboard::layouts.master')
 
 @section('title', 'لوحة التحكم')
 

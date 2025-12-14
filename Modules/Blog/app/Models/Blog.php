@@ -20,14 +20,16 @@ class Blog extends Model
     // Blog has many comments
     public function comments()
     {
-        return $this->morphMany(Comment::class, 'commentable');
+        return $this->hasMany(Comment::class , 'blog_id');
     }
+    
 
     // Blog has many likes
-    public function likes()
+   public function likes()
     {
-        return $this->morphMany(Like::class, 'likeable');
+        return $this->hasMany(Like::class , 'blog_id');
     }
+    
 
     public function author()
     {

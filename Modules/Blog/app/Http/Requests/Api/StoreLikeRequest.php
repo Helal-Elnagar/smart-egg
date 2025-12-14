@@ -14,7 +14,7 @@ class StoreLikeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['nullable', 'string', 'max:50'],
+            'type' => 'required|in:like,dislike',
         ];
     }
 
@@ -23,3 +23,4 @@ class StoreLikeRequest extends FormRequest
         return [];
     }
 }
+
