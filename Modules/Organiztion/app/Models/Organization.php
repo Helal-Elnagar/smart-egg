@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Modules\Blog\Models\Comment;
+use Modules\Blog\Models\Like;
 use Modules\Address\Models\Address;
 use Modules\Setting\Models\City;
 use Modules\Setting\Models\Region;
@@ -80,6 +82,16 @@ class Organization extends Authenticatable implements HasMedia
     public function region()
     {
         return $this->belongsTo(Region::class);
+    }
+        public function comments()
+    {
+        return $this->morphMany(Comment::class, 'commentable');
+    }
+
+    // Organization has many likes (polymorphic)
+    public function likes()
+    {
+        return $this->morphMany(Like::class, 'likeable');
     }
 
     public function addresses(): MorphMany

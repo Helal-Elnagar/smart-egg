@@ -52,7 +52,7 @@
                         @endrouteExists
                         @endmoduleEnabled
                         @endcanViewResource
-                        
+
                         @canViewResource('products')
                         @moduleEnabled('Product')
                         @routeExists('product.products.index')
@@ -195,6 +195,16 @@
                             <a href="{{ route('dashboard.cities.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.cities.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
                                 <i class="bi bi-folder"></i>
                                 <span class="me-2">@lang('Cities')</span>
+                            </a>
+                        </li>
+                        @endrouteExists
+                        @endcanViewResource
+                        @canViewResource('blogs')
+                        @routeExists('dashboard.blogs.index')
+                        <li class="nav-item">
+                            <a href="{{ route('dashboard.blogs.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.blogs.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-journal-text"></i>
+                                <span class="me-2">@lang('Blogs')</span>
                             </a>
                         </li>
                         @endrouteExists

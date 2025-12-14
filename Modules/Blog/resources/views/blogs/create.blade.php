@@ -1,0 +1,44 @@
+@extends('dashboard::layouts.master')
+
+@section('title', __('Create Blog'))
+
+@section('breadcrumb')
+    <li class="breadcrumb-item"><a href="{{ route('dashboard.blogs.index') }}">{{ __('Blogs') }}</a></li>
+    <li class="breadcrumb-item active">{{ __('Create') }}</li>
+@endsection
+
+@section('content')
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">{{ __('Create Blog') }}</h5>
+            <a href="{{ route('dashboard.blogs.index') }}" class="btn btn-outline-secondary">{{ __('Back to List') }}</a>
+        </div>
+        <div class="card-body">
+            <form class="needs-validation" novalidate action="{{ route('dashboard.blogs.store') }}" method="POST">
+                @csrf
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">{{ __('Title') }}</label>
+                        <input type="text" name="title" class="form-control" value="{{ old('title') }}" placeholder="{{ __('Title') }}" required>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label">{{ __('Description') }}</label>
+                        <textarea name="description" class="form-control" rows="6" placeholder="{{ __('Description') }}">{{ old('description') }}</textarea>
+                    </div>
+                    {{-- <div class="col-md-4">
+                        <div class="form-check mt-4">
+                            <input class="form-check-input" type="checkbox" name="is_active" id="is_active" value="1" {{ old('is_active', 1) ? 'checked' : '' }}>
+                            <label class="form-check-label" for="is_active">{{ __('Active') }}</label>
+                        </div>
+                    </div> --}}
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">{{ __('Save') }}</button>
+                    <a href="{{ route('dashboard.blogs.index') }}" class="btn btn-light">{{ __('Cancel') }}</a>
+                </div>
+            </form>
+        </div>
+    </div>
+@endsection
+
