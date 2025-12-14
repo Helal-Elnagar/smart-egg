@@ -374,6 +374,7 @@
     "This field cannot be edited": "هذا الحقل غير قابل للتعديل",
     "You can enable or disable the payment method": "يمكنك تفعيل أو إلغاء تفعيل طريقة الدفع",
     "Filters": "التصفية",
+    "New password must be different from the old password.": "كلمة المرور الجديده يجب ان تكون مختلفة عن القديمة",
     "Filter By": "تصفية حسب",
     "Search By": "البحث حسب",
     "Date From": "من تاريخ",

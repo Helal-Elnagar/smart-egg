@@ -12,7 +12,7 @@
                 <img src="images/fav.png" class="img-fluid login-logo" alt="small logo" />
               </a>
             </div>
-            <a href="{{ route('supplier.auth.verification') }}" class="back-link">
+            <a href="{{ route('supplier.auth.login') }}" class="back-link">
               <i class="las la-arrow-right"></i> رجوع </a>
           </div>
           <!-- end logo section -->

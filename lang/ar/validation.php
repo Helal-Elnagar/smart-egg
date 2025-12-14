@@ -39,6 +39,7 @@ return [
         'name.en' => 'الاسم (الإنجليزية)',
         'email' => 'البريد الإلكتروني',
         'phone' => 'الهاتف',
+        'mobile_number' => 'رقم الهاتف',
         'password' => 'كلمة المرور',
         'account_type' => 'نوع الحساب',
         'product_types' => 'أنواع المنتجات',

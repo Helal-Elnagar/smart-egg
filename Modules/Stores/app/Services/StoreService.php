@@ -115,22 +115,35 @@ class StoreService
         return Responder::success(__('OTP sent successfully.'));
     }
 
-    public function resetPasswordWhenLogout(array $data): JsonResponse
-    {
-        $store = $this->repository->getByMobile($data['mobile_number']);
+   public function resetPasswordWhenLogout(array $data): JsonResponse
+{
+    $store = $this->repository->getByMobile($data['mobile_number']);
 
-        if (! $store) {
-            return Responder::error(__('Item Not Found'), [], 404);
-        }
-
-        if (! $store->verifyAndDeleteOtp($data['otp'])) {
-            return Responder::error(__('The provided OTP does not match this phone number.'), [], 422);
-        }
-
-        $store->update([
-            'password' => Hash::make($data['password']),
-        ]);
-
-        return Responder::success(__('Password reset successfully'));
+    if (! $store) {
+        return Responder::error(__('Item Not Found'), [], 404);
     }
+
+    // Check if new password equals old password
+    if (Hash::check($data['password'], $store->password)) {
+        return Responder::error(
+            __('New password must be different from the old password.'),
+            [],
+            422
+        );
+    }
+
+    if (! $store->verifyAndDeleteOtp($data['otp'])) {
+        return Responder::error(
+            __('The provided OTP does not match this phone number.'),
+            [],
+            422
+        );
+    }
+
+    $store->update([
+        'password' => Hash::make($data['password']),
+    ]);
+
+    return Responder::success(__('Password reset successfully'));
+}
 }

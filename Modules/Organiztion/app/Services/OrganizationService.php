@@ -1,5 +1,4 @@
 <?php
-
 namespace Modules\Organiztion\App\Services;
 
 use App\Facades\Responder;
@@ -10,7 +9,8 @@ use Modules\Organiztion\App\Repositories\OrganizationRepository;
 
 class OrganizationService
 {
-    public function __construct(public OrganizationRepository $repository) {}
+    public function __construct(public OrganizationRepository $repository)
+    {}
 
     public function register(array $data): JsonResponse
     {
@@ -22,7 +22,7 @@ class OrganizationService
             unset($data[$mediaField]);
         }
 
-        $data['password'] = Hash::make($data['password']);
+        $data['password']       = Hash::make($data['password']);
         $data['account_status'] = 'pending';
 
         $organization = $this->repository->store($data);
@@ -86,6 +86,15 @@ class OrganizationService
             return Responder::error(__('Item Not Found'), [], 404);
         }
 
+        // Check if new password equals old password
+        if (Hash::check($data['password'], $org->password)) {
+            return Responder::error(
+                __('New password must be different from the old password.'),
+                [],
+                422
+            );
+        }
+
         if (! $org->verifyAndDeleteOtp($data['otp'])) {
             return Responder::error(__('The provided OTP does not match this phone number.'), [], 422);
         }
@@ -119,7 +128,7 @@ class OrganizationService
         $token = $org->createToken('device');
 
         return Responder::success([
-            'token' => $token->plainTextToken,
+            'token'        => $token->plainTextToken,
             'organization' => new OrganizationResource($org),
         ]);
     }

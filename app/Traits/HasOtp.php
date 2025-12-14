@@ -61,7 +61,7 @@ trait HasOtp
     protected function generateOtpCode(?int $length = null): string
     {
         if (env('APP_ENV') == 'local') {
-            return '1234';
+            return '12345';
         }
 
         $length = $length ?? $this->otpCodeLength;
