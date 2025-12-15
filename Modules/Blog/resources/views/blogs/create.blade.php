@@ -10,7 +10,7 @@
 @section('content')
     <div class="card shadow-sm">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">{{ __('Create Blog') }}</h5>
+            <h5 class="mb-0">{{ __('Create') }}</h5>
             <a href="{{ route('dashboard.blogs.index') }}" class="btn btn-outline-secondary">{{ __('Back to List') }}</a>
         </div>
         <div class="card-body">
@@ -23,7 +23,7 @@
                     </div>
                     <div class="col-md-12">
                         <label class="form-label">{{ __('Description') }}</label>
-                        <textarea name="description" class="form-control" rows="6" placeholder="{{ __('Description') }}">{{ old('description') }}</textarea>
+                        <textarea id="blog_description" name="description" class="form-control" rows="6" placeholder="{{ __('Description') }}">{{ old('description') }}</textarea>
                     </div>
                     {{-- <div class="col-md-4">
                         <div class="form-check mt-4">
@@ -42,3 +42,13 @@
     </div>
 @endsection
 
+@push('scripts')
+    <script>
+        function initCkEditorsBlogCreate(){
+            if (window.CKEDITOR && CKEDITOR.replace) {
+                CKEDITOR.replace('blog_description');
+            }
+        }
+    </script>
+    <script src="https://cdn.ckeditor.com/4.25.1/standard/ckeditor.js" onload="initCkEditorsBlogCreate()" onerror="(function(){var s=document.createElement('script');s.src='{{ asset('dashboard-assets/js/ckeditor/ckeditor.js') }}';s.onload=initCkEditorsBlogCreate;document.head.appendChild(s);})()"></script>
+@endpush

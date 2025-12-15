@@ -24,7 +24,7 @@
                     </div>
                     <div class="col-md-12">
                         <label class="form-label">{{ __('Description') }}</label>
-                        <textarea name="description" class="form-control" rows="6" placeholder="{{ __('Description') }}">{{ old('description', $blog->description) }}</textarea>
+                        <textarea id="blog_description" name="description" class="form-control" rows="6" placeholder="{{ __('Description') }}">{{ old('description', $blog->description) }}</textarea>
                     </div>
                     {{-- <div class="col-md-4">
                         <div class="form-check mt-4">
@@ -43,3 +43,13 @@
     </div>
 @endsection
 
+@push('scripts')
+    <script>
+        function initCkEditorsBlogEdit(){
+            if (window.CKEDITOR && CKEDITOR.replace) {
+                CKEDITOR.replace('blog_description');
+            }
+        }
+    </script>
+    <script src="https://cdn.ckeditor.com/4.25.1/standard/ckeditor.js" onload="initCkEditorsBlogEdit()" onerror="(function(){var s=document.createElement('script');s.src='{{ asset('dashboard-assets/js/ckeditor/ckeditor.js') }}';s.onload=initCkEditorsBlogEdit;document.head.appendChild(s);})()"></script>
+@endpush

@@ -158,6 +158,17 @@
             </li>
             @endif
 
+            @canViewResource('companies')
+            @routeExists('dashboard.companies.index')
+            <li class="nav-item">
+                <a href="{{ route('dashboard.companies.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.companies.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                    <i class="bi bi-building"></i>
+                    <span class="me-2">@lang('Companies')</span>
+                </a>
+            </li>
+            @endrouteExists
+            @endcanViewResource
+
             <!-- Geography Section: Regions, Countries, Cities -->
             @php($geoActive = request()->routeIs('dashboard.regions.*') || request()->routeIs('dashboard.countries.*') || request()->routeIs('dashboard.cities.*'))
             @php($geoVisible = \Illuminate\Support\Facades\Route::has('dashboard.regions.index') || \Illuminate\Support\Facades\Route::has('dashboard.countries.index') || \Illuminate\Support\Facades\Route::has('dashboard.cities.index'))
@@ -195,16 +206,6 @@
                             <a href="{{ route('dashboard.cities.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.cities.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
                                 <i class="bi bi-folder"></i>
                                 <span class="me-2">@lang('Cities')</span>
-                            </a>
-                        </li>
-                        @endrouteExists
-                        @endcanViewResource
-                        @canViewResource('blogs')
-                        @routeExists('dashboard.blogs.index')
-                        <li class="nav-item">
-                            <a href="{{ route('dashboard.blogs.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.blogs.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
-                                <i class="bi bi-journal-text"></i>
-                                <span class="me-2">@lang('Blogs')</span>
                             </a>
                         </li>
                         @endrouteExists
@@ -271,8 +272,8 @@
             @endif
 
             <!-- Content Section: Pages, Banners -->
-            @php($contentActive = request()->routeIs('dashboard.pages.*') || request()->routeIs('dashboard.banners.*') || request()->routeIs('dashboard.faqs.*'))
-            @php($contentVisible = \Illuminate\Support\Facades\Route::has('dashboard.pages.index') || \Illuminate\Support\Facades\Route::has('dashboard.banners.index') || \Illuminate\Support\Facades\Route::has('dashboard.faqs.index'))
+            @php($contentActive = request()->routeIs('dashboard.pages.*') || request()->routeIs('dashboard.banners.*') || request()->routeIs('dashboard.faqs.*') || request()->routeIs('dashboard.blogs.*'))
+            @php($contentVisible = \Illuminate\Support\Facades\Route::has('dashboard.pages.index') || \Illuminate\Support\Facades\Route::has('dashboard.banners.index') || \Illuminate\Support\Facades\Route::has('dashboard.faqs.index') || \Illuminate\Support\Facades\Route::has('dashboard.blogs.index'))
             @if($contentVisible)
             <li class="nav-item">
                 <button class="nav-link text-white w-100 d-flex justify-content-between align-items-center {{ $contentActive ? 'bg-white bg-opacity-10 rounded' : '' }}" type="button" data-bs-toggle="collapse" data-bs-target="#secContent" aria-expanded="{{ $contentActive ? 'true' : 'false' }}" aria-controls="secContent">
@@ -307,6 +308,16 @@
                             <a href="{{ route('dashboard.banners.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.banners.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
                                 <i class="bi bi-image"></i>
                                 <span class="me-2">@lang('Banners')</span>
+                            </a>
+                        </li>
+                        @endrouteExists
+                        @endcanViewResource
+                        @canViewResource('blogs')
+                        @routeExists('dashboard.blogs.index')
+                        <li class="nav-item">
+                            <a href="{{ route('dashboard.blogs.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.blogs.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-journal-text"></i>
+                                <span class="me-2">@lang('Blogs')</span>
                             </a>
                         </li>
                         @endrouteExists
