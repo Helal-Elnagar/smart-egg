@@ -34,7 +34,7 @@ class MyFatoorahController extends Controller
         } catch (\Throwable $e) {
             Log::error('MyFatoorah payment initiation failed', ['message' => $e->getMessage()]);
 
-            return redirect()->route('gateways.myfatoorah.callback')->with('error', 'Unable to connect to payment gateway');
+            return redirect()->route('payment.callback')->with('error', 'Unable to connect to payment gateway');
         }
 
         $request->session()->put('gateway_order_id', $result['order_id'] ?? null);
@@ -109,8 +109,8 @@ class MyFatoorahController extends Controller
                     'base_url' => $baseUrl,
                     'api_key' => (string) ($override->api_key ?? ''),
                     'payment_method_id' => 2,
-                    'callback_url' => url('gateways/myfatoorah/success'),
-                    'error_url' => url('gateways/myfatoorah/error'),
+                    'callback_url' => url('success/callback'),
+                    'error_url' => url('error/callback'),
                     'status_key_type' => 'PaymentId',
                 ]);
 

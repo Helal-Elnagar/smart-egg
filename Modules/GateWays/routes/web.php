@@ -16,14 +16,14 @@ Route::middleware(['auth:dashboard'])->group(function () {
     Route::get('gateways/myfatoorah/diagnostics', [MyFatoorahController::class, 'diagnostics'])->name('gateways.myfatoorah.diagnostics');
 });
 
-Route::get('gateways/paymob/callback', [PaymobController::class, 'callback'])->name('gateways.paymob.callback');
-Route::any('gateways/paymob/webhook', [PaymobController::class, 'webhook'])
+Route::get('/paymob/callback', [PaymobController::class, 'callback'])->name('paymob.callback');
+Route::any('/paymob/webhook', [PaymobController::class, 'webhook'])
     ->withoutMiddleware([VerifyCsrfToken::class])
-    ->name('gateways.paymob.webhook');
+    ->name('paymob.webhook');
 
-Route::get('gateways/myfatoorah/callback', [MyFatoorahController::class, 'callback'])->name('gateways.myfatoorah.callback');
-Route::get('gateways/myfatoorah/success', [MyFatoorahController::class, 'success'])->name('gateways.myfatoorah.success');
-Route::get('gateways/myfatoorah/error', [MyFatoorahController::class, 'error'])->name('gateways.myfatoorah.error');
-Route::any('gateways/myfatoorah/webhook', [MyFatoorahController::class, 'webhook'])
-    ->withoutMiddleware([VerifyCsrfToken::class])
-    ->name('gateways.myfatoorah.webhook');
+// Removed legacy MyFatoorah public routes in favor of callback-style endpoints
+
+// New callback-style endpoints
+Route::get('payment/callback', [MyFatoorahController::class, 'callback'])->name('payment.callback');
+Route::get('success/callback', [MyFatoorahController::class, 'success'])->name('success.callback');
+Route::get('error/callback', [MyFatoorahController::class, 'error'])->name('error.callback');

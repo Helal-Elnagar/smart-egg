@@ -46,8 +46,8 @@ return [
                 'base_url' => env('MYFATOORAH_BASE_URL', 'https://api-sa.myfatoorah.com'),
                 'api_key' => env('MYFATOORAH_API_KEY', ''),
                 'payment_method_id' => (int) env('MYFATOORAH_PAYMENT_METHOD_ID', 2),
-                'callback_url' => env('MYFATOORAH_CALLBACK_URL', url('gateways/myfatoorah/success')),
-                'error_url' => env('MYFATOORAH_ERROR_URL', url('gateways/myfatoorah/error')),
+                'callback_url' => env('MYFATOORAH_CALLBACK_URL', url('success/callback')),
+                'error_url' => env('MYFATOORAH_ERROR_URL', url('error/callback')),
                 'status_key_type' => env('MYFATOORAH_STATUS_KEY_TYPE', 'InvoiceId'),
                 'http' => [
                     'timeout' => (int) env('MYFATOORAH_HTTP_TIMEOUT', 15),

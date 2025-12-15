@@ -29,8 +29,8 @@ class MyFatoorahGateway extends PaymentGateway
         $amountCents = (int) ($payload['amount_cents'] ?? 0);
         $amount = round($amountCents / 100, 2);
         $currency = (string) ($payload['currency'] ?? 'SAR');
-        $callbackUrl = (string) ($this->config['callback_url'] ?? url('gateways/myfatoorah/success'));
-        $errorUrl = (string) ($this->config['error_url'] ?? url('gateways/myfatoorah/error'));
+        $callbackUrl = (string) ($this->config['callback_url'] ?? url('gateways/myfatoorah/success/callback'));
+        $errorUrl = (string) ($this->config['error_url'] ?? url('gateways/myfatoorah/error/callback'));
 
         $billing = (array) ($payload['billing_data'] ?? []);
 
