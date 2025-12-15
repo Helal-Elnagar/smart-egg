@@ -6,6 +6,7 @@ use Modules\Dashboard\App\Http\Controllers\CityController;
 use Modules\Dashboard\App\Http\Controllers\ContactUsController;
 use Modules\Dashboard\App\Http\Controllers\CountryController;
 // Dashboard controller moved to Admin module
+use Modules\Dashboard\App\Http\Controllers\IntegrationsController;
 use Modules\Dashboard\App\Http\Controllers\MarketPricesController;
 use Modules\Dashboard\App\Http\Controllers\OrderController;
 use Modules\Dashboard\App\Http\Controllers\PaymentMethodController;
@@ -54,6 +55,8 @@ Route::prefix('tasawk')->middleware(['auth:dashboard', \Modules\Dashboard\App\Ht
     Route::get('/activity', [ActivityLogController::class, 'index'])->name('activity.index');
 
     // Users moved to User module
+    Route::get('/settings/integrations', [IntegrationsController::class, 'index'])->name('integrations.index');
+    Route::put('/settings/integrations', [IntegrationsController::class, 'update'])->name('integrations.update');
 
     // Settings moved to Admin module
 

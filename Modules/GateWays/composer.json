@@ -1,0 +1,32 @@
+{
+    "name": "nwidart/gateways",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\GateWays\\Providers\\GateWaysServiceProvider"
+            ],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\GateWays\\": "app/",
+            "Modules\\GateWays\\Database\\Factories\\": "database/factories/",
+            "Modules\\GateWays\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\GateWays\\Tests\\": "tests/"
+        }
+    }
+}

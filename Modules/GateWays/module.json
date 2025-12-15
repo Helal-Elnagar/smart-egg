@@ -1,0 +1,11 @@
+{
+    "name": "GateWays",
+    "alias": "gateways",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\GateWays\\Providers\\GateWaysServiceProvider"
+    ],
+    "files": []
+}

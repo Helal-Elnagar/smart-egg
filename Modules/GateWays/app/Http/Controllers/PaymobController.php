@@ -1,0 +1,124 @@
+<?php
+
+namespace Modules\GateWays\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+use Modules\GateWays\Services\GatewayManager;
+
+class PaymobController extends Controller
+{
+    public function __construct(private GatewayManager $manager) {}
+
+    public function pay(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'amount_cents' => ['required', 'integer', 'min:100'],
+            'currency' => ['nullable', 'string'],
+        ]);
+
+        $state = Str::uuid()->toString();
+        $request->session()->put('gateway_state', $state);
+
+        $gateway = $this->manager->driver('paymob');
+        try {
+            $result = $gateway->createPaymentRequest([
+                'amount_cents' => (int) $request->integer('amount_cents'),
+                'currency' => (string) $request->string('currency', 'EGP'),
+                'billing_data' => $request->input('billing_data', []),
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Gateway payment initiation failed', ['message' => $e->getMessage()]);
+
+            return redirect()->route('gateways.paymob.error')->with('error', 'Unable to connect to payment gateway');
+        }
+
+        $request->session()->put('gateway_order_id', $result['order_id'] ?? null);
+        $request->session()->put('gateway_payment_token', $result['payment_token'] ?? null);
+
+        return redirect()->away((string) $result['redirect_url']);
+    }
+
+    public function webhook(Request $request)
+    {
+        $gateway = $this->manager->driver('paymob');
+        $outcome = $gateway->handleWebhook($request);
+
+        if (($outcome['valid'] ?? false) !== true) {
+            return response()->json(['message' => 'invalid signature'], 400);
+        }
+
+        $success = (bool) ($outcome['success'] ?? false);
+        $orderInfo = (array) ($outcome['order'] ?? []);
+        $gatewayOrderId = (string) ($orderInfo['id'] ?? '');
+
+        if ($success && $gatewayOrderId !== '') {
+            try {
+                $order = \Modules\Order\Models\Order::query()->where('gateway_order_id', $gatewayOrderId)->first();
+                if ($order && ! $order->paid_at) {
+                    $order->update(['paid_at' => now()]);
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('Webhook order update failed', ['message' => $e->getMessage()]);
+            }
+        }
+
+        return response()->json(['message' => 'ok']);
+    }
+
+    public function callback(Request $request)
+    {
+        $orderId = (string) $request->query('order', $request->query('order_id'));
+        if ($orderId === '') {
+            $orderId = (string) ($request->session()->get('gateway_order_id') ?? '');
+        }
+
+        if ($orderId === '') {
+            $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
+
+            return view('gateways::error');
+        }
+
+        $order = \Modules\Order\Models\Order::query()->where('gateway_order_id', $orderId)->first();
+        if ($order && $order->paid_at) {
+            $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
+
+            return view('gateways::success');
+        }
+
+        $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
+
+        return view('gateways::error');
+    }
+
+    public function diagnostics(Request $request): View
+    {
+        $gateway = $this->manager->driver('paymob');
+        $status = 'ok';
+        $message = null;
+        $runtime = [
+            'curl' => function_exists('curl_version') ? curl_version() : null,
+            'openssl' => defined('OPENSSL_VERSION_TEXT') ? OPENSSL_VERSION_TEXT : null,
+            'http_proxy' => env('HTTP_PROXY'),
+            'https_proxy' => env('HTTPS_PROXY'),
+        ];
+
+        try {
+            $gateway->authenticate();
+        } catch (\Throwable $e) {
+            $status = 'error';
+            $message = $e->getMessage();
+        }
+
+        return view('gateways::diagnostics', [
+            'status' => $status,
+            'message' => $message,
+            'config' => \Modules\GateWays\App\Models\GatewaySetting::query()->where('driver', 'paymob')->first(),
+            'runtime' => $runtime,
+        ]);
+    }
+}
