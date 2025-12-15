@@ -46,7 +46,7 @@ class CategoryController extends Controller
      */
     public function store(CategoryStoreRequest $request): RedirectResponse
     {
-        $data = Arr::except($request->validated(), ['image']);
+        $data = Arr::except($request->validated(), keys: ['image']);
         $data['is_active'] = isset($data['is_active']);
 
         Category::create($data);

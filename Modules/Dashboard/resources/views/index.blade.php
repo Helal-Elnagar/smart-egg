@@ -1,4 +1,4 @@
-﻿﻿@extends('dashboard::layouts.master')
+﻿﻿﻿﻿﻿﻿﻿﻿@extends('dashboard::layouts.master')
 
 @section('title', 'لوحة التحكم')
 
@@ -21,7 +21,7 @@
                         <i class="bi bi-calendar3 me-2"></i>
                         <span id="currentDate"></span>
                     </p>
-                </div>  
+                </div>
             </div>
         </div>
     </div>

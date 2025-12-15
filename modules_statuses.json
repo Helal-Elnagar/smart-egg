@@ -16,5 +16,7 @@
     "Admin": true,
     "Supplier": true,
     "Organiztion": true,
+    "Stores": true,
+    "Company": true
     "Stores": true
 }
