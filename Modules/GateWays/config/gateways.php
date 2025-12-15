@@ -1,0 +1,63 @@
+<?php
+
+return [
+    'default' => env('PAYMENT_GATEWAY', 'paymob'),
+    'success_redirect' => env('PAYMENT_SUCCESS_REDIRECT', '/gateways/paymob/success'),
+    'error_redirect' => env('PAYMENT_ERROR_REDIRECT', '/gateways/paymob/error'),
+    'log_channel' => env('PAYMENT_LOG_CHANNEL', null),
+    'drivers' => [
+        'paymob' => [
+            'base_url' => env('PAYMOB_BASE_URL', 'https://accept.paymob.com/api'),
+            'api_key' => env('PAYMOB_API_KEY', ''),
+            'integration_id' => (int) env('PAYMOB_INTEGRATION_ID', 0),
+            'hmac_secret' => env('PAYMOB_HMAC_SECRET', ''),
+            'iframe_id' => env('PAYMOB_IFRAME_ID', ''),
+            'http' => [
+                'timeout' => (int) env('PAYMOB_HTTP_TIMEOUT', 15),
+                'connect_timeout' => (int) env('PAYMOB_HTTP_CONNECT_TIMEOUT', 10),
+                'proxy' => env('PAYMOB_HTTP_PROXY', null),
+                'verify' => (bool) env('PAYMOB_HTTP_VERIFY', true),
+                'retries' => (int) env('PAYMOB_HTTP_RETRIES', 3),
+                'retry_delay_ms' => (int) env('PAYMOB_HTTP_RETRY_DELAY_MS', 200),
+            ],
+            'hmac_fields' => [
+                'amount_cents',
+                'created_at',
+                'currency',
+                'error_occured',
+                'has_parent_transaction',
+                'id', // obj.id when root is obj
+                'integration_id',
+                'is_3d_secure',
+                'is_auth',
+                'is_capture',
+                'is_refunded',
+                'is_standalone_payment',
+                'is_voided',
+                'order.id',
+                'owner',
+                'pending',
+                'source_data.pan',
+                'source_data.sub_type',
+                'source_data.type',
+                'success',
+            ],
+            'myfatoorah' => [
+                'base_url' => env('MYFATOORAH_BASE_URL', 'https://api-sa.myfatoorah.com'),
+                'api_key' => env('MYFATOORAH_API_KEY', ''),
+                'payment_method_id' => (int) env('MYFATOORAH_PAYMENT_METHOD_ID', 2),
+                'callback_url' => env('MYFATOORAH_CALLBACK_URL', url('gateways/myfatoorah/success')),
+                'error_url' => env('MYFATOORAH_ERROR_URL', url('gateways/myfatoorah/error')),
+                'status_key_type' => env('MYFATOORAH_STATUS_KEY_TYPE', 'InvoiceId'),
+                'http' => [
+                    'timeout' => (int) env('MYFATOORAH_HTTP_TIMEOUT', 15),
+                    'connect_timeout' => (int) env('MYFATOORAH_HTTP_CONNECT_TIMEOUT', 10),
+                    'proxy' => env('MYFATOORAH_HTTP_PROXY', null),
+                    'verify' => (bool) env('MYFATOORAH_HTTP_VERIFY', true),
+                    'retries' => (int) env('MYFATOORAH_HTTP_RETRIES', 3),
+                    'retry_delay_ms' => (int) env('MYFATOORAH_HTTP_RETRY_DELAY_MS', 200),
+                ],
+            ],
+        ],
+    ],
+];

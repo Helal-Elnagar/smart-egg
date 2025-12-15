@@ -461,17 +461,53 @@
                 </div>
             </li> --}}
 
-            <!-- Landing Settings -->
-            @canEditResource('landing-settings')
-            @routeExists('dashboard.landing-settings.edit')
+             <!-- Settings Section: Dashboard, Landing, Integrations -->
+            @php($settingsActive = request()->routeIs('dashboard.settings') || request()->routeIs('dashboard.landing-settings.*') || request()->routeIs('dashboard.integrations.*'))
+            @php($settingsVisible = \Illuminate\Support\Facades\Route::has('dashboard.settings') || \Illuminate\Support\Facades\Route::has('dashboard.landing-settings.edit') || \Illuminate\Support\Facades\Route::has('dashboard.integrations.index'))
+            @if($settingsVisible)
             <li class="nav-item">
-                <a href="{{ route('dashboard.landing-settings.edit') }}" class="nav-link text-white {{ request()->routeIs('dashboard.landing-settings.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
-                    <i class="bi bi-palette"></i>
-                    <span class="me-2">@lang('Landing Page')</span>
-                </a>
+                <button class="nav-link text-white w-100 d-flex justify-content-between align-items-center {{ $settingsActive ? 'bg-white bg-opacity-10 rounded' : '' }}" type="button" data-bs-toggle="collapse" data-bs-target="#secSettings" aria-expanded="{{ $settingsActive ? 'true' : 'false' }}" aria-controls="secSettings">
+                    <span><i class="bi bi-gear"></i> <span class="me-2">@lang('Settings')</span></span>
+                    <i class="bi bi-chevron-down small"></i>
+                </button>
+                <div id="secSettings" class="collapse {{ $settingsActive ? 'show' : '' }}">
+                    <ul class="nav flex-column ms-3 mt-1">
+                        @canAccessRoute('dashboard.settings')
+                        @routeExists('dashboard.settings')
+                        <li class="nav-item">
+                            <a href="{{ route('dashboard.settings') }}" class="nav-link text-white {{ request()->routeIs('dashboard.settings') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-sliders"></i>
+                                <span class="me-2">@lang('General Settings')</span>
+                            </a>
+                        </li>
+                        @endrouteExists
+                        @endcanAccessRoute
+
+                        @canEditResource('landing-settings')
+                        @routeExists('dashboard.landing-settings.edit')
+                        <li class="nav-item">
+                            <a href="{{ route('dashboard.landing-settings.edit') }}" class="nav-link text-white {{ request()->routeIs('dashboard.landing-settings.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-palette"></i>
+                                <span class="me-2">@lang('Landing Page')</span>
+                            </a>
+                        </li>
+                        @endrouteExists
+                        @endcanEditResource
+
+                        @canViewResource('integrations')
+                        @routeExists('dashboard.integrations.index')
+                        <li class="nav-item">
+                            <a href="{{ route('dashboard.integrations.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.integrations.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-plug"></i>
+                                <span class="me-2">@lang('Integrations')</span>
+                            </a>
+                        </li>
+                        @endrouteExists
+                        @endcanViewResource
+                    </ul>
+                </div>
             </li>
-            @endrouteExists
-            @endcanEditResource
+            @endif
 
             <!-- Client Reviews -->
             @canViewResource('client-reviews')
@@ -484,14 +520,6 @@
             </li>
             @endrouteExists
             @endcanViewResource
-
-            <!-- Settings (single link) -->
-            <li class="nav-item">
-                <a href="{{ route('dashboard.settings') }}" class="nav-link text-white {{ request()->routeIs('dashboard.settings') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
-                    <i class="bi bi-gear"></i>
-                    <span class="me-2">@lang('Settings')</span>
-                </a>
-            </li>
 
 
             <!-- Roles (single) -->
