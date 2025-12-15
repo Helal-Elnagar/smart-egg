@@ -292,4 +292,47 @@ function onlyCharsnumber(e) {
     return false;
 }
 
- 
+// Toggle boolean via AJAX and persist temporary state across refresh
+function toggleBoolean(checkbox, url) {
+    try {
+        sessionStorage.setItem('toggle:' + url, checkbox.checked ? '1' : '0');
+    } catch (e) {}
+    fetch(url, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        credentials: 'same-origin'
+    }).then(function(res) {
+        if (!res.ok) throw new Error('Network error');
+        return res.text();
+    }).then(function() {
+        try {
+            sessionStorage.removeItem('toggle:' + url);
+        } catch (e) {}
+    }).catch(function() {
+        try {
+            var prev = sessionStorage.getItem('toggle:' + url);
+            if (prev !== null) {
+                checkbox.checked = prev === '1';
+            }
+        } catch (e) {}
+        window.location.href = url;
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('input[type="checkbox"][onchange^="toggleBoolean"]').forEach(function(cb) {
+        var attr = cb.getAttribute('onchange') || '';
+        var match = attr.match(/toggleBoolean\\(this,\\s*'([^']+)'\\)/);
+        if (match) {
+            var url = match[1];
+            try {
+                var prev = sessionStorage.getItem('toggle:' + url);
+                if (prev !== null) {
+                    cb.checked = prev === '1';
+                }
+            } catch (e) {}
+        }
+    });
+});

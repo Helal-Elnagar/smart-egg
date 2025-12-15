@@ -17,4 +17,5 @@
     "Supplier": true,
     "Organiztion": true,
     "Stores": true,
+    "Company": true
 }
