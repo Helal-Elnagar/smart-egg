@@ -17,6 +17,6 @@
     "Supplier": true,
     "Organiztion": true,
     "Stores": true,
-    "GateWays": true
-
-}   
+    "GateWays": true,
+    "Company": true
+}
