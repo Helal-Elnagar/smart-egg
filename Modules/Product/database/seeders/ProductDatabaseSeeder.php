@@ -12,9 +12,7 @@ class ProductDatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            PackagingSeeder::class,
-            UnitsSeeder::class,
-            ProductSeeder::class,
+            // ProductSeeder::class,
         ]);
     }
 }

@@ -51,8 +51,8 @@ trait Searchable
                 } elseif ($key === 'date_to' || $key === 'created_at_max') {
                     $q->whereDate($dateField, '<=', $value);
                 }
-                // Handle foreign key exact matches (fields ending with _id)
-                elseif (str_contains($key, '_id')) {
+                // Handle foreign key exact matches (fields ending with _id or _type)
+                elseif (str_contains($key, '_id') || str_contains($key, '_type')) {
                     $q->where($key, $value);
                 }
                 // Handle status/boolean fields

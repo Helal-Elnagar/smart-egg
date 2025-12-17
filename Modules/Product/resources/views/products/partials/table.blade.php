@@ -1,5 +1,6 @@
 @php
     $headers = [
+        ['label' => '', 'key' => 'collapse', 'sortable' => false],
         ['label' => '', 'key' => 'select', 'sortable' => false],
         ['label' => '#', 'key' => 'id', 'sortable' => true],
         ['label' => __('Name'), 'key' => 'name', 'sortable' => true],
@@ -20,6 +21,8 @@
                             class="d-flex align-items-center gap-2 {{ $h['key'] === 'actions' ? 'justify-content-center' : '' }}">
                             @if ($h['key'] === 'select')
                                 <input type="checkbox" id="select-all" />
+                            @elseif ($h['key'] === 'collapse')
+                                <!-- Collapse Column Header -->
                             @else
                                 <span>{{ $h['label'] }}</span>
                             @endif
@@ -38,10 +41,25 @@
         </thead>
         <tbody>
             @forelse($items as $i)
-                <tr>
+                <tr class="product-row" data-id="{{ $i->id }}">
+                    <td>
+                        <button class="btn btn-sm btn-outline-secondary toggle-variants" data-url="{{ route('product.products.variants.index', $i->id) }}">
+                            <i class="bi bi-chevron-down"></i>
+                        </button>
+                    </td>
                     <td><input type="checkbox" class="row-select" value="{{ $i->id }}" /></td>
                     <td>{{ $i->id }}</td>
-                    <td>{{ $i->name }}</td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            @if($i->image_url)
+                                <img src="{{ $i->image_url }}" alt="" class="rounded me-2" style="width: 32px; height: 32px; object-fit: cover;">
+                            @endif
+                            <div>
+                                <div>{{ $i->name }}</div>
+                                <small class="text-muted">{{ __($i->product_type) }}</small>
+                            </div>
+                        </div>
+                    </td>
                     <td>
                         {!! toggleBooleanView($i, route('dashboard.model.toggle', ['model' => 'Product', 'id' => $i->id, 'field' => 'is_active', 'module' => 'Product']), 'is_active', 1) !!}
                     </td>
@@ -53,10 +71,6 @@
                                 class="btn btn-sm btn-outline-primary" title="@lang('dashboard::global.edit')">
                                 <i class="bi bi-pencil"></i>
                             </a>
-                            <a href="{{ route('product.products.prices.index', $i->id) }}"
-                                class="btn btn-sm btn-outline-success" title="{{ __('Pricing') }}">
-                                <i class="bi bi-cash-coin"></i>
-                            </a>
                             <button type="button" class="btn btn-sm btn-outline-danger delete-one-btn"
                                 data-id="{{ $i->id }}" title="@lang('dashboard::global.delete')">
                                 <i class="bi bi-trash"></i>
@@ -64,6 +78,7 @@
                         </div>
                     </td>
                 </tr>
+                <!-- Variant Row Container (Hidden by default, injected via JS) -->
             @empty
                 <tr>
                     <td colspan="{{ count($headers) }}" class="text-center text-muted">@lang('No Data Available')</td>
