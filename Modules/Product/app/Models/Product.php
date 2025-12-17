@@ -8,6 +8,7 @@ use App\Traits\Searchable;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\MediaLibrary\HasMedia;
 
@@ -23,13 +24,10 @@ class Product extends Model implements HasMedia
     protected $fillable = [
         'name',
         'description',
-        'base_price',
-        'discount_percentage',
-        'quantity',
-        'package_id',
-        'unit_id',
+        'image',
         'product_type',
         'is_active',
+        'discount_percentage',
         'is_refunded',
     ];
 
@@ -75,27 +73,8 @@ class Product extends Model implements HasMedia
         return $this->getFirstMediaUrl('products');
     }
 
-    public function units()
+    public function variants(): HasMany
     {
-        return $this->belongsToMany(Unit::class, 'product_unit')->withTimestamps();
-    }
-
-    public function packaging()
-    {
-        return $this->belongsToMany(Packaging::class, 'product_packaging')->withTimestamps();
-    }
-
-    public function prices()
-    {
-        return $this->hasMany(ProductPrice::class);
-    }
-
-    public function getFinalPriceAttribute()
-    {
-        if ($this->discount_percentage) {
-            return $this->base_price - ($this->base_price * $this->discount_percentage / 100);
-        }
-
-        return $this->base_price;
+        return $this->hasMany(ProductVariant::class);
     }
 }

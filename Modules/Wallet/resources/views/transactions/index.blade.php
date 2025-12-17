@@ -22,6 +22,13 @@
     foreach (\Modules\Wallet\Enums\TransactionType::cases() as $type) {
         $typeOptions[$type->value] = $type->label();
     }
+
+    $ownerTypeOptions = [
+        '' => __('All Owners'),
+        'Modules\\Stores\\App\\Models\\Store' => __('Store'),
+        'Modules\\Supplier\\App\\Models\\Supplier' => __('Supplier'),
+        'Modules\\Organiztion\\App\\Models\\Organization' => __('Organization'),
+    ];
 @endphp
 <x-dashboard::data-table
     route="{{ route('wallet.transactions.index') }}"
@@ -39,10 +46,19 @@
             'type' => 'select',
             'label' => __('Status'),
             'options' => $statusOptions
+        ],
+        'transactionable_type' => [
+            'type' => 'select',
+            'label' => __('Owner Type'),
+            'options' => $ownerTypeOptions
+        ],
+        'transactionable_id' => [
+            'type' => 'text',
+            'label' => __('Owner ID'),
+            'placeholder' => __('Owner ID')
         ]
     ]"
 >
     @include('wallet::transactions.partials.table', ['items' => $items])
 </x-dashboard::data-table>
 @endsection
-

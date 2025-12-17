@@ -16,6 +16,8 @@ class Transaction extends Model
 
     protected $fillable = [
         'user_id',
+        'transactionable_id',
+        'transactionable_type',
         'reference',
         'type',
         'status',
@@ -45,11 +47,16 @@ class Transaction extends Model
     /**
      * Get filterable fields
      */
-    protected $filterableFields = ['user_id', 'type', 'status', 'reference'];
+    protected $filterableFields = ['user_id', 'type', 'status', 'reference', 'transactionable_type', 'transactionable_id'];
 
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function transactionable(): \Illuminate\Database\Eloquent\Relations\MorphTo
+    {
+        return $this->morphTo();
     }
 
     public function scopePending($query)

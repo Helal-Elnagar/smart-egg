@@ -11,13 +11,9 @@ class ProductStoreRequest extends BasicAdminRequest
         return [
             'name' => ['required', 'string', 'max:191'],
             'description' => ['nullable', 'string'],
-            'is_active' => ['required', 'boolean'],
+            'is_active' => ['nullable', 'boolean', 'sometimes'],
             'image' => 'nullable|image',
             'product_type' => ['required', 'in:egg,meat,organics'],
-            'unit_ids' => ['nullable', 'array'],
-            'unit_ids.*' => ['integer', 'exists:units,id'],
-            'packaging_ids' => ['nullable', 'array'],
-            'packaging_ids.*' => ['integer', 'exists:packaging,id'],
         ];
     }
 }

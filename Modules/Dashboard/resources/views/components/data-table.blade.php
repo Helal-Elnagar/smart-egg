@@ -1,4 +1,4 @@
-﻿@props([
+@props([
     'route',
     'prefix',
     'title' => '',
@@ -147,32 +147,34 @@
 
 @push('scripts')
 @include('dashboard::shared.delete_js')
-<script src="{{ asset('dashboard/js/data-table.js') }}"></script>
+<script src="{{ asset('dashboard/js/ajax-data-table.js') }}"></script>
 <script>
     // Initialize DataTable
-    const dt{{ Str::studly($prefix) }} = new DataTable({
-        prefix: '{{ $prefix }}',
-        route: @json($route),
-        deleteRoute: @json($deleteRoute),
-    });
+    if (typeof dt{{ Str::studly($prefix) }} === 'undefined') {
+        window.dt{{ Str::studly($prefix) }} = new AjaxDataTable({
+            prefix: '{{ $prefix }}',
+            route: @json($route),
+            deleteRoute: @json($deleteRoute),
+        });
 
-    // Initialize DeleteManager (AJAX, no full page reload)
-    const dm{{ Str::studly($prefix) }} = new DeleteManager({
-        baseUrl: @json($route),
-        bulkUrl: @json($deleteRoute ?? $route),
-        wrapperSelector: '#{{ $prefix }}-table-wrapper',
-        selectAllId: '#select-all',
-        rowCheckboxClass: '.row-select',
-        deleteOneBtnClass: '.delete-one-btn',
-        bulkDeleteBtnId: '#{{ $prefix }}-delete-selected',
-        // Re-fetch the table via AJAX and re-attach bindings
-        refreshFn: async () => { await dt{{ Str::studly($prefix) }}.refresh(); dm{{ Str::studly($prefix) }}.attach(); },
-        singleModalId: '#deleteOneModal',
-        bulkModalId: '#deleteAllModal',
-        singleConfirmId: '#confirmDeleteOne',
-        bulkConfirmId: '#confirmDeleteAll'
-    });
-    dm{{ Str::studly($prefix) }}.attach();
+        // Initialize DeleteManager (AJAX, no full page reload)
+        window.dm{{ Str::studly($prefix) }} = new DeleteManager({
+            baseUrl: @json($route),
+            bulkUrl: @json($deleteRoute ?? $route),
+            wrapperSelector: '#{{ $prefix }}-table-wrapper',
+            selectAllId: '#select-all',
+            rowCheckboxClass: '.row-select',
+            deleteOneBtnClass: '.delete-one-btn',
+            bulkDeleteBtnId: '#{{ $prefix }}-delete-selected',
+            // Re-fetch the table via AJAX and re-attach bindings
+            refreshFn: async () => { await dt{{ Str::studly($prefix) }}.refresh(); dm{{ Str::studly($prefix) }}.attach(); },
+            singleModalId: '#deleteOneModal',
+            bulkModalId: '#deleteAllModal',
+            singleConfirmId: '#confirmDeleteOne',
+            bulkConfirmId: '#confirmDeleteAll'
+        });
+        dm{{ Str::studly($prefix) }}.attach();
+    }
 </script>
 @endpush
 

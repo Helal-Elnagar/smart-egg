@@ -3,68 +3,49 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Product\App\Http\Resources\ProductDetailsResource;
-use Modules\Product\Models\Packaging;
 use Modules\Product\Models\Product;
-use Modules\Product\Models\Unit;
+use Modules\Product\Models\ProductVariant;
+use Modules\Product\Models\Variant;
 use Tests\TestCase;
 
 class ProductCrudTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_product_creation_with_relations(): void
+    public function test_product_creation_and_variants(): void
     {
-        $pack = Packaging::query()->create(['name' => ['en' => 'piece', 'ar' => 'قطعة']]);
-        $unit = Unit::query()->create(['name' => ['en' => 'gram', 'ar' => 'جرام']]);
-
+        // 1. Create Product
         $product = Product::query()->create([
             'name' => 'Test Product',
             'description' => 'Text description',
-            'base_price' => 100,
-            'discount_percentage' => 10,
-            'quantity' => 5,
             'product_type' => 'egg',
             'is_active' => true,
-            'is_refunded' => false,
         ]);
-        $product->units()->sync([$unit->id]);
-        $product->packaging()->sync([$pack->id]);
 
         $this->assertNotNull($product->id);
         $this->assertEquals('egg', $product->product_type);
-        $this->assertTrue($product->units->pluck('id')->contains($unit->id));
-        $this->assertTrue($product->packaging->pluck('id')->contains($pack->id));
-        $this->assertEquals('Text description', $product->description);
 
-        $this->assertEquals('piece', $product->packaging->first()->getTranslation('name', 'en'));
-        $this->assertEquals('gram', $product->units->first()->getTranslation('name', 'en'));
-    }
-
-    public function test_product_details_resource_has_new_fields(): void
-    {
-        $pack = Packaging::query()->create(['name' => ['en' => 'bag', 'ar' => 'كيس']]);
-        $unit = Unit::query()->create(['name' => ['en' => 'kilo', 'ar' => 'كيلو']]);
-
-        $product = Product::query()->create([
-            'name' => 'Another Product',
-            'description' => 'Desc',
-            'base_price' => 50,
-            'discount_percentage' => 0,
-            'quantity' => 1,
-            'product_type' => 'meat',
+        // 2. Create Catalog Variant
+        $catalogVariant = Variant::create([
+            'type' => 'egg',
+            'name' => 'XL',
             'is_active' => true,
-            'is_refunded' => false,
         ]);
-        $product->units()->sync([$unit->id]);
-        $product->packaging()->sync([$pack->id]);
 
-        $data = (new ProductDetailsResource($product))->toArray(request());
-        $this->assertArrayHasKey('product_type', $data);
-        $this->assertArrayHasKey('packaging', $data);
-        $this->assertArrayHasKey('units', $data);
-        $this->assertEquals('meat', $data['product_type']);
-        $this->assertContains('bag', $data['packaging']);
-        $this->assertContains('kilo', $data['units']);
+        // 3. Attach Variant to Product (ProductVariant)
+        $variant = ProductVariant::create([
+            'product_id' => $product->id,
+            'variant_id' => $catalogVariant->id,
+            'units_per_package' => 12,
+            'items_per_unit' => 30,
+            'price' => 15.50,
+            'total_price' => 15.50,
+            'is_active' => true,
+        ]);
+
+        $this->assertNotNull($variant->id);
+        $this->assertEquals($catalogVariant->id, $variant->variant_id);
+        $this->assertEquals(15.50, $variant->price);
+        $this->assertEquals('XL', $variant->variant->name);
     }
 }

@@ -56,21 +56,47 @@
                         @canViewResource('products')
                         @moduleEnabled('Product')
                         @routeExists('product.products.index')
+                        <!-- Eggs -->
                         <li class="nav-item">
-                            <a href="{{ route('product.products.index') }}" class="nav-link text-white {{ request()->routeIs('product.products.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
-                                <i class="bi bi-grid"></i>
-                                <span class="me-2">@lang('Products')</span>
+                            <a href="{{ route('product.products.index', ['product_type' => 'egg']) }}" class="nav-link text-white {{ (request()->routeIs('product.products.*') && request('product_type') == 'egg') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-egg"></i>
+                                <span class="me-2">@lang('Eggs')</span>
+                            </a>
+                        </li>
+                        <!-- Meat -->
+                        <li class="nav-item">
+                            <a href="{{ route('product.products.index', ['product_type' => 'meat']) }}" class="nav-link text-white {{ (request()->routeIs('product.products.*') && request('product_type') == 'meat') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-basket"></i>
+                                <span class="me-2">@lang('Meat')</span>
+                            </a>
+                        </li>
+                        <!-- Organics -->
+                        <li class="nav-item">
+                            <a href="{{ route('product.products.index', ['product_type' => 'organics']) }}" class="nav-link text-white {{ (request()->routeIs('product.products.*') && request('product_type') == 'organics') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-flower1"></i>
+                                <span class="me-2">@lang('Organics')</span>
                             </a>
                         </li>
                         @endrouteExists
                         @endmoduleEnabled
                         @endcanViewResource
-                        @routeExists('dashboard.market.prices')
-                        @canAccessRoute('dashboard.market.prices')
+                        @routeExists('product.market.prices')
+                        @canAccessRoute('product.market.prices')
                         <li class="nav-item">
-                            <a href="{{ route('dashboard.market.prices') }}" class="nav-link text-white {{ request()->routeIs('dashboard.market.prices') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                            <a href="{{ route('product.market.prices') }}" class="nav-link text-white {{ request()->routeIs('product.market.prices') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
                                 <i class="bi bi-graph-up"></i>
-                                <span class="me-2">{{ __('سوق الأسعار') }}</span>
+                                <span class="me-2">{{ __('Market Prices') }}</span>
+                            </a>
+                        </li>
+                        @endcanAccessRoute
+                        @endrouteExists
+                        
+                        @routeExists('product.market.observation')
+                        @canAccessRoute('product.market.observation')
+                        <li class="nav-item">
+                            <a href="{{ route('product.market.observation') }}" class="nav-link text-white {{ request()->routeIs('product.market.observation') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-eye"></i>
+                                <span class="me-2">{{ __('Market Observation') }}</span>
                             </a>
                         </li>
                         @endcanAccessRoute
