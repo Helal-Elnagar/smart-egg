@@ -14,6 +14,9 @@
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">{{ __('Order Details') }} #{{ $item->order_number }}</h5>
                     <div>
+                        <a href="{{ route('order.orders.invoice', $item) }}" class="btn btn-sm btn-primary me-2" target="_blank">
+                            <i class="bi bi-file-earmark-pdf"></i> {{ __('Download Invoice') }}
+                        </a>
                         <a href="{{ route('order.orders.index') }}" class="btn btn-sm btn-outline-secondary">
                             {{ __('Back to List') }}
                         </a>
@@ -46,14 +49,23 @@
                                     ];
                                 }
                             @endphp
-                            <select id="change-status" class="form-select form-select-sm" data-id="{{ $item->id }}" data-current-status="{{ $currentStatusValue }}">
-                                @foreach ($statusOptions as $opt)
-                                    <option value="{{ $opt['value'] }}"
-                                        {{ $currentStatusValue == $opt['value'] ? 'selected' : '' }}>
-                                        {{ $opt['label'] }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            @if(!in_array($currentStatusValue, [\Modules\Order\Enums\OrderStatus::PROBLEM->value, \Modules\Order\Enums\OrderStatus::REQUEST_CANCEL->value]))
+                                <select id="change-status" class="form-select form-select-sm" data-id="{{ $item->id }}" data-current-status="{{ $currentStatusValue }}">
+                                    @foreach ($statusOptions as $opt)
+                                        <option value="{{ $opt['value'] }}"
+                                            {{ $currentStatusValue == $opt['value'] ? 'selected' : '' }}>
+                                            {{ $opt['label'] }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            @else
+                                @php
+                                    $statusObj = \Modules\Order\Enums\OrderStatus::tryFrom($currentStatusValue);
+                                @endphp
+                                <span class="badge bg-{{ $statusObj?->badgeClass() ?? 'secondary' }}">
+                                    {{ $statusObj?->label() ?? $currentStatusValue }}
+                                </span>
+                            @endif
                         </div>
                         <div class="col-md-3">
                             <h6 class="text-muted text-uppercase small fw-bold">{{ __('Payment Method') }}</h6>
@@ -241,6 +253,24 @@
         </div>
     </div>
 
+    <!-- Resolve Request Confirmation Modal -->
+    <div class="modal fade" id="resolveRequestModal" tabindex="-1" aria-labelledby="resolveRequestModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="resolveRequestModalLabel">{{ __('Confirm Action') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="resolveRequestMessage">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="cancelResolveRequest">{{ __('Cancel') }}</button>
+                    <button type="button" class="btn btn-primary" id="confirmResolveRequest">{{ __('Confirm') }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     @push('scripts')
     <script>
         $(document).ready(function() {
@@ -249,6 +279,11 @@
             let $selectElement;
             let isConfirmed = false;
             const statusModal = new bootstrap.Modal(document.getElementById('statusConfirmationModal'));
+            let resolveAction = null;
+            let resolveId = null;
+            const resolveModalEl = document.getElementById('resolveRequestModal');
+            const resolveModal = new bootstrap.Modal(resolveModalEl);
+            const resolveMsgEl = document.getElementById('resolveRequestMessage');
 
             $('#change-status').on('change', function() {
                 $selectElement = $(this);
@@ -295,20 +330,24 @@
 
             // Handle Resolve Request Buttons
             $('.resolve-request-btn').on('click', function() {
-                const action = $(this).data('action');
-                const id = $(this).data('id');
-                const confirmMessage = action === 'accept' 
+                resolveAction = $(this).data('action');
+                resolveId = $(this).data('id');
+                const message = resolveAction === 'accept'
                     ? "{{ __('Are you sure you want to accept this request? The order will be cancelled.') }}"
                     : "{{ __('Are you sure you want to reject this request? The order will return to its previous status.') }}";
+                resolveMsgEl.textContent = message;
+                resolveModal.show();
+            });
 
-                if (!confirm(confirmMessage)) return;
-
+            $('#confirmResolveRequest').on('click', function() {
+                resolveModal.hide();
+                if (!resolveAction || !resolveId) return;
                 $.ajax({
-                    url: "{{ route('order.orders.resolve_request', ':id') }}".replace(':id', id),
+                    url: "{{ route('order.orders.resolve_request', ':id') }}".replace(':id', resolveId),
                     type: 'POST',
                     data: {
                         _token: "{{ csrf_token() }}",
-                        action: action
+                        action: resolveAction
                     },
                     success: function(response) {
                         toastr.success(response.message || "{{ __('Request resolved successfully') }}");

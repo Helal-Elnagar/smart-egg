@@ -3,17 +3,18 @@
 namespace App\Traits;
 
 use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Builder;
 
 trait HasDataTable
 {
     /**
      * Handle AJAX table requests with search, filter, sort, and pagination
      *
-     * @param  string  $modelClass  - Fully qualified model class name
-     * @param  string  $viewPath  - Path to the table partial view
-     * @param  string  $itemsKey  - Key name for items in view (default: 'items')
-     * @param  array  $with  - Relationships to eager load
-     * @param  callable|null  $queryCallback  - Optional callback to modify query before search
+     * @param  string  $modelClass
+     * @param  string  $viewPath
+     * @param  string  $itemsKey
+     * @param  array   $with
+     * @param  callable|null $queryCallback
      * @return \Illuminate\Http\JsonResponse|\Illuminate\View\View
      */
     protected function handleDataTableRequest(
@@ -24,44 +25,57 @@ trait HasDataTable
         array $with = [],
         ?callable $queryCallback = null
     ) {
-        // Build query with search
+        /** @var Builder $query */
         $query = $modelClass::query();
 
-        // Apply query callback if provided (e.g., for scopes like ->client())
+        // Apply query callback (WITHOUT return)
         if ($queryCallback) {
-            $query = $queryCallback($query);
+            $queryCallback($query);
         }
 
-        // Eager load relationships if specified
+        // Eager load relationships
         if (! empty($with)) {
             $query->with($with);
         }
 
-        // Apply search scope
-        $query->search($request->all());
+        // Apply search scope if exists
+        if (method_exists($query->getModel(), 'scopeSearch')) {
+            $query->search($request->all());
+        }
 
-        // Get pagination
+        // Pagination
         $perPage = (int) $request->get('per_page', 10);
         $items = $query->paginate($perPage)->appends($request->query());
 
-        // Return AJAX response or view
+        // AJAX response
         if ($request->ajax()) {
             $html = view($viewPath, [$itemsKey => $items])->render();
 
-            return response()->json(['html' => $html]);
+            return response()->json([
+                'html' => $html,
+            ]);
         }
 
-        return view(str_replace('.partials.table', '.index', $viewPath), [$itemsKey => $items]);
+        // Normal view
+        return view(
+            str_replace('.partials.table', '.index', $viewPath),
+            [$itemsKey => $items]
+        );
     }
 
     /**
      * Handle bulk delete requests
      *
-     * @param  callable|null  $queryCallback  Optional callback to apply scopes (e.g., ->delivery())
+     * @param  Request $request
+     * @param  string  $modelClass
+     * @param  callable|null $queryCallback
      * @return \Illuminate\Http\JsonResponse
      */
-    protected function handleBulkDelete(Request $request, string $modelClass, ?callable $queryCallback = null)
-    {
+    protected function handleBulkDelete(
+        Request $request,
+        string $modelClass,
+        ?callable $queryCallback = null
+    ) {
         $ids = $request->input('ids', []);
 
         if (empty($ids)) {
@@ -72,11 +86,12 @@ trait HasDataTable
         }
 
         try {
+            /** @var Builder $query */
             $query = $modelClass::query();
 
-            // Apply query callback if provided (e.g., for scopes like ->delivery())
+            // Apply query callback
             if ($queryCallback) {
-                $query = $queryCallback($query);
+                $queryCallback($query);
             }
 
             $query->whereIn('id', $ids)->delete();
@@ -85,7 +100,7 @@ trait HasDataTable
                 'ok' => true,
                 'message' => __('Deleted Successfully'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return response()->json([
                 'ok' => false,
                 'message' => __('Delete Failed'),
@@ -96,18 +111,23 @@ trait HasDataTable
     /**
      * Handle single delete request
      *
-     * @param  int|string  $id
-     * @param  callable|null  $queryCallback  Optional callback to apply scopes (e.g., ->delivery())
+     * @param  int|string $id
+     * @param  string $modelClass
+     * @param  callable|null $queryCallback
      * @return \Illuminate\Http\JsonResponse
      */
-    protected function handleDelete($id, string $modelClass, ?callable $queryCallback = null)
-    {
+    protected function handleDelete(
+        $id,
+        string $modelClass,
+        ?callable $queryCallback = null
+    ) {
         try {
+            /** @var Builder $query */
             $query = $modelClass::query();
 
-            // Apply query callback if provided (e.g., for scopes like ->delivery())
+            // Apply query callback
             if ($queryCallback) {
-                $query = $queryCallback($query);
+                $queryCallback($query);
             }
 
             $item = $query->find($id);
@@ -125,7 +145,7 @@ trait HasDataTable
                 'ok' => true,
                 'message' => __('Deleted Successfully'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return response()->json([
                 'ok' => false,
                 'message' => __('Delete Failed'),

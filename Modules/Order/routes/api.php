@@ -12,6 +12,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('cancel-request', [OrderController::class, 'requestCancel'])->name('orders.request_cancel');
         Route::post('report-problem', [OrderController::class, 'reportProblem'])->name('orders.report_problem');
         Route::get('{id}', [OrderController::class, 'getOrder'])->where('id', '[0-9]+')->name('orders.show');
+        Route::get('{id}/invoice', [OrderController::class, 'downloadInvoice'])->where('id', '[0-9]+')->name('orders.invoice');
     });
 });
 

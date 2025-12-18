@@ -19,34 +19,42 @@ class WalletService
         protected TransactionRepository $transactionRepository
     ) {}
 
-    public function getUserBalance($userId)
+    public function getUserBalance($user)
     {
         $wallet = Wallet::query()
-            ->where('walletable_type', User::class)
-            ->where('walletable_id', $userId)
+            ->where('walletable_type', get_class($user))
+            ->where('walletable_id', $user->id)
             ->first();
 
         return $wallet?->balance ?? 0;
     }
 
-    public function getUserTransactions($userId, $perPage = 15)
+    public function getUserTransactions($user, $perPage = 15)
     {
-        return $this->transactionRepository->getByUser($userId, $perPage);
+        // For backward compatibility, if $user is int, assume User::class
+        if (is_numeric($user)) {
+             return $this->transactionRepository->getByUser($user, $perPage);
+        }
+        
+        return $this->transactionRepository->getByOwner(get_class($user), $user->id, $perPage);
     }
 
-    public function deposit($userId, $amount, $description = null)
+    public function deposit($user, $amount, $description = null)
     {
-        return DB::transaction(function () use ($userId, $amount, $description) {
+        // Helper to extract ID/Type
+        [$type, $id] = $this->extractWalletable($user);
+
+        return DB::transaction(function () use ($type, $id, $amount, $description, $user) {
             $wallet = Wallet::query()
                 ->lockForUpdate()
-                ->where('walletable_type', User::class)
-                ->where('walletable_id', $userId)
+                ->where('walletable_type', $type)
+                ->where('walletable_id', $id)
                 ->first();
 
             if (! $wallet) {
                 $wallet = Wallet::create([
-                    'walletable_type' => User::class,
-                    'walletable_id' => $userId,
+                    'walletable_type' => $type,
+                    'walletable_id' => $id,
                     'balance' => 0,
                 ]);
             }
@@ -54,7 +62,7 @@ class WalletService
             $balanceBefore = $wallet->balance;
             $balanceAfter = $balanceBefore + $amount;
 
-            $transaction = $this->generateTransaction($userId, $amount, TransactionType::DEPOSIT, TransactionStatus::COMPLETED, $balanceBefore, $balanceAfter, $description);
+            $transaction = $this->generateTransaction($user, $amount, TransactionType::DEPOSIT, TransactionStatus::COMPLETED, $balanceBefore, $balanceAfter, $description);
 
             $wallet->update(['balance' => $balanceAfter]);
 
@@ -62,34 +70,72 @@ class WalletService
         });
     }
 
-    protected function generateTransaction($userId, $amount, $type, $status, $balanceBefore, $balanceAfter, $description = null)
+    protected function extractWalletable($userOrId)
     {
+        if (is_numeric($userOrId)) {
+            return [User::class, $userOrId];
+        }
+        return [get_class($userOrId), $userOrId->id];
+    }
+
+    public function generateTransaction($userOrId, $amount, $type, $status, $balanceBefore, $balanceAfter, $description = null, $meta = null)
+    {
+        [$walletableType, $walletableId] = $this->extractWalletable($userOrId);
+        $userId = ($walletableType === User::class) ? $walletableId : null;
+
         return $this->transactionRepository->store([
             'user_id' => $userId,
-            'transactionable_type' => User::class,
-            'transactionable_id' => $userId,
+            'transactionable_type' => $walletableType,
+            'transactionable_id' => $walletableId,
             'type' => $type,
             'status' => $status,
             'amount' => $amount,
             'balance_before' => $balanceBefore,
             'balance_after' => $balanceAfter,
             'description' => $description ?? 'Deposit to wallet',
+            'meta' => $meta,
         ]);
     }
 
-    public function withdraw($userId, $amount, $description = null)
+    public function deleteLatestTransaction($userOrId, $amount, $type, $description = null)
     {
-        return DB::transaction(function () use ($userId, $amount, $description) {
+        [$walletableType, $walletableId] = $this->extractWalletable($userOrId);
+
+        $query = Transaction::query()
+            ->where('transactionable_type', $walletableType)
+            ->where('transactionable_id', $walletableId)
+            ->where('amount', $amount)
+            ->where('type', $type);
+
+        if ($description) {
+            $query->where('description', $description);
+        }
+
+        $transaction = $query->latest()->first();
+
+        if ($transaction) {
+            $transaction->delete();
+            return true;
+        }
+
+        return false;
+    }
+
+    public function withdraw($user, $amount, $description = null)
+    {
+        [$type, $id] = $this->extractWalletable($user);
+
+        return DB::transaction(function () use ($type, $id, $amount, $description, $user) {
             $wallet = Wallet::query()
                 ->lockForUpdate()
-                ->where('walletable_type', User::class)
-                ->where('walletable_id', $userId)
+                ->where('walletable_type', $type)
+                ->where('walletable_id', $id)
                 ->first();
 
             if (! $wallet) {
                 $wallet = Wallet::create([
-                    'walletable_type' => User::class,
-                    'walletable_id' => $userId,
+                    'walletable_type' => $type,
+                    'walletable_id' => $id,
                     'balance' => 0,
                 ]);
             }
@@ -102,25 +148,28 @@ class WalletService
 
             $balanceAfter = $balanceBefore - $amount;
 
-            $transaction = $this->generateTransaction($userId, $amount, TransactionType::WITHDRAWAL, TransactionStatus::PENDING, $balanceBefore, $balanceAfter, $description);
+            $transaction = $this->generateTransaction($user, $amount, TransactionType::WITHDRAWAL, TransactionStatus::PENDING, $balanceBefore, $balanceAfter, $description);
 
             return $transaction;
         });
     }
 
-    public function transfer($fromUserId, $toUserId, $amount, $description = null)
+    public function transfer($fromUser, $toUser, $amount, $description = null)
     {
-        return DB::transaction(function () use ($fromUserId, $toUserId, $amount, $description) {
+        [$fromType, $fromId] = $this->extractWalletable($fromUser);
+        [$toType, $toId] = $this->extractWalletable($toUser);
+
+        return DB::transaction(function () use ($fromType, $fromId, $toType, $toId, $fromUser, $toUser, $amount, $description) {
             $fromWallet = Wallet::query()
                 ->lockForUpdate()
-                ->where('walletable_type', User::class)
-                ->where('walletable_id', $fromUserId)
+                ->where('walletable_type', $fromType)
+                ->where('walletable_id', $fromId)
                 ->first();
 
             if (! $fromWallet) {
                 $fromWallet = Wallet::create([
-                    'walletable_type' => User::class,
-                    'walletable_id' => $fromUserId,
+                    'walletable_type' => $fromType,
+                    'walletable_id' => $fromId,
                     'balance' => 0,
                 ]);
             }
@@ -133,21 +182,21 @@ class WalletService
             $fromBalanceBefore = $fromWallet->balance;
             $fromBalanceAfter = $fromBalanceBefore - $amount;
 
-            $this->generateTransaction($fromUserId, $amount, TransactionType::TRANSFER, TransactionStatus::COMPLETED, $fromBalanceBefore, $fromBalanceAfter, $description ?? "Transfer to user #{$toUserId}");
+            $this->generateTransaction($fromUser, $amount, TransactionType::TRANSFER, TransactionStatus::COMPLETED, $fromBalanceBefore, $fromBalanceAfter, $description ?? "Transfer to user #{$toId}");
 
             $fromWallet->update(['balance' => $fromBalanceAfter]);
 
             // Credit to receiver
             $toWallet = Wallet::query()
                 ->lockForUpdate()
-                ->where('walletable_type', User::class)
-                ->where('walletable_id', $toUserId)
+                ->where('walletable_type', $toType)
+                ->where('walletable_id', $toId)
                 ->first();
 
             if (! $toWallet) {
                 $toWallet = Wallet::create([
-                    'walletable_type' => User::class,
-                    'walletable_id' => $toUserId,
+                    'walletable_type' => $toType,
+                    'walletable_id' => $toId,
                     'balance' => 0,
                 ]);
             }
@@ -155,7 +204,7 @@ class WalletService
             $toBalanceBefore = $toWallet->balance;
             $toBalanceAfter = $toBalanceBefore + $amount;
 
-            $transaction = $this->generateTransaction($toUserId, $amount, TransactionType::DEPOSIT, TransactionStatus::COMPLETED, $toBalanceBefore, $toBalanceAfter, $description ?? "Transfer from user #{$fromUserId}");
+            $transaction = $this->generateTransaction($toUser, $amount, TransactionType::DEPOSIT, TransactionStatus::COMPLETED, $toBalanceBefore, $toBalanceAfter, $description ?? "Transfer from user #{$fromId}");
 
             $toWallet->update(['balance' => $toBalanceAfter]);
 
@@ -163,19 +212,21 @@ class WalletService
         });
     }
 
-    public function refund($userId, $amount, $description = null)
+    public function refund($user, $amount, $description = null)
     {
-        return DB::transaction(function () use ($userId, $amount, $description) {
+        [$type, $id] = $this->extractWalletable($user);
+
+        return DB::transaction(function () use ($type, $id, $amount, $description, $user) {
             $wallet = Wallet::query()
                 ->lockForUpdate()
-                ->where('walletable_type', User::class)
-                ->where('walletable_id', $userId)
+                ->where('walletable_type', $type)
+                ->where('walletable_id', $id)
                 ->first();
 
             if (! $wallet) {
                 $wallet = Wallet::create([
-                    'walletable_type' => User::class,
-                    'walletable_id' => $userId,
+                    'walletable_type' => $type,
+                    'walletable_id' => $id,
                     'balance' => 0,
                 ]);
             }
@@ -183,7 +234,7 @@ class WalletService
             $balanceBefore = $wallet->balance;
             $balanceAfter = $balanceBefore + $amount;
 
-            $transaction = $this->generateTransaction($userId, $amount, TransactionType::REFUND, TransactionStatus::COMPLETED, $balanceBefore, $balanceAfter, $description);
+            $transaction = $this->generateTransaction($user, $amount, TransactionType::REFUND, TransactionStatus::COMPLETED, $balanceBefore, $balanceAfter, $description);
 
             $wallet->update(['balance' => $balanceAfter]);
 
@@ -191,19 +242,21 @@ class WalletService
         });
     }
 
-    public function payment($userId, $amount, $description = null)
+    public function payment($user, $amount, $description = null)
     {
-        return DB::transaction(function () use ($userId, $amount, $description) {
+        [$type, $id] = $this->extractWalletable($user);
+
+        return DB::transaction(function () use ($type, $id, $amount, $description, $user) {
             $wallet = Wallet::query()
                 ->lockForUpdate()
-                ->where('walletable_type', User::class)
-                ->where('walletable_id', $userId)
+                ->where('walletable_type', $type)
+                ->where('walletable_id', $id)
                 ->first();
 
             if (! $wallet) {
                 $wallet = Wallet::create([
-                    'walletable_type' => User::class,
-                    'walletable_id' => $userId,
+                    'walletable_type' => $type,
+                    'walletable_id' => $id,
                     'balance' => 0,
                 ]);
             }
@@ -216,7 +269,7 @@ class WalletService
 
             $balanceAfter = $balanceBefore - $amount;
 
-            $transaction = $this->generateTransaction($userId, $amount, TransactionType::PAYMENT, TransactionStatus::COMPLETED, $balanceBefore, $balanceAfter, $description);
+            $transaction = $this->generateTransaction($user, $amount, TransactionType::PAYMENT, TransactionStatus::COMPLETED, $balanceBefore, $balanceAfter, $description);
 
             $wallet->update(['balance' => $balanceAfter]);
 
@@ -229,9 +282,13 @@ class WalletService
         return $this->transactionRepository->paginate($perPage);
     }
 
-    public function getTransaction($id, $userId)
+    public function getTransaction($id, $user)
     {
-        return $this->transactionRepository->findByUser($id, $userId);
+        if (is_numeric($user)) {
+             return $this->transactionRepository->findByUser($id, $user);
+        }
+        
+        return $this->transactionRepository->findByOwner($id, get_class($user), $user->id);
     }
 
     public function filterTransactions(array $filters, $perPage = 15)

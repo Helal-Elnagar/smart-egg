@@ -15,10 +15,16 @@
     foreach (\Modules\Order\Enums\OrderStatus::cases() as $status) {
         $statusOptions[$status->value] = $status->label();
     }
+
+    $dataRoute = match (true) {
+        request()->routeIs('order.orders.cancel_requests') => route('order.orders.cancel_requests'),
+        request()->routeIs('order.orders.reported_problems') => route('order.orders.reported_problems'),
+        default => route('order.orders.index'),
+    };
 @endphp
 
 <x-dashboard::data-table
-    route="{{ route('order.orders.index') }}"
+    route="{{ $dataRoute }}"
     prefix="orders"
     title="{{ __('Orders') }}"
     icon="bi-folder"
@@ -39,4 +45,3 @@
     @include('order::orders.partials.table', ['items' => $items])
 </x-dashboard::data-table>
 @endsection
-

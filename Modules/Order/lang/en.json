@@ -70,5 +70,12 @@
     "Reported Problems": "Reported Problems",
     "Reason": "Reason",
     "Notes": "Notes",
-    "Invalid order status for resolution": "Invalid order status for resolution"
+    "Invalid order status for resolution": "Invalid order status for resolution",
+    "Invoice": "Invoice",
+    "Invoice To": "Invoice To",
+    "Invoice Details": "Invoice Details",
+    "Invoice Number": "Invoice Number",
+    "Thank you for your business!": "Thank you for your business!",
+    "Units": "Units",
+    "Download Invoice": "Download Invoice"
 }

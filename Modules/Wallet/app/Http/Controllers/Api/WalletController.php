@@ -5,7 +5,6 @@ namespace Modules\Wallet\Http\Controllers\Api;
 use App\Facades\Responder;
 use App\Http\Controllers\Controller;
 use App\Traits\ApiResponseTrait;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Modules\Wallet\Http\Requests\API\DepositRequest;
 use Modules\Wallet\Http\Requests\API\TransferRequest;
@@ -17,14 +16,16 @@ class WalletController extends Controller
 {
     public function __construct(
         protected WalletService $walletService,
-        public User $user
-    ) {
-        $this->user = auth('sanctum')->user();
+    ) {}
+
+    protected function getUser()
+    {
+        return auth('sanctum')->user();
     }
 
     public function balance(Request $request)
     {
-        $balance = $this->walletService->getUserBalance($this->user->id);
+        $balance = $this->walletService->getUserBalance($this->getUser());
 
         return Responder::success([
             'balance' => number_format($balance, 2)
@@ -35,7 +36,7 @@ class WalletController extends Controller
     {
         $perPage = $request->input('per_page', 15);
 
-        $transactions = $this->walletService->getUserTransactions($this->user->id, $perPage);
+        $transactions = $this->walletService->getUserTransactions($this->getUser(), $perPage);
 
         return Responder::success(
             TransactionResource::collection($transactions)
@@ -44,7 +45,7 @@ class WalletController extends Controller
 
     public function show($id)
     {
-        $transaction = $this->walletService->getTransaction($id, $this->user->id);
+        $transaction = $this->walletService->getTransaction($id, $this->getUser());
 
         return Responder::success(
             $transaction ? new TransactionResource($transaction) : null,
@@ -56,7 +57,7 @@ class WalletController extends Controller
     {
         try {
             $transaction = $this->walletService->withdraw(
-                $this->user->id,
+                $this->getUser(),
                 $request->amount,
                 $request->description
             );
@@ -73,7 +74,7 @@ class WalletController extends Controller
     {
         try {
             $transaction = $this->walletService->deposit(
-                $this->user->id,
+                $this->getUser(),
                 $request->amount,
                 $request->description
             );
@@ -90,7 +91,7 @@ class WalletController extends Controller
     {
         try {
             $transaction = $this->walletService->transfer(
-                $this->user->id,
+                $this->getUser(),
                 $request->to_user_id,
                 $request->amount,
                 $request->description

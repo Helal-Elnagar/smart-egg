@@ -16,17 +16,21 @@ class ProductController extends Controller
 
     public function index(Request $request)
     {
+        $search = $request->input('search')
+            ?? $request->input('q')
+            ?? $request->input('name');
+
         $query = ProductVariant::query()
             ->with(['product', 'variant'])
             ->where('is_active', true)
             ->where('is_available', true)
-            ->whereHas('product', function ($q) use ($request) {
+            ->whereHas('product', function ($q) use ($request, $search) {
                 $q->where('is_active', true);
-                
-                if ($request->has('name')) {
-                    $q->where('name', 'like', '%' . $request->name . '%');
+
+                if ($search) {
+                    $q->where('name', 'like', '%'.$search.'%');
                 }
-                
+
                 if ($request->has('product_type')) {
                     $q->where('product_type', $request->product_type);
                 }

@@ -7,8 +7,9 @@ use App\Services\Responder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Modules\Product\Models\Product;
-use Modules\Product\Models\ProductPriceHistory;
 use Modules\Product\Models\Unit;
+use Modules\Product\Models\ProductVariant;
+use Modules\Product\Models\Variant;
 
 class MarketController extends Controller
 {
@@ -36,42 +37,11 @@ class MarketController extends Controller
 
         $productIds = $products->pluck('id')->all();
 
-        $histories = ProductPriceHistory::query()
-            ->whereNull('packaging_id')
-            ->whereIn('product_id', $productIds)
-            ->whereIn('unit_id', $unitIds)
-            ->orderBy('changed_at')
-            ->get(['product_id', 'unit_id', 'price', 'previous_price', 'changed_at']);
+        // NOTE: Legacy implementation for table view expected a different schema (units & history).
+        // If ProductPriceHistory/Unit-based tracking is not available, you may adapt this endpoint later.
+        $histories = collect();
 
-        $seriesMap = $histories
-            ->groupBy(fn ($h) => $h->product_id.'-'.$h->unit_id)
-            ->map(function ($items) {
-                $byDay = [];
-                foreach ($items as $h) {
-                    $day = Carbon::parse($h->changed_at)->toDateString();
-                    $byDay[$day] = $h; // last change of the day wins
-                }
-                ksort($byDay);
-
-                $series = [];
-                $prev = null;
-                foreach ($byDay as $day => $h) {
-                    $direction = 'flat';
-                    if ($prev !== null) {
-                        $direction = ((float) $h->price > (float) $prev->price) ? 'up' : (((float) $h->price < (float) $prev->price) ? 'down' : 'flat');
-                    } elseif ($h->previous_price !== null) {
-                        $direction = ((float) $h->price > (float) $h->previous_price) ? 'up' : (((float) $h->price < (float) $h->previous_price) ? 'down' : 'flat');
-                    }
-                    $series[] = [
-                        'date' => $day,
-                        'price' => (float) $h->price,
-                        'direction' => $direction,
-                    ];
-                    $prev = $h;
-                }
-
-                return collect($series)->values();
-            });
+        $seriesMap = collect();
 
         $columns = $units->map(fn ($u) => ['id' => $u->id, 'label' => $u->name]);
         $rows = $products->map(function ($p) use ($units, $seriesMap) {
@@ -100,6 +70,56 @@ class MarketController extends Controller
         return Responder::success([
             'columns' => $columns,
             'rows' => $rows,
+        ], __('apis.success'));
+    }
+
+    public function pricesCards(Request $request)
+    {
+        $data = $request->validate([
+            'product_type' => ['nullable', 'in:egg,meat,organics'],
+        ]);
+
+        $products = Product::query()
+            ->when($data['product_type'] ?? null, fn ($q, $type) => $q->where('product_type', $type))
+            ->where('is_active', true)
+            ->with(['variants' => function ($q) {
+                $q->where('is_active', true)
+                  ->where('is_available', true)
+                  ->with(['variant', 'priceHistory' => function ($h) {
+                      $h->orderByDesc('created_at')->limit(2);
+                  }]);
+            }])
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        $items = $products->map(function ($p) {
+            $variants = $p->variants->map(function ($pv) {
+                $history = $pv->priceHistory->values();
+                $current = $history[0]->price ?? $pv->price;
+                $prev = $history[1]->price ?? null;
+
+                $direction = 'flat';
+                if ($prev !== null) {
+                    $direction = ((float) $current > (float) $prev) ? 'up' : (((float) $current < (float) $prev) ? 'down' : 'flat');
+                }
+
+                return [
+                    'variant_id' => $pv->variant_id,
+                    'variant_name' => $pv->variant?->name,
+                    'price' => $pv->price !== null ? (float) $pv->price : ($current !== null ? (float) $current : null),
+                    'direction' => $direction,
+                ];
+            })->values();
+
+            return [
+                'product_id' => $p->id,
+                'product_name' => $p->name,
+                'variants' => $variants,
+            ];
+        })->values();
+
+        return Responder::success([
+            'items' => $items,
         ], __('apis.success'));
     }
 }

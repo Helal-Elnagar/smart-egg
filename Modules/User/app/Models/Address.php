@@ -3,13 +3,13 @@
 namespace Modules\User\Models;
 
 use App\Models\User;
-use App\Traits\LogsLocalizedActivity;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Modules\Cities\Models\City;
-use Modules\Cities\Models\District;
-use Modules\Cities\Models\Region;
+use Modules\Setting\Models\City;
+use Modules\Setting\Models\District;
+use Modules\Setting\Models\Region;
+use App\Traits\LogsLocalizedActivity;
 use Spatie\Translatable\HasTranslations;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 // use Modules\User\Database\Factories\AddressFactory;
 

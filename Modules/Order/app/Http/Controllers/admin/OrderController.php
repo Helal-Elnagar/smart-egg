@@ -59,6 +59,47 @@ class OrderController extends Controller
     }
 
     /**
+     * Cancel Requests tab (no query params)
+     */
+    public function cancelRequests(Request $request)
+    {
+        $request->query->remove('status');
+        $request->request->remove('status');
+
+        return $this->handleDataTableRequest(
+            $request,
+            Order::class,
+            'order::orders.partials.table',
+            'items',
+            ['user', 'coupon', 'orderItems'],
+            function ($query) {
+                return $query->where('status', OrderStatus::REQUEST_CANCEL->value);
+            }
+        );
+    }
+
+    /**
+     * Reported Problems tab (no query params)
+    */
+    public function reportedProblems(Request $request)
+    {
+        $request->query->remove('status');
+        $request->request->remove('status');
+
+        return $this->handleDataTableRequest(
+            $request,
+            Order::class,
+            'order::orders.partials.table',
+            'items',
+            ['user', 'coupon', 'orderItems'],
+            function ($query) {
+                return $query->where('status', OrderStatus::PROBLEM->value);
+            }
+        );
+    }
+
+
+    /**
      * change order status.
      */
     public function update(Request $request, $id)
@@ -117,6 +158,13 @@ class OrderController extends Controller
         return response()->json([
             'message' => __('Request resolved successfully'),
         ]);
+    }
+
+    public function downloadInvoice(Order $order)
+    {
+        $orderService = app(\Modules\Order\Services\OrderService::class);
+        $url = $orderService->generateInvoicePdf($order);
+        return redirect($url);
     }
 
     /**

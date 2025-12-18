@@ -15,9 +15,11 @@ class OrderDetailsResource extends JsonResource
         return [
             'id'           => $this->id,
             'order_number' => $this->order_number,
+            'payment_redirect_url' => $this->payment_redirect_url,
+
             'user'         => [
                 'id'    => $this->user->id,
-                'name'  => $this->user->name,
+                'name'  => $this->user->full_name,
                 'email' => $this->user->email,
                 'phone' => $this->user->phone,
             ],

@@ -112,13 +112,22 @@ class Order extends Model
             });
         }
 
-        // Handle status filter
-        if (isset($searchArray['status']) && $searchArray['status'] !== '') {
-            $status = $searchArray['status'];
-            if (OrderStatus::isValid($status)) {
-                $query->where('status', $status);
-            }
-        }
+     // Handle status filter ONLY if status not already forced
+if (
+    isset($searchArray['status']) &&
+    $searchArray['status'] !== '' &&
+    ! collect($query->getQuery()->wheres ?? [])
+        ->contains(fn ($where) =>
+            ($where['type'] ?? null) === 'Basic'
+            && ($where['column'] ?? null) === 'status'
+        )
+) {
+    $status = $searchArray['status'];
+
+    if (OrderStatus::isValid($status)) {
+        $query->where('status', $status);
+    }
+}
 
         // Handle date filters
         if (! empty($searchArray['date_from']) || ! empty($searchArray['created_at_min'])) {

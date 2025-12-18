@@ -256,19 +256,19 @@
                         @canViewResource('orders')
                         @if(\Illuminate\Support\Facades\Route::has('order.orders.index'))
                         <li class="nav-item">
-                            <a href="{{ route('order.orders.index') }}" class="nav-link text-white {{ request()->routeIs('order.orders.index') && !request('status') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                            <a href="{{ route('order.orders.index') }}" class="nav-link text-white {{ request()->routeIs('order.orders.index') && !request()->has('status') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
                                 <i class="bi bi-file-earmark-text"></i>
                                 <span class="me-2">@lang('Orders')</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="{{ route('order.orders.index', ['status' => 'request_cancel']) }}" class="nav-link text-white {{ request('status') === 'request_cancel' ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                            <a href="{{ route('order.orders.cancel_requests') }}" class="nav-link text-white {{ request()->routeIs('order.orders.cancel_requests') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
                                 <i class="bi bi-x-circle"></i>
                                 <span class="me-2">@lang('Cancel Requests')</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="{{ route('order.orders.index', ['status' => 'problem']) }}" class="nav-link text-white {{ request('status') === 'problem' ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                            <a href="{{ route('order.orders.reported_problems') }}" class="nav-link text-white {{ request()->routeIs('order.orders.reported_problems') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
                                 <i class="bi bi-exclamation-octagon"></i>
                                 <span class="me-2">@lang('Reported Problems')</span>
                             </a>

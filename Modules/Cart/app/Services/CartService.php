@@ -342,6 +342,8 @@ class CartService
      */
     public function applyWalletDeduction($user, float $amount): Cart
     {
+        $userId = $user instanceof \App\Models\User ? $user->id : $user;
+
         $cart = $this->getOrCreateCart($user);
 
         if ($amount <= 0) {
@@ -371,8 +373,28 @@ class CartService
         $payable = (float) ($cart->subtotal - $cart->discount + $cart->vat_amount);
 
         $maxDeductible = max(0.0, min($available, $payable));
-        $cart->wallet_deduction = min($amount, $maxDeductible);
+        $deduction = min($amount, $maxDeductible);
+        $cart->wallet_deduction = $deduction;
         $this->recalculateCartTotals($cart);
+
+        if ($deduction > 0) {
+            $walletService = app(\Modules\Wallet\Services\WalletService::class);
+            $balanceBefore = $wallet->balance;
+            $balanceAfter = $balanceBefore - $deduction;
+
+            $walletService->generateTransaction(
+                $user,
+                $deduction,
+                \Modules\Wallet\Enums\TransactionType::WITHDRAWAL,
+                \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                $balanceBefore,
+                $balanceAfter,
+                'pay order'
+            );
+
+            $wallet->balance = $balanceAfter;
+            $wallet->save();
+        }
 
         return $cart->fresh(['cartItems.product', 'coupon']);
     }
@@ -383,6 +405,30 @@ class CartService
     public function removeWalletDeduction($user): Cart
     {
         $cart = $this->getOrCreateCart($user);
+        
+        if ($cart->wallet_deduction > 0) {
+            $wallet = Wallet::firstOrCreate(
+                [
+                    'walletable_type' => get_class($user),
+                    'walletable_id' => $user->id,
+                ],
+                [
+                    'balance' => 0,
+                ]
+            );
+
+            $wallet->balance += $cart->wallet_deduction;
+            $wallet->save();
+
+            $walletService = app(\Modules\Wallet\Services\WalletService::class);
+            $walletService->deleteLatestTransaction(
+                $user,
+                $cart->wallet_deduction,
+                \Modules\Wallet\Enums\TransactionType::WITHDRAWAL,
+                'pay order'
+            );
+        }
+
         $cart->wallet_deduction = 0;
         $this->recalculateCartTotals($cart);
 

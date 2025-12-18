@@ -3,21 +3,30 @@
 namespace Modules\Order\Services;
 
 use App\Models\User;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Modules\Order\Enums\OrderStatus;
-use Modules\Order\Models\Order;
-use Modules\Order\Repositories\OrderRepository;
 use Modules\Cart\Models\Cart;
+use Modules\Order\Models\Order;
+use Modules\Order\Enums\OrderStatus;
+use Modules\Wallet\Enums\TransactionType;
 use Modules\Product\Models\ProductVariant;
+use Modules\Wallet\Services\WalletService;
+use Modules\Dashboard\Models\PaymentMethod;
+use Modules\Wallet\Enums\TransactionStatus;
+use Modules\Order\Repositories\OrderRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class OrderService
 {
     protected $orderRepository;
+    protected \Modules\GateWays\Services\GatewayManager $gatewayManager;
 
     public function __construct(
         OrderRepository $orderRepository,
+                \Modules\GateWays\Services\GatewayManager $gatewayManager,
+
     ) {
         $this->orderRepository = $orderRepository;
+                $this->gatewayManager = $gatewayManager;
+
     }
 
     /**
@@ -118,6 +127,32 @@ class OrderService
                 $this->orderRepository->createOrderItems($order, $orderItems);
             }
 
+            // Create Transaction for the payment
+            if ($order->total > 0 && !empty($data['payment_method_id'])) {
+                $paymentMethod = PaymentMethod::find($data['payment_method_id']);
+                if ($paymentMethod) {
+                    $walletService = app(WalletService::class);
+                    $balance = $walletService->getUserBalance($user);
+                    
+                    $walletService->generateTransaction(
+                        $user,
+                        $order->total,
+                        TransactionType::PAYMENT,
+                        TransactionStatus::COMPLETED,
+                        $balance,
+                        $balance, // Balance doesn't change for external payments
+                        "Payment for order #{$order->order_number} via {$paymentMethod->name}",
+                        [
+                            'payment_method_id' => $paymentMethod->id,
+                            'payment_method_name' => $paymentMethod->name,
+                            'order_id' => $order->id,
+                            'order_number' => $order->order_number,
+                            'payment_date' => now()->toDateTimeString(),
+                        ]
+                    );
+                }
+            }
+
             // Clear cart if items were used
             if ($cart && empty($data['order_items'])) { // If we used cart items (original request had no items)
                  // Or just always clear cart on successful checkout?
@@ -132,12 +167,10 @@ class OrderService
                      'coupon_id' => null
                  ]);
             }
-             // Actually, if we provided items explicitly, we might not want to clear cart?
-             // But let's assume if cart exists, we clear it because order is placed.
-             // Wait, if I buy "Buy Now" (direct), I might not want to clear my Cart.
-             // But the user said "checkout order from cart".
-             // So I'll assume clearing cart is correct behavior when using cart items.
-             // I'll stick to: if I used cart items (empty $data['order_items']), I clear cart.
+              // Initialize payment if method requires online payment
+            if ($data['payment_method_id'] != 1) {
+                $this->initializePayment($order);
+            }
              
             // Reload order with relationships
             return $order->load([
@@ -273,62 +306,84 @@ class OrderService
         }
     }
 
-    // delivey orders section
-
-    public function getDeliveryOrders(int $deliveryUserId, ?string $status = null, ?string $search = null)
+    protected function initializePayment(Order $order): void
     {
-        // TODO: Re-implement delivery assignment logic since delivery_id column was removed
-        return new \Illuminate\Database\Eloquent\Collection();
+        // dd(vars: $order);
+        try {
+            $paymentMethod = $order->paymentMethod;
+            if (! $paymentMethod) {
+                return;
+            }
 
-        /*
-        return Order::with(['user', 'orderItems.product'])
-            ->where('delivery_id', $deliveryUserId)
-            ->when($status, fn ($q) => $q->where('status', $status))
-            ->when($search, fn ($q) => $q->where(function ($subQuery) use ($search) {
-                $subQuery->where('order_number', 'LIKE', "%{$search}%")
-                    ->orWhereHas('user', fn ($q2) => $q2->where('name', 'LIKE', "%{$search}%"));
-            }))
-            ->latest()
-            ->get();
-        */
+            // Skip cash-like methods
+            $name = strtolower(trim($paymentMethod->name));
+            if (in_array($name, ['cash', 'cod', 'cash on delivery'], true)) {
+                return;
+            }
+
+            $gateway = $this->gatewayManager->default();
+            $driverRecord = \Modules\GateWays\App\Models\GatewaySetting::query()->where('is_default', true)->first();
+            $driverName = $driverRecord ? (string) $driverRecord->driver : (string) config('gateways.default', 'paymob');
+            $fullName = (string) $order->user->name;
+            $nameParts = preg_split('/\s+/', trim($fullName)) ?: [];
+            $firstName = (string) ($nameParts[0] ?? 'Customer');
+            $lastName = (string) (implode(' ', array_slice($nameParts, 1)) ?: 'Customer');
+
+            $result = $gateway->createPaymentRequest([
+                'amount_cents' => (int) round($order->total * 100),
+                'currency' => $driverName === 'myfatoorah' ? 'SAR' : 'EGP',
+                'billing_data' => [
+                    'first_name' => $firstName,
+                    'last_name' => $lastName,
+                    'email' => $order->user->email,
+                    'phone_number' => $order->user->phone ?? '0000000000',
+                    'apartment' => 'NA',
+                    'floor' => 'NA',
+                    'street' => 'NA',
+                    'building' => 'NA',
+                    'shipping_method' => 'NA',
+                    'postal_code' => '0000',
+                    'city' => 'NA',
+                    'country' => 'EG',
+                    'state' => 'NA',
+                ],
+                'merchant_order_id' => $order->order_number,
+            ]);
+
+            $order->update([
+                'payment_driver' => $driverName,
+                'gateway_order_id' => (string) ($result['order_id'] ?? ''),
+                'payment_token' => (string) ($result['payment_token'] ?? ''),
+                'payment_redirect_url' => (string) ($result['redirect_url'] ?? ''),
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Order payment initialization failed', ['message' => $e->getMessage()]);
+            // Do not fail order creation on payment init error; log separately if needed
+        }
     }
 
-    public function getDeliveryOrder(int $deliveryUserId, int $orderId): ?Order
+    /**
+     * Generate Invoice PDF and return URL
+     */
+    public function generateInvoicePdf(Order $order): string
     {
-        // TODO: Re-implement delivery assignment logic since delivery_id column was removed
-        return null;
+        $config = [
+            'title' => __('Invoice') . ' #' . $order->order_number,
+            'show_watermark_image' => true,
+            'watermark_image_path' => public_path('supplier/images/logo.png'),
+            'watermark_image_alpha' => 0.1,
+            'watermark_image_size' => 'D',
+        ];
 
-        /*
-        return Order::with(['user', 'orderItems.product', 'address.city', 'address.district'])
-            ->where('delivery_id', $deliveryUserId)
-            ->find($orderId);
-        */
-    }
-
-    public function updateDeliveryOrderStatus(int $orderId, string $newStatus)
-    {
-        $user = auth()->user();
-        if (! $user) {
-            return null;
-        }
-        $order = Order::where('id', $orderId)
-            // delivery_id removed, so delivery users cannot access specific orders currently
-            ->when($user->type === 'delivery', fn ($q) => $q->whereRaw('1 = 0')) 
-            ->first();
-        if (! $order) {
-            return null;
-        }
-        if (! OrderStatus::isValid($newStatus)) {
-            return false;
-        }
-        $currentStatus = $order->status;
-        $currentEnum = OrderStatus::fromValue($currentStatus);
-        $newEnum = OrderStatus::fromValue($newStatus);
-        if ($currentEnum && ! $currentEnum->canTransitionTo($newEnum)) {
-            return false;
-        }
-        $this->orderRepository->update($order, ['status' => $newStatus]);
-
-        return $order->fresh();
+        $pdf = \Mccarlosen\LaravelMpdf\Facades\LaravelMpdf::loadView('order::invoice', compact('order'), [], $config);
+        
+        // Remove # from filename to avoid URL fragment issues
+        $safeOrderNumber = str_replace('#', '', $order->order_number);
+        $fileName = 'invoice-' . $safeOrderNumber . '.pdf';
+        $path = 'invoices/' . $fileName;
+        
+        \Illuminate\Support\Facades\Storage::disk('public')->put($path, $pdf->output());
+        
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($path);
     }
 }

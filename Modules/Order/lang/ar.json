@@ -69,5 +69,12 @@
     "Cancel Requests": "طلبات الإلغاء",
     "Reported Problems": "المشاكل المبلغ عنها",
     "Reason": "السبب",
-    "Notes": "ملاحظات"
+    "Notes": "ملاحظات",
+    "Invoice": "فاتورة",
+    "Invoice To": "فاتورة إلى",
+    "Invoice Details": "تفاصيل الفاتورة",
+    "Invoice Number": "رقم الفاتورة",
+    "Thank you for your business!": "شكراً لتعاملكم معنا!",
+    "Units": "وحدات",
+    "Download Invoice": "تحميل الفاتورة"
 }

@@ -123,4 +123,21 @@ class OrderController extends Controller
             'order' => new OrderDetailsResource($order),
         ]);
     }
+
+    public function downloadInvoice($id)
+    {
+        $user = auth()->user();
+        $order = $this->orderService->getUserOrder($user, $id);
+
+        if (!$order) {
+            return Responder::error(__('apis.order_not_found'), [], 404);
+        }
+
+        try {
+            $url = $this->orderService->generateInvoicePdf($order);
+            return Responder::success(['invoice_url' => $url]);
+        } catch (\Exception $e) {
+            return Responder::error(__('Failed to generate invoice: ') . $e->getMessage(), [], 500);
+        }
+    }
 }
