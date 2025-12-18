@@ -47,6 +47,8 @@ return new class extends Migration
             $table->boolean('is_available')->default(true); // Availability status
             
             $table->timestamps();
+
+            
             
             // Unique constraint: A product cannot have the same variant type twice
             // e.g. Product A cannot have two 'XS' variants (unless we want to allow different prices/configs?)
