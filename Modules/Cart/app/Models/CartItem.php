@@ -6,6 +6,7 @@ use App\Traits\LogsLocalizedActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Product\Models\Product;
+use Modules\Product\Models\ProductVariant;
 
 class CartItem extends Model
 {
@@ -17,6 +18,7 @@ class CartItem extends Model
     protected $fillable = [
         'cart_id',
         'product_id',
+        'product_variant_id',
         'quantity',
         'price',
         'total',
@@ -36,6 +38,11 @@ class CartItem extends Model
     public function product()
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function productVariant()
+    {
+        return $this->belongsTo(ProductVariant::class);
     }
 
     /**

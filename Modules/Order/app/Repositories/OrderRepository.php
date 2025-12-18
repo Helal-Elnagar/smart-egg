@@ -6,6 +6,8 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Order\Models\Order;
 
+use Modules\Order\Enums\OrderStatus;
+
 /**
  * OrderRepository
  *
@@ -43,12 +45,21 @@ class OrderRepository
     /**
      * Get all orders for a given user with optional filters
      */
-    public function getUserOrders(User $user, array $filters = []): Collection
+    public function getUserOrders($user, array $filters = []): Collection
     {
         $query = $user->orders();
 
         if (isset($filters['status'])) {
-            $query->where('status', $filters['status']);
+            $status = $filters['status'];
+            if ($status === 'pending') {
+                $query->whereIn('status', [OrderStatus::PENDING->value, OrderStatus::PROCESSING->value]);
+            } elseif ($status === 'ongoing') {
+                $query->whereIn('status', [OrderStatus::PROCESSED->value, OrderStatus::DELIVERING->value, OrderStatus::PROBLEM->value]);
+            } elseif ($status === 'completed') {
+                $query->whereIn('status', [OrderStatus::DELIVERED->value, OrderStatus::CANCELLED->value]);
+            } else {
+                $query->where('status', $status);
+            }
         }
 
         $sortBy = $filters['sort_by'] ?? 'latest';
@@ -60,7 +71,7 @@ class OrderRepository
     /**
      * Get a single order for a user by order ID
      */
-    public function getUserOrder(User $user, int $orderId): ?Order
+    public function getUserOrder($user, int $orderId): ?Order
     {
         return $user->orders()
             ->with([
@@ -76,30 +87,31 @@ class OrderRepository
      * Create order items for an order
      * Fetches product price from database
      *
-     * @param  array  $items  Array of order items with product_id and quantity
+     * @param  array  $items  Array of order items with product_variant_id and quantity
      */
     public function createOrderItems(Order $order, array $items): void
     {
         foreach ($items as $item) {
-            $productId = $item['product_id'] ?? null;
+            $productVariantId = $item['product_variant_id'] ?? null;
             $quantity = $item['quantity'] ?? 0;
 
-            if (! $productId || $quantity <= 0) {
+            if (! $productVariantId || $quantity <= 0) {
                 continue;
             }
 
-            // Fetch product from database to get the price
-            $product = \Modules\Product\Models\Product::find($productId);
-            if (! $product) {
+            // Fetch product variant from database to get the price
+            $variant = \Modules\Product\Models\ProductVariant::with('product')->find($productVariantId);
+            if (! $variant) {
                 continue;
             }
 
-            // Use final_price (which includes discount) or base_price
-            $price = $product->final_price ?? $product->base_price ?? 0;
+            // Use variant price
+            $price = $variant->price;
             $total = $quantity * $price;
 
             $order->orderItems()->create([
-                'product_id' => $productId,
+                'product_id' => $variant->product_id,
+                'product_variant_id' => $variant->id,
                 'quantity' => $quantity,
                 'price' => $price,
                 'total' => $total,
@@ -119,6 +131,10 @@ class OrderRepository
 
     public function getDeliveryOrders(int $deliveryUserId, ?string $status, ?string $search): Collection
     {
+        // TODO: Re-implement delivery assignment logic since delivery_id column was removed
+        return new Collection();
+        
+        /*
         $query = Order::with([
             'user',
             'orderItems',
@@ -137,6 +153,7 @@ class OrderRepository
             ->latest();
 
         return $query->get();
+        */
     }
 
     /**
@@ -144,6 +161,10 @@ class OrderRepository
      */
     public function getDeliveryOrder(int $deliveryUserId, int $orderId): ?Order
     {
+        // TODO: Re-implement delivery assignment logic since delivery_id column was removed
+        return null;
+
+        /*
         return Order::with([
             'user',
             'orderItems.product',
@@ -156,5 +177,6 @@ class OrderRepository
             ->whereIn('status', ['pending', 'new', 'delivered', 'confirmed', 'problem'])
             ->where('delivery_id', $deliveryUserId)
             ->find($orderId);
+        */
     }
 }

@@ -87,7 +87,7 @@ class User extends Authenticatable
 
     public function cart()
     {
-        return $this->hasMany(Cart::class);
+        return $this->morphOne(Cart::class, 'user');
     }
 
     public function transactions()
@@ -114,6 +114,6 @@ class User extends Authenticatable
 
     public function orders()
     {
-        return $this->hasMany(Order::class);
+        return $this->morphMany(Order::class, 'user');
     }
 }

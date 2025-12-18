@@ -15,6 +15,7 @@ class Cart extends Model
 
     protected $fillable = [
         'user_id',
+        'user_type',
         'coupon_id',
         'vat_amount',
         'subtotal',
@@ -33,7 +34,7 @@ class Cart extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->morphTo();
     }
 
     public function coupon()
@@ -62,7 +63,6 @@ class Cart extends Model
         $this->discount = $discount;
 
         // Calculate VAT (assuming 15% VAT rate, adjust as needed)
-        // $vatAmount = ($subtotal - $discount) * 0.15;
         $vatAmount = $subtotal * 0.15;
         $this->vat_amount = $vatAmount;
 

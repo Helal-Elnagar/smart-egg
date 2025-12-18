@@ -11,7 +11,7 @@ use Spatie\Translatable\HasTranslations;
 
 class Reason extends Model
 {
-    use HasFactory, HasTranslations, LogsLocalizedActivity, Searchable;
+    use HasFactory, HasTranslations, LogsLocalizedActivity, Searchable ;
 
     protected $fillable = [
         'name',
@@ -32,14 +32,7 @@ class Reason extends Model
 
     protected $searchDateField = 'created_at';
 
-    public function getNameAttribute($value)
-    {
-        if (is_string($value)) {
-            $decoded = json_decode($value, true);
+    protected $translatable = ['name'];
 
-            return $decoded ?: ['ar' => '', 'en' => ''];
-        }
-
-        return $value ?: ['ar' => '', 'en' => ''];
-    }
+  
 }

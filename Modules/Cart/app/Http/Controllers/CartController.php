@@ -9,6 +9,7 @@ use Modules\Cart\App\Http\Requests\StoreCartRequest;
 use Modules\Cart\App\Http\Requests\UpdateCartRequest;
 use Modules\Cart\Services\CartService;
 use Modules\Cart\Transformers\CartResource;
+use Modules\Cart\App\Http\Requests\ApplyWalletDeductionRequest;
 
 class CartController extends Controller
 {
@@ -21,8 +22,11 @@ class CartController extends Controller
      */
     public function index()
     {
-        $cart = $this->cartService->getCartWithRelations(auth('sanctum')->id());
+        $cart = $this->cartService->getCartWithRelations(auth('sanctum')->user());
 
+        if (!$cart) {
+            return Responder::success([], __('apis.success'));
+        }
 
         return Responder::success([
             new CartResource($cart)
@@ -35,8 +39,8 @@ class CartController extends Controller
     public function store(StoreCartRequest $request)
     {
         $cart = $this->cartService->addItemToCart(
-            auth('sanctum')->id(),
-            $request->product_id,
+            auth('sanctum')->user(),
+            $request->product_variant_id,
             $request->quantity
         );
 
@@ -49,7 +53,7 @@ class CartController extends Controller
     public function update(UpdateCartRequest $request, $id)
     {
         $cart = $this->cartService->updateCartItem(
-            auth('sanctum')->id(),
+            auth('sanctum')->user(),
             $id,
             $request->quantity
         );
@@ -66,7 +70,7 @@ class CartController extends Controller
     public function destroy($id)
     {
         $cart = $this->cartService->removeItemFromCart(
-            auth('sanctum')->id(),
+            auth('sanctum')->user(),
             $id
         );
 
@@ -83,7 +87,7 @@ class CartController extends Controller
     {
         try {
         $cart = $this->cartService->applyCoupon(
-                auth('sanctum')->id(),
+                auth('sanctum')->user(),
                 $request->coupon_code
             );
             
@@ -100,7 +104,34 @@ class CartController extends Controller
      */
     public function removeCoupon()
     {
-        $cart = $this->cartService->removeCoupon(auth('sanctum')->id());
+        $cart = $this->cartService->removeCoupon(auth('sanctum')->user());
+
+        return Responder::success(new CartResource($cart));
+    }
+
+    /**
+     * Apply wallet deduction
+     */
+    public function applyWalletDeduction(ApplyWalletDeductionRequest $request)
+    {
+        try {
+            $cart = $this->cartService->applyWalletDeduction(
+                auth('sanctum')->user(),
+                $request->amount
+            );
+
+            return Responder::success(new CartResource($cart));
+        } catch (\Exception $e) {
+            return Responder::error($e->getMessage());
+        }
+    }
+
+    /**
+     * Remove wallet deduction
+     */
+    public function removeWalletDeduction()
+    {
+        $cart = $this->cartService->removeWalletDeduction(auth('sanctum')->user());
 
         return Responder::success(new CartResource($cart));
     }

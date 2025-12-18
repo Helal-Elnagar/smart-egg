@@ -2,12 +2,13 @@
 
 namespace Modules\Order\App\Http\Controllers\api\Client;
 
-use App\Http\Controllers\Controller;
 use App\Services\Responder;
-use Modules\Order\App\Http\Requests\Order\CreateOrderRequest;
-use Modules\Order\App\Http\Resources\OrderDetailsResource;
-use Modules\Order\App\Http\Resources\OrderResource;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use Modules\Order\Services\OrderService;
+use Modules\Order\App\Http\Resources\OrderResource;
+use Modules\Order\App\Http\Resources\OrderDetailsResource;
+use Modules\Order\App\Http\Requests\Order\CreateOrderRequest;
 
 class OrderController extends Controller
 {
@@ -24,6 +25,7 @@ class OrderController extends Controller
         $user = auth()->user();
         $filters = [
             'sort_by' => request('sort_by', 'latest'),
+            'status' => request('status'),
         ];
 
         $orders = $this->orderService->getUserOrders($user, $filters);
@@ -70,5 +72,55 @@ class OrderController extends Controller
         } catch (\Exception $e) {
             return Responder::error($e->getMessage(), [], 422);
         }
+    }
+
+    public function requestCancel(Request $request)
+    {
+        $request->validate([
+            'order_id' => 'required|exists:orders,id',
+            'reason_id' => 'nullable|exists:reasons,id',
+            'reason_notes' => 'nullable|string',
+        ]);
+
+        $user = auth()->user();
+        $order = $this->orderService->getUserOrder($user, $request->order_id);
+
+        if (!$order) {
+            return Responder::error(__('apis.order_not_found'), [], 404);
+        }
+
+        if ($order->status === \Modules\Order\Enums\OrderStatus::CANCELLED->value || $order->status === \Modules\Order\Enums\OrderStatus::DELIVERED->value) {
+             return Responder::error(__('Cannot cancel order in current status'), [], 400);
+        }
+
+        $order = $this->orderService->requestCancelOrder($order, $request->reason_id, $request->reason_notes);
+
+        return Responder::success([
+            'message' => __('Request sent successfully'),
+            'order' => new OrderDetailsResource($order),
+        ]);
+    }
+
+    public function reportProblem(Request $request)
+    {
+        $request->validate([
+            'order_id' => 'required|exists:orders,id',
+            'reason_id' => 'nullable|exists:reasons,id',
+            'reason_notes' => 'nullable|string',
+        ]);
+
+        $user = auth()->user();
+        $order = $this->orderService->getUserOrder($user, $request->order_id);
+
+        if (!$order) {
+            return Responder::error(__('apis.order_not_found'), [], 404);
+        }
+
+        $order = $this->orderService->reportOrderProblem($order, $request->reason_id, $request->reason_notes);
+
+        return Responder::success([
+            'message' => __('Problem reported successfully'),
+            'order' => new OrderDetailsResource($order),
+        ]);
     }
 }

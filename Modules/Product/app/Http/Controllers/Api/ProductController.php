@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Services\Responder;
 use Illuminate\Http\Request;
 use Modules\Product\App\Http\Resources\ProductDetailsResource;
-use Modules\Product\App\Http\Resources\ProductIndexResource;
+use Modules\Product\App\Http\Resources\ProductVariantResource;
+use Modules\Product\Models\ProductVariant;
 use Modules\Product\Services\ProductService;
 
 class ProductController extends Controller
@@ -15,22 +16,46 @@ class ProductController extends Controller
 
     public function index(Request $request)
     {
-        $filters = $request->only(['sort_by', 'name', 'category_id', 'parent_category_id', 'min_price', 'max_price', 'brand_id']);
-        $filters['is_active'] = 1;
+        $query = ProductVariant::query()
+            ->with(['product', 'variant'])
+            ->where('is_active', true)
+            ->where('is_available', true)
+            ->whereHas('product', function ($q) use ($request) {
+                $q->where('is_active', true);
+                
+                if ($request->has('name')) {
+                    $q->where('name', 'like', '%' . $request->name . '%');
+                }
+                
+                if ($request->has('product_type')) {
+                    $q->where('product_type', $request->product_type);
+                }
+            });
 
-        $products = ProductIndexResource::collection($this->service->list($filters));
+        // Sorting
+        $sortDirection = $request->input('sort_direction', 'desc');
+        if (!in_array(strtolower($sortDirection), ['asc', 'desc'])) {
+            $sortDirection = 'desc';
+        }
+        $query->orderBy('created_at', $sortDirection);
 
-        return Responder::success($products, __('apis.success'));
+        // Pagination
+        $variants = $query->paginate($request->per_page ?? 15);
+
+        return Responder::success(ProductVariantResource::collection($variants), __('apis.success'));
     }
 
     public function show($id)
     {
-        $product = $this->service->get($id);
-        if (! $product || ! $product->is_active) {
+        $variant = ProductVariant::with(['product', 'variant'])
+            ->where('is_active', true)
+            ->find($id);
+
+        if (! $variant || ! $variant->product->is_active) {
             return Responder::error(null, __('Item Not Found'), 404);
         }
 
-        return Responder::success(new ProductDetailsResource($product), __('apis.success'));
+        return Responder::success(new ProductVariantResource($variant), __('apis.success'));
     }
 
     public function latestOffers()

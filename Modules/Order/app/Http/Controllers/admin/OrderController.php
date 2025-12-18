@@ -23,12 +23,38 @@ class OrderController extends Controller
      */
     public function index(Request $request)
     {
+        $status = $request->get('status');
+        
+        // Remove status from request to prevent conflict with Searchable trait
+        // We will handle status filtering manually in the query callback
+        if ($status) {
+            $request->query->remove('status');
+            $request->request->remove('status');
+        }
+
         return $this->handleDataTableRequest(
             $request,
             Order::class,
             'order::orders.partials.table',
             'items',
-            ['user', 'coupon', 'orderItems'] // Eager load relationships
+            ['user', 'coupon', 'orderItems'], // Eager load relationships
+            function ($query) use ($status) {
+                if ($status) {
+                    if ($status === 'pending') {
+                        $query->whereIn('status', [OrderStatus::PENDING->value, OrderStatus::PROCESSING->value]);
+                    } elseif ($status === 'ongoing') {
+                        $query->whereIn('status', [OrderStatus::PROCESSED->value, OrderStatus::DELIVERING->value, OrderStatus::PROBLEM->value]);
+                    } elseif ($status === 'completed') {
+                        $query->whereIn('status', [OrderStatus::DELIVERED->value, OrderStatus::CANCELLED->value]);
+                    } else {
+                        $query->where('status', $status);
+                    }
+                }
+                
+                // Default sort if not specified (HasDataTable handles sort, but we can enforce default)
+                // Actually HasDataTable uses request sort, or defaults.
+                return $query;
+            }
         );
     }
 
@@ -73,12 +99,38 @@ class OrderController extends Controller
         ]);
     }
 
+    public function resolveRequest(Request $request, $id)
+    {
+        $request->validate([
+            'action' => 'required|in:accept,reject',
+        ]);
+
+        $order = Order::findOrFail($id);
+        
+        // Check if order is in a valid state for resolution
+        if (!in_array($order->status, [OrderStatus::REQUEST_CANCEL->value, OrderStatus::PROBLEM->value])) {
+             return response()->json(['message' => __('Invalid order status for resolution')], 400);
+        }
+
+        app(\Modules\Order\Services\OrderService::class)->resolveOrderRequest($order, $request->action);
+
+        return response()->json([
+            'message' => __('Request resolved successfully'),
+        ]);
+    }
+
     /**
-     * Display the specified resource.
+     * Show the specified resource.
      */
     public function show($id)
     {
-        $item = Order::with(['user', 'coupon', 'orderItems.product'])->findOrFail($id);
+        $item = Order::with([
+            'user', 
+            'coupon', 
+            'orderItems.product', 
+            'orderItems.productVariant.variant',
+            'statusHistory.user', // Load user who changed status
+        ])->findOrFail($id);
 
         return view('order::orders.show', compact('item'));
     }

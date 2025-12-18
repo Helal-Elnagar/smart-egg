@@ -13,6 +13,7 @@ use Modules\Dashboard\Models\PaymentMethod;
 use Modules\Dashboard\Models\Reason;
 use Modules\Order\Enums\OrderStatus;
 use Modules\User\Models\Address;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
@@ -20,7 +21,7 @@ class Order extends Model
 
     protected $fillable = [
         'user_id',
-        'delivery_id',
+        'user_type',
         'coupon_id',
         'order_number',
         'subtotal',
@@ -29,11 +30,13 @@ class Order extends Model
         'wallet_deduction',
         'total',
         'status',
+        'previous_status',
         'payment_method',
         'payment_method_id',
         'reason_id',
         'reason_notes',
         'paid_at',
+        'address_id'
     ];
 
     protected $casts = [
@@ -54,6 +57,11 @@ class Order extends Model
 
     protected $searchDateField = 'created_at';
 
+    public function statusHistory(): HasMany
+    {
+        return $this->hasMany(OrderStatusHistory::class)->latest();
+    }
+
     public function paymentMethod()
     {
         return $this->belongsTo(PaymentMethod::class);
@@ -61,12 +69,7 @@ class Order extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class);
-    }
-
-    public function delivery()
-    {
-        return $this->belongsTo(User::class, 'delivery_id');
+        return $this->morphTo();
     }
 
     public function coupon()

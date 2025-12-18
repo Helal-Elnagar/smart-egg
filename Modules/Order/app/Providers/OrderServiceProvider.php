@@ -7,6 +7,8 @@ use Illuminate\Support\ServiceProvider;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use Modules\Order\Models\Order;
+use Modules\Order\Observers\OrderObserver;
 
 class OrderServiceProvider extends ServiceProvider
 {
@@ -27,6 +29,8 @@ class OrderServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
+
+        Order::observe(OrderObserver::class);
     }
 
     /**

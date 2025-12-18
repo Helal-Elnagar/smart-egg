@@ -19,6 +19,8 @@
     "Stores": true,
     "GateWays": true,
     "Company": true,
-    "Blog": true
+    "Blog": true,
+    "Address": true
+
 
 }

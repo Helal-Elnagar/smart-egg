@@ -30,8 +30,16 @@ class CartResource extends JsonResource
                     'discount_percent' => (float) $this->coupon->discount_percent,
                 ];
             }),
-            // 'created_at' => $this->created_at,
-            // 'updated_at' => $this->updated_at,
+            'default_address' => $this->whenLoaded('user', function () {
+                $defaultAddress = $this->user->addresses->where('is_default', true)->first() ?? $this->user->addresses->first();
+                return $defaultAddress ? [
+                    'id' => $defaultAddress->id,
+                    'name' => $defaultAddress->name,
+                    'receiver_name' => $defaultAddress->receiver_name,
+                    'phone' => $defaultAddress->phone,
+                    'is_default' => (bool) $defaultAddress->is_default,
+                ] : null;
+            }),
         ];
     }
 }

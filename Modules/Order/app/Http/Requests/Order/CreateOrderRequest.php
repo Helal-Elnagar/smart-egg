@@ -44,49 +44,15 @@ class CreateOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Client provides: Order items (required)
-            'order_items' => ['required', 'array', 'min:1'],
-            'order_items.*.product_id' => ['required', 'integer', 'exists:products,id'],
-            'order_items.*.quantity' => ['required', 'integer', 'min:1', 'max:999'],
+       
+      
+            'payment_method_id' => ['required', 'integer', 'exists:payment_methods,id'],
+            'address_id' => ['required', 'integer', 'exists:addresses,id'],
 
-            // Client provides: Optional order details
-            'coupon_id' => ['nullable', 'integer', 'exists:coupons,id'],
-            'payment_method_id' => ['nullable', 'integer', 'exists:payment_methods,id'],
         ];
     }
 
-    /**
-     * Get custom validation messages for API responses.
-     *
-     * @return array<string, string>
-     */
-    public function messages(): array
-    {
-        return [
-            'order_items.required' => 'يجب تحديد المنتجات المطلوبة',
-            'order_items.array' => 'المنتجات يجب أن تكون قائمة',
-            'order_items.min' => 'يجب اختيار منتج واحد على الأقل',
-            'order_items.*.product_id.required' => 'معرف المنتج مطلوب',
-            'order_items.*.product_id.exists' => 'المنتج غير موجود',
-            'order_items.*.quantity.required' => 'الكمية مطلوبة',
-            'order_items.*.quantity.min' => 'الكمية يجب أن تكون 1 على الأقل',
-            'order_items.*.quantity.max' => 'الكمية لا يمكن أن تتجاوز 999',
-            'coupon_id.exists' => 'كود الخصم غير صحيح',
-            'payment_method_id.exists' => 'طريقة الدفع غير موجودة',
-        ];
-    }
-
-    /**
-     * Handle a failed validation attempt for API requests.
-     * Returns JSON error response instead of redirecting.
-     *
-     * @param Validator $validator
-     * @return void
-     */
-    protected function failedValidation(Validator $validator)
-    {
-        throw new \Illuminate\Validation\ValidationException($validator);
-    }
+  
 }
 
 

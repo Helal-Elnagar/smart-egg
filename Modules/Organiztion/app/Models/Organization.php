@@ -13,6 +13,7 @@ use Laravel\Sanctum\HasApiTokens;
 use Modules\Blog\Models\Comment;
 use Modules\Blog\Models\Like;
 use Modules\Address\Models\Address;
+use Modules\Order\Models\Order;
 use Modules\Setting\Models\City;
 use Modules\Setting\Models\Region;
 use Spatie\MediaLibrary\HasMedia;
@@ -97,5 +98,10 @@ class Organization extends Authenticatable implements HasMedia
     public function addresses(): MorphMany
     {
         return $this->morphMany(Address::class, 'addressable');
+    }
+
+    public function orders(): MorphMany
+    {
+        return $this->morphMany(Order::class, 'user');
     }
 }

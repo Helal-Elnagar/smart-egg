@@ -5,16 +5,13 @@ namespace Modules\Order\Enums;
 enum OrderStatus: string
 {
     case PENDING = 'pending';
-    case NEW = 'new';
-    case ASSIGNED_TO_DELIVERY = 'assigned_to_delivery';
-    case OUT_FOR_DELIVERY = 'out_for_delivery';
-    case DELIVERED = 'delivered';
-    case COMPLETED = 'completed';
+    case PROCESSING = 'processing';
+    case PROCESSED = 'processed';
+    case DELIVERING = 'delivering';
+    case PROBLEM = 'problem';
     case REQUEST_CANCEL = 'request_cancel';
     case CANCELLED = 'cancelled';
-    case PROBLEM = 'problem';
-    case REQUEST_REFUND = 'request_refund';
-    case REFUNDED = 'refunded';
+    case DELIVERED = 'delivered';
 
     /**
      * Get all status values as array
@@ -31,16 +28,13 @@ enum OrderStatus: string
     {
         return match ($this) {
             self::PENDING => __('Pending'),
-            self::NEW => __('New'),
-            self::ASSIGNED_TO_DELIVERY => __('Assigned to Delivery'),
-            self::OUT_FOR_DELIVERY => __('Out for Delivery'),
-            self::DELIVERED => __('Delivered'),
-            self::COMPLETED => __('Completed'),
+            self::PROCESSING => __('Processing'),
+            self::PROCESSED => __('Processed'),
+            self::DELIVERING => __('Delivering'),
+            self::PROBLEM => __('Problem'),
             self::REQUEST_CANCEL => __('Request Cancel'),
             self::CANCELLED => __('Cancelled'),
-            self::PROBLEM => __('Problem'),
-            self::REQUEST_REFUND => __('Request Refund'),
-            self::REFUNDED => __('Refunded'),
+            self::DELIVERED => __('Delivered'),
         };
     }
 
@@ -51,16 +45,13 @@ enum OrderStatus: string
     {
         return match ($this) {
             self::PENDING => 'warning',
-            self::NEW => 'primary',
-            self::ASSIGNED_TO_DELIVERY => 'info',
-            self::OUT_FOR_DELIVERY => 'info',
-            self::DELIVERED => 'success',
-            self::COMPLETED => 'success',
+            self::PROCESSING => 'info',
+            self::PROCESSED => 'primary',
             self::REQUEST_CANCEL => 'warning',
-            self::CANCELLED => 'danger',
+            self::DELIVERING => 'info',
             self::PROBLEM => 'danger',
-            self::REQUEST_REFUND => 'warning',
-            self::REFUNDED => 'secondary',
+            self::CANCELLED => 'danger',
+            self::DELIVERED => 'success',
         };
     }
 
@@ -88,64 +79,35 @@ enum OrderStatus: string
     {
         // Define valid transitions for each status
         $validTransitions = match ($this) {
-            // Pending can transition to: new, cancelled, request_cancel
             self::PENDING => [
-                self::NEW,
+                self::PROCESSING,
                 self::CANCELLED,
-                self::REQUEST_CANCEL,
             ],
-            // New can transition to: assigned_to_delivery, cancelled, request_cancel, problem
-            self::NEW => [
-                self::ASSIGNED_TO_DELIVERY,
-                self::CANCELLED,
-                self::REQUEST_CANCEL,
+            self::PROCESSING => [
+                self::PROCESSED,
                 self::PROBLEM,
-            ],
-            // Assigned to delivery can transition to: out_for_delivery, cancelled, request_cancel, problem
-            self::ASSIGNED_TO_DELIVERY => [
-                self::OUT_FOR_DELIVERY,
                 self::CANCELLED,
-                self::REQUEST_CANCEL,
-                self::PROBLEM,
             ],
-            // Out for delivery can transition to: delivered, cancelled, problem
-            self::OUT_FOR_DELIVERY => [
+            self::PROCESSED => [
+                self::DELIVERING,
+                self::PROBLEM,
+                self::CANCELLED,
+            ],
+            self::DELIVERING => [
                 self::DELIVERED,
-                self::CANCELLED,
                 self::PROBLEM,
+                self::CANCELLED,
             ],
-            // Delivered can transition to: completed, problem, request_refund
             self::DELIVERED => [
-                self::COMPLETED,
-                self::PROBLEM,
-                self::REQUEST_REFUND,
+                self::PROBLEM, // In case marked delivered by mistake?
             ],
-            // Completed can transition to: request_refund, refunded
-            self::COMPLETED => [
-                self::REQUEST_REFUND,
-                self::REFUNDED,
-            ],
-            // Request cancel can transition to: cancelled, new (if cancellation is rejected)
-            self::REQUEST_CANCEL => [
-                self::CANCELLED,
-                self::NEW,
-            ],
-            // Cancelled is a terminal state - no transitions allowed
-            self::CANCELLED => [],
-            // Problem can transition to: new, assigned_to_delivery, cancelled, request_refund
             self::PROBLEM => [
-                self::NEW,
-                self::ASSIGNED_TO_DELIVERY,
+                self::PROCESSING,
+                self::PROCESSED,
+                self::DELIVERING,
                 self::CANCELLED,
-                self::REQUEST_REFUND,
             ],
-            // Request refund can transition to: refunded, completed (if refund is rejected)
-            self::REQUEST_REFUND => [
-                self::REFUNDED,
-                self::COMPLETED,
-            ],
-            // Refunded is a terminal state - no transitions allowed
-            self::REFUNDED => [],
+            self::CANCELLED => [],
         };
 
         return in_array($newStatus, $validTransitions, true);
@@ -158,60 +120,34 @@ enum OrderStatus: string
     {
         return match ($this) {
             self::PENDING => [
-                self::NEW,
+                self::PROCESSING,
                 self::CANCELLED,
-                self::REQUEST_CANCEL,
             ],
-            self::NEW => [
-                self::ASSIGNED_TO_DELIVERY,
-                self::CANCELLED,
-                self::REQUEST_CANCEL,
+            self::PROCESSING => [
+                self::PROCESSED,
                 self::PROBLEM,
-            ],
-            self::ASSIGNED_TO_DELIVERY => [
-                self::OUT_FOR_DELIVERY,
                 self::CANCELLED,
-                self::REQUEST_CANCEL,
-                self::PROBLEM,
             ],
-            self::OUT_FOR_DELIVERY => [
+            self::PROCESSED => [
+                self::DELIVERING,
+                self::PROBLEM,
+                self::CANCELLED,
+            ],
+            self::DELIVERING => [
                 self::DELIVERED,
-                self::CANCELLED,
                 self::PROBLEM,
+                self::CANCELLED,
             ],
             self::DELIVERED => [
-                self::COMPLETED,
                 self::PROBLEM,
-                self::REQUEST_REFUND,
             ],
-            self::COMPLETED => [
-                self::REQUEST_REFUND,
-                self::REFUNDED,
-            ],
-            self::REQUEST_CANCEL => [
+            self::PROBLEM => [
+                self::PROCESSING,
+                self::PROCESSED,
+                self::DELIVERING,
                 self::CANCELLED,
-                self::NEW,
             ],
             self::CANCELLED => [],
-            self::PROBLEM => [
-                self::NEW,
-                self::ASSIGNED_TO_DELIVERY,
-                self::CANCELLED,
-                self::REQUEST_REFUND,
-            ],
-            self::REQUEST_REFUND => [
-                self::REFUNDED,
-                self::COMPLETED,
-            ],
-            self::REFUNDED => [],
         };
-    }
-
-    /**
-     * Check if status is a terminal state (no further transitions)
-     */
-    public function isTerminal(): bool
-    {
-        return in_array($this, [self::CANCELLED, self::REFUNDED], true);
     }
 }

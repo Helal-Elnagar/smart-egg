@@ -9,6 +9,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
     
     Route::post('carts/apply-coupon', [CartController::class, 'applyCoupon']);
     Route::post('carts/remove-coupon', [CartController::class, 'removeCoupon']);
+
+        Route::post('carts/apply-wallet', [CartController::class, 'applyWalletDeduction']);
+    Route::post('carts/remove-wallet', [CartController::class, 'removeWalletDeduction']);
 });
 
 

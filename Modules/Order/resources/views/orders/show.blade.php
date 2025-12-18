@@ -14,25 +14,28 @@
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">{{ __('Order Details') }} #{{ $item->order_number }}</h5>
                     <div>
-                        {{-- <a href="{{ route('order.orders.edit', $item->id) }}" class="btn btn-sm btn-primary">
-                            <i class="bi bi-pencil"></i> {{ __('Edit') }}
-                        </a> --}}
                         <a href="{{ route('order.orders.index') }}" class="btn btn-sm btn-outline-secondary">
                             {{ __('Back to List') }}
                         </a>
                     </div>
                 </div>
                 <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h6>{{ __('User') }}</h6>
-                            <p>
-                                <strong>{{ $item->user->name }}</strong><br>
-                                <small class="text-muted">{{ $item->user->email }}</small>
+                    <!-- Top Info Section -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <h6 class="text-muted text-uppercase small fw-bold">{{ __('User') }}</h6>
+                            <p class="mb-0">
+                                @if($item->user)
+                                    <strong>{{ $item->user->name }}</strong><br>
+                                    <small class="text-muted">{{ $item->user->email }}</small><br>
+                                    <small class="text-muted">{{ $item->user->phone ?? '' }}</small>
+                                @else
+                                    <span class="text-muted">{{ __('Guest') }}</span>
+                                @endif
                             </p>
                         </div>
-                        <div class="col-md-6">
-                            {{-- <h6>{{ __('Order Status') }}</h6> --}}
+                        <div class="col-md-3">
+                            <h6 class="text-muted text-uppercase small fw-bold">{{ __('Order Status') }}</h6>
                             @php
                                 $statusOptions = [];
                                 $currentStatusValue = is_string($item->status) ? $item->status : $item->status->value;
@@ -43,292 +46,282 @@
                                     ];
                                 }
                             @endphp
-                            <div class="col-12 col-md-3">
-                                <label for="change-status" class="form-label small mb-1">{{ __('Order Status') }}</label>
-                                <select id="change-status" class="form-select form-select-sm">
-                                    @foreach ($statusOptions as $opt)
-                                        <option value="{{ $opt['value'] }}"
-                                            {{ $currentStatusValue == $opt['value'] ? 'selected' : '' }}>
-                                            {{ $opt['label'] }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            {{-- <p>
-                                @php
-                                    $orderStatus = $item->status instanceof \Modules\Order\Enums\OrderStatus 
-                                        ? $item->status 
-                                        : \Modules\Order\Enums\OrderStatus::fromValue($item->status);
-                                @endphp
-                                @if ($orderStatus)
-                                    <span class="badge bg-{{ $orderStatus->badgeClass() }}">
-                                        {{ $orderStatus->label() }}
-                                    </span>
-                                @endif
-                            </p> --}}
+                            <select id="change-status" class="form-select form-select-sm" data-id="{{ $item->id }}" data-current-status="{{ $currentStatusValue }}">
+                                @foreach ($statusOptions as $opt)
+                                    <option value="{{ $opt['value'] }}"
+                                        {{ $currentStatusValue == $opt['value'] ? 'selected' : '' }}>
+                                        {{ $opt['label'] }}
+                                    </option>
+                                @endforeach
+                            </select>
                         </div>
-                        <div class="col-md-6">
-                            <h6>{{ __('Payment Method') }}</h6>
-                            <p>
-                                {{ ($item->paymentMethod) ?  $item->paymentMethod->name : 'N/A' }}
+                        <div class="col-md-3">
+                            <h6 class="text-muted text-uppercase small fw-bold">{{ __('Payment Method') }}</h6>
+                            <p class="mb-0">
+                                {{ ($item->paymentMethod) ?  $item->paymentMethod->name : __('N/A') }}
                             </p>
-                        </div>
-                        <div class="col-md-6">
-                            <h6>{{ __('Coupon') }}</h6>
-                            <p>
-                                @if ($item->coupon)
-                                    <span class="badge bg-info">{{ $item->coupon->code }}</span>
+                            <h6 class="text-muted text-uppercase small fw-bold mt-2">{{ __('Payment Status') }}</h6>
+                            <p class="mb-0">
+                                @if($item->paid_at)
+                                    <span class="badge bg-success">{{ __('Paid') }}</span>
+                                    <small class="text-muted d-block">{{ $item->paid_at->format('Y-m-d H:i') }}</small>
                                 @else
-                                    <span class="text-muted">N/A</span>
+                                    <span class="badge bg-warning text-dark">{{ __('Unpaid') }}</span>
                                 @endif
                             </p>
                         </div>
-                        <div class="col-md-6">
-                            <h6>{{ __('orders.delivery_person') ?? 'مندوب التوصيل' }}</h6>
-                            <p data-delivery-name>
-                                @if ($item->delivery_id && $item->delivery)
-                                    <span class="badge bg-success">{{ $item->delivery->name }}</span>
-                                @else
-                                    <span class="text-muted">N/A</span>
-                                @endif
+                        <div class="col-md-3">
+                            <h6 class="text-muted text-uppercase small fw-bold">{{ __('Date') }}</h6>
+                            <p class="mb-0">
+                                {{ $item->created_at->format('Y-m-d H:i') }}
                             </p>
-                        </div>
-                        <div class="col-md-6">
-                            <h6>{{ __('Subtotal') }}</h6>
-                            <p><strong>{{ number_format($item->subtotal, 2) }}</strong></p>
-                        </div>
-                        <div class="col-md-6">
-                            <h6>{{ __('VAT Amount') }}</h6>
-                            <p><strong>{{ number_format($item->vat_amount, 2) }}</strong></p>
-                        </div>
-                        <div class="col-md-6">
-                            <h6>{{ __('Discount') }}</h6>
-                            <p><strong>{{ number_format($item->discount, 2) }}</strong></p>
-                        </div>
-                        <div class="col-md-6">
-                            <h6>{{ __('Total') }}</h6>
-                            <p><strong>{{ number_format($item->total, 2) }}</strong></p>
-                        </div>
-                        @if ($item->paid_at)
-                            <div class="col-md-6">
-                                <h6>{{ __('Paid At') }}</h6>
-                                <p>{{ $item->paid_at->format('Y-m-d H:i:s') }}</p>
-                            </div>
-                        @endif
-                        <div class="col-md-6">
-                            <h6>{{ __('Created At') }}</h6>
-                            <p>{{ $item->created_at->format('Y-m-d H:i:s') }}</p>
+                            @if ($item->coupon)
+                                <h6 class="text-muted text-uppercase small fw-bold mt-2">{{ __('Coupon') }}</h6>
+                                <span class="badge bg-info">{{ $item->coupon->code }}</span>
+                            @endif
                         </div>
                     </div>
-                </div>
-            </div>
 
-            <div class="card shadow-sm">
-                <div class="card-header">
-                    <h5 class="mb-0">{{ __('Order Items') }} ({{ $item->orderItems->count() }})</h5>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-striped">
-                            <thead>
+                    @if(in_array($item->status, [\Modules\Order\Enums\OrderStatus::REQUEST_CANCEL->value, \Modules\Order\Enums\OrderStatus::PROBLEM->value]))
+                        <div class="alert alert-warning mb-4">
+                            <h5 class="alert-heading">
+                                {{ $item->status === \Modules\Order\Enums\OrderStatus::REQUEST_CANCEL->value ? __('Cancel Request') : __('Problem Reported') }}
+                            </h5>
+                            <p>
+                                <strong>{{ __('Reason') }}:</strong> {{ $item->reason ? $item->reason->label : __('N/A') }} <br>
+                                <strong>{{ __('Notes') }}:</strong> {{ $item->reason_notes ?? __('No notes provided') }}
+                            </p>
+                            <hr>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-success resolve-request-btn" data-action="accept" data-id="{{ $item->id }}">
+                                    {{ __('Accept') }} ({{ __('Cancel Order') }})
+                                </button>
+                                <button type="button" class="btn btn-danger resolve-request-btn" data-action="reject" data-id="{{ $item->id }}">
+                                    {{ __('Reject') }} ({{ __('Return to Previous Status') }})
+                                </button>
+                            </div>
+                        </div>
+                    @endif
+
+                    <hr>
+
+                    <!-- Order Items -->
+                    <h5 class="mb-3">{{ __('Order Items') }}</h5>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered table-hover align-middle">
+                            <thead class="table-light">
                                 <tr>
-                                    <th>#</th>
                                     <th>{{ __('Product') }}</th>
-                                    <th>{{ __('Quantity') }}</th>
-                                    <th>{{ __('Price') }}</th>
-                                    <th>{{ __('Item Total') }}</th>
+                                    <th>{{ __('Variant') }}</th>
+                                    <th class="text-center">{{ __('Units/Pkg') }}</th>
+                                    <th class="text-center">{{ __('Quantity') }}</th>
+                                    <th class="text-end">{{ __('Unit Price') }}</th>
+                                    <th class="text-end">{{ __('Total') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @forelse($item->orderItems as $index => $orderItem)
+                                @foreach($item->orderItems as $orderItem)
                                     <tr>
-                                        <td>{{ $index + 1 }}</td>
                                         <td>
-                                            @if ($orderItem->product)
-                                                {{ is_array($orderItem->product->name) ? $orderItem->product->name[app()->getLocale()] ?? ($orderItem->product->name['ar'] ?? 'N/A') : $orderItem->product->name }}
-                                            @else
-                                                <span class="text-muted">N/A</span>
-                                            @endif
+                                            <div class="d-flex align-items-center">
+                                                @if($orderItem->product && $orderItem->product->image)
+                                                    <img src="{{ asset('storage/' . $orderItem->product->image) }}" 
+                                                         alt="{{ $orderItem->product->name }}" 
+                                                         class="rounded me-2" 
+                                                         style="width: 40px; height: 40px; object-fit: cover;">
+                                                @else
+                                                    <div class="bg-secondary rounded me-2 d-flex align-items-center justify-content-center text-white" 
+                                                         style="width: 40px; height: 40px;">
+                                                        <i class="bi bi-box"></i>
+                                                    </div>
+                                                @endif
+                                                <span>{{ $orderItem->product->name ?? __('Unknown Product') }}</span>
+                                            </div>
                                         </td>
-                                        <td>{{ $orderItem->quantity }}</td>
-                                        <td>{{ number_format($orderItem->price, 2) }}</td>
-                                        <td><strong>{{ number_format($orderItem->total, 2) }}</strong></td>
+                                        <td>
+                                            {{ $orderItem->productVariant?->variant?->name ?? '-' }}
+                                        </td>
+                                        <td class="text-center">
+                                            {{ $orderItem->productVariant?->units_per_package ?? '-' }}
+                                        </td>
+                                        <td class="text-center">{{ $orderItem->quantity }}</td>
+                                        <td class="text-end">{{ number_format($orderItem->price, 2) }}</td>
+                                        <td class="text-end">{{ number_format($orderItem->total, 2) }}</td>
                                     </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="5" class="text-center text-muted">{{ __('No Data Available') }}</td>
-                                    </tr>
-                                @endforelse
+                                @endforeach
                             </tbody>
-                            <tfoot>
-                                <tr>
-                                    <td colspan="4" class="text-end"><strong>{{ __('Subtotal') }}:</strong></td>
-                                    <td><strong>{{ number_format($item->subtotal, 2) }}</strong></td>
-                                </tr>
-                                <tr>
-                                    <td colspan="4" class="text-end"><strong>{{ __('VAT Amount') }}:</strong></td>
-                                    <td><strong>{{ number_format($item->vat_amount, 2) }}</strong></td>
-                                </tr>
-                                @if($item->discount > 0)
-                                <tr>
-                                    <td colspan="4" class="text-end"><strong>{{ __('Discount') }}:</strong></td>
-                                    <td><strong>-{{ number_format($item->discount, 2) }}</strong></td>
-                                </tr>
-                                @endif
-                                <tr>
-                                    <td colspan="4" class="text-end"><strong>{{ __('Total') }}:</strong></td>
-                                    <td><strong>{{ number_format($item->total, 2) }}</strong></td>
-                                </tr>
-                            </tfoot>
                         </table>
                     </div>
+
+                    <div class="row">
+                        <!-- Status History -->
+                        <div class="col-md-6">
+                            <div class="card bg-light border-0">
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ __('Status History') }}</h6>
+                                    <div class="timeline">
+                                        <ul class="list-group list-group-flush bg-transparent">
+                                            @forelse($item->statusHistory as $history)
+                                                <li class="list-group-item bg-transparent px-0 py-2 d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        @php
+                                                            $histStatus = \Modules\Order\Enums\OrderStatus::tryFrom($history->status);
+                                                        @endphp
+                                                        <span class="badge bg-{{ $histStatus?->badgeClass() ?? 'secondary' }} me-2">
+                                                            {{ $histStatus?->label() ?? $history->status }}
+                                                        </span>
+                                                        <small class="text-muted">
+                                                            {{ __('by') }} {{ $history->user?->name ?? __('System') }}
+                                                        </small>
+                                                    </div>
+                                                    <small class="text-muted">
+                                                        {{ $history->created_at->format('Y-m-d H:i') }}
+                                                    </small>
+                                                </li>
+                                            @empty
+                                                <li class="list-group-item bg-transparent px-0 text-muted">{{ __('No history available') }}</li>
+                                            @endforelse
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Financial Totals -->
+                        <div class="col-md-6">
+                            <div class="card border-0">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>{{ __('Subtotal') }}</span>
+                                        <strong>{{ number_format($item->subtotal, 2) }}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2 text-success">
+                                        <span>{{ __('Discount') }}</span>
+                                        <strong>-{{ number_format($item->discount, 2) }}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>{{ __('VAT') }} (15%)</span>
+                                        <strong>{{ number_format($item->vat_amount, 2) }}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2 text-primary">
+                                        <span>{{ __('Wallet Deduction') }}</span>
+                                        <strong>-{{ number_format($item->wallet_deduction, 2) }}</strong>
+                                    </div>
+                                    <hr>
+                                    <div class="d-flex justify-content-between mb-0 fs-5">
+                                        <span class="fw-bold">{{ __('Total Due') }}</span>
+                                        <span class="fw-bold text-primary">{{ number_format($item->total, 2) }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Delivery Assignment Modal -->
-    <div class="modal fade" id="deliveryModal" tabindex="-1" aria-labelledby="deliveryModalLabel" aria-hidden="true">
+    <!-- Status Change Confirmation Modal -->
+    <div class="modal fade" id="statusConfirmationModal" tabindex="-1" aria-labelledby="statusConfirmationModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="deliveryModalLabel">{{ __('orders.assign_delivery_person') ?? 'تعيين مندوب التوصيل' }}</h5>
+                    <h5 class="modal-title" id="statusConfirmationModalLabel">{{ __('Confirm Status Change') }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div id="deliveryError" class="alert alert-danger d-none"></div>
-                    <label for="deliveryUserSelect" class="form-label">{{ __('orders.select_delivery_person') ?? 'اختر مندوب التوصيل' }} <span class="text-danger">*</span></label>
-                    <select id="deliveryUserSelect" class="form-select">
-                        <option value="">{{ __('orders.select_delivery_person') ?? 'اختر مندوب التوصيل' }}</option>
-                    </select>
+                    {{ __('Are you sure you want to change the status?') }}
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
-                    <button type="button" class="btn btn-primary" id="confirmDeliveryBtn">{{ __('Confirm') }}</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="cancelStatusChange">{{ __('Cancel') }}</button>
+                    <button type="button" class="btn btn-primary" id="confirmStatusChange">{{ __('Confirm') }}</button>
                 </div>
             </div>
         </div>
     </div>
-@endsection
-@push('scripts')
-<script>
-    let deliveryModal;
 
-    $(document).ready(function () {
-        deliveryModal = new bootstrap.Modal(document.getElementById('deliveryModal'));
-        const selectElement = $('#change-status');
+    @push('scripts')
+    <script>
+        $(document).ready(function() {
+            let selectedStatus;
+            let orderId;
+            let $selectElement;
+            let isConfirmed = false;
+            const statusModal = new bootstrap.Modal(document.getElementById('statusConfirmationModal'));
 
-        selectElement.data('previous-value', selectElement.val());
+            $('#change-status').on('change', function() {
+                $selectElement = $(this);
+                orderId = $(this).data('id');
+                selectedStatus = $(this).val();
+                isConfirmed = false;
+                
+                // Show the modal
+                statusModal.show();
+            });
 
-        selectElement.on('change', function () {
-            const status = $(this).val();
-            const previousValue = $(this).data('previous-value');
+            // Handle Cancel/Close/Backdrop to revert select
+            $('#statusConfirmationModal').on('hidden.bs.modal', function () {
+                if (!isConfirmed && $selectElement) {
+                    $selectElement.val($selectElement.data('current-status'));
+                }
+            });
 
-            if (status === 'assigned_to_delivery') {
-                loadDeliveryUsers();
-                deliveryModal.show();
-                selectElement.val(previousValue);
-                return;
-            }
+            $('#confirmStatusChange').on('click', function() {
+                isConfirmed = true;
+                statusModal.hide();
 
-            selectElement.prop('disabled', true);
-
-            $.ajax({
-                url: "{{ route('order.orders.update', $item->id) }}",
-                type: 'POST',
-                data: {
-                    _method: 'PUT',
-                    _token: '{{ csrf_token() }}',
-                    status: status
-                },
-                success: function (response) {
-                    if (response.ok) {
-                        showToast('success', response.message || @json(__('Order Status Updated Successfully')));
-                        selectElement.data('previous-value', status);
-                    } else {
-                        showToast('error', response.message || @json(__('Error Updating Order Status')));
-                        selectElement.val(previousValue);
+                $.ajax({
+                    url: "{{ route('order.orders.update', ':id') }}".replace(':id', orderId),
+                    type: 'POST', 
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        _method: "PUT",
+                        status: selectedStatus
+                    },
+                    success: function(response) {
+                        toastr.success(response.message || "{{ __('Status updated successfully') }}");
+                        setTimeout(function() {
+                            location.reload();
+                        }, 1000);
+                    },
+                    error: function(xhr) {
+                        toastr.error(xhr.responseJSON?.message || "{{ __('Error updating status') }}");
+                        // Revert on error
+                        $selectElement.val($selectElement.data('current-status'));
                     }
-                },
-                error: function (xhr) {
-                    showToast('error', xhr?.responseJSON?.message || @json(__('Error Updating Order Status')));
-                    selectElement.val(previousValue);
-                },
-                complete: function () {
-                    selectElement.prop('disabled', false);
-                }
-            });
-        });
-
-        $('#confirmDeliveryBtn').on('click', function () {
-            const deliveryUserId = $('#deliveryUserSelect').val();
-            if (!deliveryUserId) {
-                $('#deliveryError').text(@json(__('orders.select_delivery_person_required'))).removeClass('d-none');
-                return;
-            }
-            assignDelivery(deliveryUserId);
-        });
-    });
-
-    function loadDeliveryUsers() {
-fetch('{{ route("order.delivery-users") }}')
-            .then(res => res.json())
-            .then(data => {
-                if (!data.ok) {
-                    throw new Error(data.message || 'Error loading delivery users');
-                }
-
-                const users = data.data;
-                const select = document.getElementById('deliveryUserSelect');
-
-                select.innerHTML = `
-                    <option value="">{{ __('orders.select_delivery_person') }}</option>
-                `;
-
-                users.forEach(user => {
-                    const option = document.createElement('option');
-                    option.value = user.id;
-                    option.textContent = user.name;
-                    select.appendChild(option);
                 });
-
-                document.getElementById('deliveryError').classList.add('d-none');
-            })
-            .catch(err => {
-                console.error(err);
-                document.getElementById('deliveryError').textContent =
-                    @json(__('orders.error_loading_delivery_users'));
-                document.getElementById('deliveryError').classList.remove('d-none');
             });
-    }
 
+            // Handle Resolve Request Buttons
+            $('.resolve-request-btn').on('click', function() {
+                const action = $(this).data('action');
+                const id = $(this).data('id');
+                const confirmMessage = action === 'accept' 
+                    ? "{{ __('Are you sure you want to accept this request? The order will be cancelled.') }}"
+                    : "{{ __('Are you sure you want to reject this request? The order will return to its previous status.') }}";
 
+                if (!confirm(confirmMessage)) return;
 
-    function assignDelivery(deliveryUserId) {
-        fetch(`{{ route('order.assign-delivery', $item->id) }}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-            },
-            body: JSON.stringify({ delivery_user_id: deliveryUserId })
-        })
-            .then(res => res.json())
-            .then(data => {
-                if (!data.success) {
-                    $('#deliveryError').text(data.message || 'Error assigning delivery person')
-                        .removeClass('d-none');
-                    return;
-                }
-
-                showToast('success', data.message || 'تم تعيين مندوب التوصيل بنجاح');
-                deliveryModal.hide();
-                setTimeout(() => location.reload(), 800);
-            })
-            .catch(err => {
-                $('#deliveryError').text('Error assigning delivery person').removeClass('d-none');
+                $.ajax({
+                    url: "{{ route('order.orders.resolve_request', ':id') }}".replace(':id', id),
+                    type: 'POST',
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        action: action
+                    },
+                    success: function(response) {
+                        toastr.success(response.message || "{{ __('Request resolved successfully') }}");
+                        setTimeout(function() {
+                            location.reload();
+                        }, 1000);
+                    },
+                    error: function(xhr) {
+                        toastr.error(xhr.responseJSON?.message || "{{ __('Error resolving request') }}");
+                    }
+                });
             });
-    }
-</script>
-
-
-@endpush
+        });
+    </script>
+    @endpush
+@endsection

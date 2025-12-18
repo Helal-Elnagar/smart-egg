@@ -46,4 +46,27 @@ class ProductVariant extends Model
     {
         return $this->hasMany(PriceHistory::class);
     }
+
+    public function favorites()
+    {
+        return $this->hasMany(Favorite::class);
+    }
+
+    public function getIsFavoriteAttribute()
+    {
+        if (!auth('sanctum')->check()) {
+            return false;
+        }
+        
+        // If relation is eager loaded (e.g. withExists), use it
+        if (array_key_exists('favorites_exists', $this->getAttributes())) {
+            return $this->attributes['favorites_exists'];
+        }
+
+        // Fallback to query
+        return $this->favorites()
+            ->where('user_id', auth('sanctum')->id())
+            ->where('user_type', get_class(auth('sanctum')->user()))
+            ->exists();
+    }
 }

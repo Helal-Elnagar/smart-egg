@@ -7,6 +7,7 @@ use Modules\Cart\Models\Cart;
 use Modules\Cart\Models\CartItem;
 use Modules\Coupon\Models\Coupon;
 use Modules\Product\Models\Product;
+use Modules\Product\Models\ProductVariant;
 use Modules\Wallet\Models\Wallet;
 
 class CartService
@@ -14,10 +15,13 @@ class CartService
     /**
      * Get or create cart for user
      */
-    public function getOrCreateCart(int $userId): Cart
+    public function getOrCreateCart($user): Cart
     {
         return Cart::firstOrCreate(
-            ['user_id' => $userId],
+            [
+                'user_id' => $user->id,
+                'user_type' => get_class($user),
+            ],
             [
                 'subtotal' => 0,
                 'discount' => 0,
@@ -28,53 +32,79 @@ class CartService
     }
 
     /**
+     * Get cart with all relationships loaded
+     * Returns null if cart doesn't exist
+     */
+    public function getCartWithRelations($user): ?Cart
+    {
+        if (!$user) {
+             return null;
+        }
+
+        $cart = Cart::where('user_id', $user->id)
+            ->where('user_type', get_class($user))
+            ->first();
+
+        if (!$cart) {
+            return null;
+        }
+
+        return $cart->load(['cartItems.product', 'cartItems.productVariant.variant', 'cartItems.productVariant.product', 'coupon', 'user.addresses']);
+    }
+
+    /**
      * Get user's cart
      */
-    public function getUserCart(int $userId): Cart
+    public function getUserCart($user): Cart
     {
-        return Cart::where('user_id', $userId)->firstOrFail();
+        return Cart::where('user_id', $user->id)
+            ->where('user_type', get_class($user))
+            ->firstOrFail();
     }
 
     /**
      * Find cart item belonging to user
      */
-    public function findUserCartItem(int $userId, int $itemId)
+    public function findUserCartItem($user, int $itemId)
     {
-        return CartItem::whereHas('cart', function ($query) use ($userId) {
-            $query->where('user_id', $userId);
+        return CartItem::whereHas('cart', function ($query) use ($user) {
+            $query->where('user_id', $user->id)
+                  ->where('user_type', get_class($user));
         })->find($itemId);
     }
 
     /**
      * Add product to cart
+     * Modified to use product_variant_id
      */
-    public function addItemToCart(int $userId, int $productId, int $quantity): Cart
+    public function addItemToCart($user, int $productVariantId, int $quantity): Cart
     {
-        $cart = $this->getOrCreateCart($userId);
-        $product = Product::findOrFail($productId);
+        $cart = $this->getOrCreateCart($user);
+        $variant = ProductVariant::with('product')->findOrFail($productVariantId);
+        $product = $variant->product;
 
         // Check if item already exists in cart
         $cartItem = CartItem::where('cart_id', $cart->id)
-            ->where('product_id', $product->id)
+            ->where('product_variant_id', $variant->id)
             ->first();
 
         if ($cartItem) {
             // Update existing item quantity
-            $this->updateCartItemQuantity($cartItem, $cartItem->quantity + $quantity, $product->base_price);
+            $this->updateCartItemQuantity($cartItem, $cartItem->quantity + $quantity, $variant->price);
         } else {
             // Create new cart item
-            $this->createCartItem($cart, $product, $quantity);
+            $this->createCartItem($cart, $product, $variant, $quantity);
         }
 
-        return $cart->fresh(['cartItems.product', 'coupon']);
+        return $cart->fresh(['cartItems.product', 'cartItems.productVariant', 'coupon']);
     }
 
     /**
      * Update cart item quantity
      */
-    public function updateCartItem(int $userId, int $itemId, int $quantity)
+    public function updateCartItem($user, int $itemId, int $quantity)
     {
-        $cartItem = $this->findUserCartItem($userId, $itemId);
+        $cartItem = $this->findUserCartItem($user, $itemId);
 
         if (! $cartItem) {
             return null;
@@ -88,28 +118,31 @@ class CartService
     /**
      * Remove item from cart
      */
-    public function removeItemFromCart(int $userId, int $itemId)
+    public function removeItemFromCart($user, int $productVariantId)
     {
-        $cartItem = $this->findUserCartItem($userId, $itemId);
+        // Finding item by variant ID in user's cart
+        $cart = $this->getUserCart($user);
+        
+        $cartItem = CartItem::where('cart_id', $cart->id)
+            ->where('product_variant_id', $productVariantId)
+            ->first();
 
         if (! $cartItem) {
             return null;
         }
 
-        $cart = $cartItem->cart;
-
         $cartItem->delete();
         $this->recalculateCartTotals($cart);
 
-        return $cartItem->cart->fresh(['cartItems.product', 'coupon']);
+        return $cart->fresh(['cartItems.product', 'cartItems.productVariant', 'coupon']);
     }
 
     /**
      * Apply coupon to cart
      */
-    public function applyCoupon(int $userId, string $couponCode): Cart
+    public function applyCoupon($user, string $couponCode): Cart
     {
-        $cart = $this->getOrCreateCart($userId);
+        $cart = $this->getOrCreateCart($user);
         $coupon = Coupon::where('code', $couponCode)->firstOrFail();
 
         // Validate coupon
@@ -137,9 +170,9 @@ class CartService
     /**
      * Remove coupon from cart
      */
-    public function removeCoupon(int $userId): Cart
+    public function removeCoupon($user): Cart
     {
-        $cart = $this->getUserCart($userId);
+        $cart = $this->getUserCart($user);
 
         $cart->coupon_id = null;
         $cart->save();
@@ -152,14 +185,16 @@ class CartService
     /**
      * Create a new cart item
      */
-    private function createCartItem(Cart $cart, Product $product, int $quantity): CartItem
+    private function createCartItem(Cart $cart, Product $product, ProductVariant $variant, int $quantity): CartItem
     {
-        $price = $this->calculateItemPrice($product);
+        // Use variant price
+        $price = $variant->price;
         $total = $price * $quantity;
 
         $cartItem = CartItem::create([
             'cart_id' => $cart->id,
             'product_id' => $product->id,
+            'product_variant_id' => $variant->id,
             'quantity' => $quantity,
             'price' => $price,
             'total' => $total,
@@ -185,19 +220,13 @@ class CartService
 
     /**
      * Calculate item price (considering product discounts)
+     * NOTE: Logic moved to variant price usage, keeping this for reference or complex discount logic
      */
     private function calculateItemPrice(Product $product): float
     {
-        $basePrice = $product->base_price;
-
-        // Apply product discount if exists
-        if ($product->discount_percentage && $product->discount_percentage > 0) {
-            $discountAmount = ($basePrice * $product->discount_percentage) / 100;
-
-            return $basePrice - $discountAmount;
-        }
-
-        return $basePrice;
+        // ... (Logic might be obsolete if using variant price directly, but kept for safety if variants inherit discounts)
+        // For now, variants have their own price.
+        return $product->base_price; 
     }
 
     /**
@@ -216,16 +245,20 @@ class CartService
         $discount = $this->calculateCartDiscount($cart, $subtotal);
         $cart->discount = $discount;
 
-        // Calculate VAT (on subtotal before discount, or after discount - adjust as per business rules)
-        $vatAmount = $this->calculateVAT($subtotal);
+        // Calculate VAT (assuming 15% VAT rate)
+        $vatAmount = $this->calculateVAT($subtotal); // VAT on subtotal before discount
         $cart->vat_amount = $vatAmount;
 
         // Calculate final total minus wallet deduction
-        $walletDeduction = (float) ($cart->wallet_deduction ?? 0);
         $payable = $subtotal - $discount + $vatAmount;
+        
+        // Re-validate wallet deduction
+        $walletDeduction = (float) ($cart->wallet_deduction ?? 0);
         if ($walletDeduction > $payable) {
             $walletDeduction = $payable;
         }
+        
+        $cart->wallet_deduction = $walletDeduction;
         $cart->total = $payable - $walletDeduction;
         $cart->save();
     }
@@ -261,20 +294,20 @@ class CartService
 
     /**
      * Get cart with all relationships loaded
+     * REMOVED DUPLICATE METHOD
      */
-    public function getCartWithRelations(int $userId): Cart
-    {
-        $cart = $this->getOrCreateCart($userId);
-
-        return $cart->load(['cartItems.product', 'coupon']);
-    }
+    // public function getCartWithRelations(int $userId): Cart
+    // {
+    //     $cart = $this->getOrCreateCart($userId);
+    //     return $cart->load(['cartItems.product', 'cartItems.productVariant.variant', 'coupon']);
+    // }
 
     /**
      * Clear cart (remove all items)
      */
-    public function clearCart(int $userId): Cart
+    public function clearCart($user): Cart
     {
-        $cart = $this->getUserCart($userId);
+        $cart = $this->getUserCart($user);
 
         $cart->cartItems()->delete();
         $cart->coupon_id = null;
@@ -288,9 +321,9 @@ class CartService
     /**
      * Get cart summary
      */
-    public function getCartSummary(int $userId): array
+    public function getCartSummary($user): array
     {
-        $cart = $this->getCartWithRelations($userId);
+        $cart = $this->getCartWithRelations($user);
 
         return [
             'items_count' => $cart->cartItems->count(),
@@ -307,9 +340,9 @@ class CartService
     /**
      * Apply wallet deduction to the user's cart total
      */
-    public function applyWalletDeduction(int $userId, float $amount): Cart
+    public function applyWalletDeduction($user, float $amount): Cart
     {
-        $cart = $this->getOrCreateCart($userId);
+        $cart = $this->getOrCreateCart($user);
 
         if ($amount <= 0) {
             $cart->wallet_deduction = 0;
@@ -318,12 +351,21 @@ class CartService
             return $cart->fresh(['cartItems.product', 'coupon']);
         }
 
-        $wallet = Wallet::query()
-            ->where('walletable_type', User::class)
-            ->where('walletable_id', $userId)
-            ->first();
+        $wallet = Wallet::firstOrCreate(
+            [
+                'walletable_type' => get_class($user),
+                'walletable_id' => $user->id,
+            ],
+            [
+                'balance' => 0,
+            ]
+        );
 
-        $available = (float) ($wallet?->balance ?? 0);
+        $available = (float) $wallet->balance;
+
+        if ($amount > $available) {
+            throw new \Exception(__('Insufficient wallet balance'));
+        }
 
         $this->recalculateCartTotals($cart);
         $payable = (float) ($cart->subtotal - $cart->discount + $cart->vat_amount);
@@ -338,9 +380,9 @@ class CartService
     /**
      * Remove wallet deduction from the user's cart
      */
-    public function removeWalletDeduction(int $userId): Cart
+    public function removeWalletDeduction($user): Cart
     {
-        $cart = $this->getOrCreateCart($userId);
+        $cart = $this->getOrCreateCart($user);
         $cart->wallet_deduction = 0;
         $this->recalculateCartTotals($cart);
 
