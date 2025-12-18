@@ -5,10 +5,25 @@
   "Send Link": "إرسال الرابط",
   "Back to Login": "العودة لتسجيل الدخول",
   "Reset Link Sent": "تم إرسال الرابط",
-  "Please check your email for the password reset link": "يرجى التحقق من بريدك الإلكتروني لرابط إعادة تعيين كلمة المرور"
-  ,"Reset Password": "إعادة تعيين كلمة المرور",
+  "Please check your email for the password reset link": "يرجى التحقق من بريدك الإلكتروني لرابط إعادة تعيين كلمة المرور",
+  "Reset Password": "إعادة تعيين كلمة المرور",
   "Enter new password": "أدخل كلمة المرور الجديدة",
   "New Password": "كلمة المرور الجديدة",
   "Confirm Password": "تأكيد كلمة المرور",
-  "Update Password": "تحديث كلمة المرور"
+  "Update Password": "تحديث كلمة المرور",
+  "Dashboard": "لوحة التحكم",
+  "Welcome back, Admin!": "مرحباً بك، المدير!",
+  "Suppliers": "الموردين",
+  "View Details": "عرض التفاصيل",
+  "Organizations": "المنظمات",
+  "Stores": "المتاجر",
+  "Delivery Representatives": "المناديب",
+  "Order Statistics": "إحصائيات الطلبات",
+  "Total Orders": "إجمالي الطلبات",
+  "Pending Orders": "طلبات قيد الانتظار",
+  "Completed Orders": "طلبات مكتملة",
+  "Cancelled Orders": "طلبات ملغاة",
+  "Product Statistics": "إحصائيات المنتجات",
+  "Total Products": "إجمالي المنتجات",
+  "Active Products": "منتجات نشطة"
 }

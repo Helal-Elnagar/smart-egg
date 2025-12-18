@@ -81,31 +81,18 @@ class DashboardTest extends TestCase
         Organization::create([
             'full_name' => 'Test Organization',
             'email' => 'org@test.com',
-            'mobile_number' => '0500000002',
             'password' => bcrypt('password'),
-            'account_type' => 'company',
-            'establishment_name' => 'Test Est',
-            'commercial_registration_number' => '123456',
-            'registration_issue_date' => now(),
-            'registration_expiry_date' => now()->addYear(),
-            'tax_number' => '123',
-            'legal_agent_name' => 'Agent',
+            'mobile_number' => '0500000002',
         ]);
 
         // Create Store
         Store::create([
             'full_name' => 'Test Store',
             'email' => 'store@test.com',
-            'mobile_number' => '0500000003',
             'password' => bcrypt('password'),
-            'account_type' => 'grocery',
-            'commercial_registration_number' => '654321',
-            'registration_issue_date' => now(),
-            'registration_expiry_date' => now()->addYear(),
-            'tax_number' => '321',
+            'mobile_number' => '0500000003',
         ]);
 
-        // Create some data
         Order::create([
             'user_id' => $user->id,
             'user_type' => User::class,

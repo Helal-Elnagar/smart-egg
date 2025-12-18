@@ -5,10 +5,25 @@
   "Send Link": "Send Link",
   "Back to Login": "Back to Login",
   "Reset Link Sent": "Reset Link Sent",
-  "Please check your email for the password reset link": "Please check your email for the password reset link"
-  ,"Reset Password": "Reset Password",
+  "Please check your email for the password reset link": "Please check your email for the password reset link",
+  "Reset Password": "Reset Password",
   "Enter new password": "Enter new password",
   "New Password": "New Password",
   "Confirm Password": "Confirm Password",
-  "Update Password": "Update Password"
+  "Update Password": "Update Password",
+  "Dashboard": "Dashboard",
+  "Welcome back, Admin!": "Welcome back, Admin!",
+  "Suppliers": "Suppliers",
+  "View Details": "View Details",
+  "Organizations": "Organizations",
+  "Stores": "Stores",
+  "Delivery Representatives": "Delivery Representatives",
+  "Order Statistics": "Order Statistics",
+  "Total Orders": "Total Orders",
+  "Pending Orders": "Pending Orders",
+  "Completed Orders": "Completed Orders",
+  "Cancelled Orders": "Cancelled Orders",
+  "Product Statistics": "Product Statistics",
+  "Total Products": "Total Products",
+  "Active Products": "Active Products"
 }
