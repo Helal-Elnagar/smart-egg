@@ -134,6 +134,14 @@ class OrderController extends Controller
 
         $item->update($updateData);
 
+        // Notify user about status change
+        try {
+            app(\Modules\Order\App\Services\OrderNotificationService::class)
+                ->notifyOrderStatusChange($item, $request->status);
+        } catch (\Throwable $e) {
+            \Log::error('Failed to send order status notification: ' . $e->getMessage());
+        }
+
         return response()->json([
             'ok' => true,
             'message' => __('Order Status Updated Successfully'),

@@ -32,6 +32,37 @@
                     @php
                         $data = json_decode($notification->data, true);
                         $isUnread = is_null($notification->read_at);
+                        $type = $data['type'] ?? 'general';
+                        $payloadData = $data['data'] ?? [];
+                        $targetId = $payloadData['id'] ?? ($data['order_id'] ?? null); // Fallback for older formats if any
+
+                        $url = '#';
+                        if ($targetId) {
+                            switch ($type) {
+                                case 'new_order':
+                                case 'cancel_order':
+                                case 'report_order':
+                                    if (Route::has('order.orders.show')) {
+                                        $url = route('order.orders.show', $targetId);
+                                    }
+                                    break;
+                                case 'new_supplier':
+                                    if (Route::has('dashboard.suppliers.show')) {
+                                        $url = route('dashboard.suppliers.show', $targetId);
+                                    }
+                                    break;
+                                case 'new_organization':
+                                    if (Route::has('dashboard.organizations.show')) {
+                                        $url = route('dashboard.organizations.show', $targetId);
+                                    }
+                                    break;
+                                case 'new_store':
+                                    if (Route::has('dashboard.stores.show')) {
+                                        $url = route('dashboard.stores.show', $targetId);
+                                    }
+                                    break;
+                            }
+                        }
                     @endphp
                     <div class="notification-item {{ $isUnread ? 'unread' : 'read' }} p-3 mb-3 rounded-3 border bg-white" data-id="{{ $notification->id }}">
                         <div class="d-flex align-items-start">
@@ -40,44 +71,37 @@
                             @endif
                             <div class="flex-grow-1">
                                 <div class="d-flex justify-content-between align-items-start">
-                                    <div class="flex-grow-1">
-                                        <div class="d-flex align-items-center gap-2 mb-2">
-                                            <span class="badge bg-{{ $isUnread ? 'primary' : 'secondary' }}">
-                                                {{ $data['type'] ?? 'general' }}
-                                            </span>
-                                            <small class="text-muted">
-                                                <i class="bi bi-clock me-1"></i>
-                                                {{ \Carbon\Carbon::parse($notification->created_at)->diffForHumans() }}
-                                            </small>
-                                        </div>
-                                        <h6 class="mb-1">
-                                            <i class="bi bi-translate me-1 text-primary"></i>
-                                            {{ $data['title_en'] ?? 'No Title' }}
-                                        </h6>
-                                        <h6 class="mb-2 text-muted" dir="rtl">
-                                            <i class="bi bi-translate me-1"></i>
-                                            {{ $data['title_ar'] ?? 'لا يوجد عنوان' }}
-                                        </h6>
-                                        <div class="mt-2 bg-light rounded p-2">
-                                            <p class="mb-1 small">
-                                                <strong>EN:</strong> {{ $data['message_en'] ?? 'No message' }}
+                                    <div class="flex-grow-1 position-relative">
+                                        <a href="{{ $url }}" class="text-decoration-none text-reset stretched-link">
+                                            <div class="d-flex align-items-center gap-2 mb-2">
+                                                <span class="badge bg-{{ $isUnread ? 'primary' : 'secondary' }}">
+                                                    {{ $data['type'] ?? 'general' }}
+                                                </span>
+                                                <small class="text-muted">
+                                                    <i class="bi bi-clock me-1"></i>
+                                                    {{ \Carbon\Carbon::parse($notification->created_at)->diffForHumans() }}
+                                                </small>
+                                            </div>
+                                            <h6 class="mb-1 fw-bold">
+                                                {{ __($data['title_' . app()->getLocale()] ?? $data['title_en'] ?? 'No Title') }}
+                                            </h6>
+                                            <p class="mb-0 text-muted">
+                                                {{ __($data['message_' . app()->getLocale()] ?? $data['message_en'] ?? 'No message') }}
                                             </p>
-                                            <p class="mb-0 small" dir="rtl">
-                                                <strong>AR:</strong> {{ $data['message_ar'] ?? 'لا توجد رسالة' }}
-                                            </p>
-                                        </div>
-                                        @if(!empty($data['data']))
-                                            <div class="mt-2">
+                                        </a>
+                                        
+                                        @if(!empty($payloadData))
+                                            <div class="mt-2 position-relative" style="z-index: 2;">
                                                 <small class="text-muted">
                                                     <i class="bi bi-info-circle me-1"></i>
-                                                    @foreach($data['data'] as $key => $value)
+                                                    @foreach($payloadData as $key => $value)
                                                         <span class="badge bg-light text-dark me-1">{{ $key }}: {{ is_array($value) ? json_encode($value) : $value }}</span>
                                                     @endforeach
                                                 </small>
                                             </div>
                                         @endif
                                     </div>
-                                    <div class="dropdown">
+                                    <div class="dropdown position-relative" style="z-index: 2;">
                                         <button class="btn btn-sm btn-link text-muted p-0" data-bs-toggle="dropdown">
                                             <i class="bi bi-three-dots-vertical"></i>
                                         </button>

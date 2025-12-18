@@ -4,20 +4,30 @@ namespace Modules\Admin\App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Modules\Setting\Models\Setting;
+use Modules\Order\Models\Order;
+use Modules\Order\Enums\OrderStatus;
+use Modules\Product\Models\Product;
+use Modules\Supplier\App\Models\Supplier;
+use Modules\Organiztion\App\Models\Organization;
+use Modules\Stores\App\Models\Store;
+use App\Models\User;
 
 class DashboardController extends Controller
 {
     public function index()
     {
         $stats = [
-            'users' => 1250,
-            'messages' => 45,
-            'payments' => 234,
-            'admins' => 12,
-            'groups' => 8,
-            'pages' => 15,
-            'notifications' => 23,
-            'revenue' => 45678,
+            'users' => User::client()->count(),
+            'suppliers' => Supplier::count(),
+            'organizations' => Organization::count(),
+            'stores' => Store::count(),
+            'deliveries' => User::delivery()->count(),
+            'orders_total' => Order::count(),
+            'orders_pending' => Order::whereIn('status', [OrderStatus::PENDING->value, OrderStatus::PROCESSING->value])->count(),
+            'orders_completed' => Order::where('status', OrderStatus::DELIVERED->value)->count(),
+            'orders_cancelled' => Order::whereIn('status', [OrderStatus::CANCELLED->value, OrderStatus::PROBLEM->value, OrderStatus::REQUEST_CANCEL->value])->count(),
+            'products_total' => Product::count(),
+            'products_active' => Product::where('is_active', true)->count(),
         ];
 
         return view('admin::index', compact('stats'));

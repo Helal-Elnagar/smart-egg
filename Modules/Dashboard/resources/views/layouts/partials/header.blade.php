@@ -22,6 +22,19 @@
 
     <div class="d-flex align-items-center gap-3">
         <!-- Notifications Dropdown -->
+        @if(Route::has('dashboard.notifications'))
+            <a href="{{ route('dashboard.notifications') }}" class="btn btn-link text-dark position-relative">
+                <i class="bi bi-bell fs-5"></i>
+                @php
+                    $unreadCount = auth()->user() ? auth()->user()->unreadNotifications()->count() : 0;
+                @endphp
+                @if($unreadCount > 0)
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                        {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+                    </span>
+                @endif
+            </a>
+        @endif
 
         <!-- Language Switcher -->
         <div class="dropdown">

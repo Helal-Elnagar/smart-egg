@@ -7,10 +7,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Modules\Stores\App\Http\Resources\StoreResource;
 use Modules\Stores\App\Repositories\StoreRepository;
+use Modules\Order\App\Services\OrderNotificationService;
 
 class StoreService
 {
-    public function __construct(public StoreRepository $repository) {}
+    public function __construct(
+        public StoreRepository $repository,
+        public OrderNotificationService $notificationService
+    ) {}
 
     public function register(array $data): JsonResponse
     {
@@ -26,6 +30,8 @@ class StoreService
         $store = $this->repository->store($data);
 
         $store->generateAndSendOtp();
+
+        $this->notificationService->notifyNewStore($store);
 
         return Responder::success(new StoreResource($store), __('Registration completed. Please check your WhatsApp'), 201);
     }

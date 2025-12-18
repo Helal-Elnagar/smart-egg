@@ -26,7 +26,7 @@ class ModelRepositories implements CrudInterface
 
     public function update(int $id, array $data)
     {
-        $this->model->find($id)?->update($data);
+        return $this->model->find($id)?->update($data);
     }
 
     public function delete(int $id)

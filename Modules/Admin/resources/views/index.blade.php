@@ -28,208 +28,174 @@
 
     <!-- Statistics Cards -->
     <div class="row g-4 mb-4">
-        <!-- Users Card -->
-        {{-- <div class="col-xl-3 col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="text-muted mb-1 small">المستخدمين</p>
-                            <h3 class="mb-0 fw-bold">{{ $stats['users'] ?? 0 }}</h3>
-                            <small class="text-success">
-                                <i class="bi bi-arrow-up"></i> 12% من الشهر الماضي
-                            </small>
-                        </div>
-                        <div class="bg-primary bg-opacity-10 rounded-circle p-3">
-                            <i class="bi bi-people text-primary fs-3"></i>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-footer bg-transparent border-0">
-                    <a href="{{ route('dashboard.users.index') }}" class="btn btn-sm btn-outline-primary w-100">
-                        <i class="bi bi-eye me-1"></i> عرض التفاصيل
-                    </a>
-                </div>
-            </div>
-        </div> --}}
-
-        <!-- Admins Card -->
+        <!-- Suppliers Card -->
         <div class="col-xl-3 col-md-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="text-muted mb-1 small">المديرين</p>
-                            <h3 class="mb-0 fw-bold">{{ $stats['admins'] ?? 0 }}</h3>
-                            <small class="text-info">
-                                <i class="bi bi-dash"></i> بدون تغيير
-                            </small>
+                            <p class="text-muted mb-1 small">الموردين</p>
+                            <h3 class="mb-0 fw-bold">{{ $stats['suppliers'] }}</h3>
                         </div>
-                        <div class="bg-success bg-opacity-10 rounded-circle p-3">
-                            <i class="bi bi-person-badge text-success fs-3"></i>
+                        <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 60px; height: 60px;">
+                            <i class="bi bi-shop text-primary fs-3"></i>
                         </div>
                     </div>
                 </div>
                 <div class="card-footer bg-transparent border-0">
-                    <a href="{{ route('dashboard.admins.index') }}" class="btn btn-sm btn-outline-success w-100">
+                    <a href="{{ route('dashboard.suppliers.index') }}" class="btn btn-sm btn-outline-primary w-100">
                         <i class="bi bi-eye me-1"></i> عرض التفاصيل
                     </a>
                 </div>
             </div>
         </div>
 
-        <!-- Messages Card -->
+        <!-- Organizations Card -->
         <div class="col-xl-3 col-md-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="text-muted mb-1 small">الرسائل</p>
-                            <h3 class="mb-0 fw-bold">{{ $stats['messages'] ?? 0 }}</h3>
-                            <small class="text-warning">
-                                <i class="bi bi-exclamation-circle"></i> {{ $stats['messages'] ?? 0 }} جديد
-                            </small>
+                            <p class="text-muted mb-1 small">المنظمات</p>
+                            <h3 class="mb-0 fw-bold">{{ $stats['organizations'] }}</h3>
                         </div>
-                        <div class="bg-warning bg-opacity-10 rounded-circle p-3">
-                            <i class="bi bi-envelope text-warning fs-3"></i>
+                        <div class="bg-info bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 60px; height: 60px;">
+                            <i class="bi bi-building text-info fs-3"></i>
                         </div>
                     </div>
                 </div>
                 <div class="card-footer bg-transparent border-0">
-                    <a href="{{ route('dashboard.contact') }}" class="btn btn-sm btn-outline-warning w-100">
+                    <a href="{{ route('dashboard.organizations.index') }}" class="btn btn-sm btn-outline-info w-100">
                         <i class="bi bi-eye me-1"></i> عرض التفاصيل
                     </a>
                 </div>
             </div>
         </div>
 
-        <!-- Revenue Card -->
+        <!-- Stores Card -->
         <div class="col-xl-3 col-md-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="text-muted mb-1 small">الإيرادات</p>
-                            <h3 class="mb-0 fw-bold">{{ number_format($stats['revenue'] ?? 0) }} ر.س</h3>
-                            <small class="text-success">
-                                <i class="bi bi-arrow-up"></i> 8% من الشهر الماضي
-                            </small>
+                            <p class="text-muted mb-1 small">المتاجر</p>
+                            <h3 class="mb-0 fw-bold">{{ $stats['stores'] }}</h3>
                         </div>
-                        <div class="bg-danger bg-opacity-10 rounded-circle p-3">
-                            <i class="bi bi-currency-dollar text-danger fs-3"></i>
+                        <div class="bg-warning bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 60px; height: 60px;">
+                            <i class="bi bi-basket text-warning fs-3"></i>
                         </div>
                     </div>
                 </div>
                 <div class="card-footer bg-transparent border-0">
-                    <a href="{{ route('dashboard.payments') }}" class="btn btn-sm btn-outline-danger w-100">
+                    <a href="{{ route('dashboard.stores.index') }}" class="btn btn-sm btn-outline-warning w-100">
                         <i class="bi bi-eye me-1"></i> عرض التفاصيل
                     </a>
+                </div>
+            </div>
+        </div>
+
+     
+    </div>
+
+    <!-- Order Statistics Cards -->
+    <h5 class="mb-3 fw-bold text-dark">إحصائيات الطلبات</h5>
+    <div class="row g-4 mb-4">
+        <!-- Total Orders -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">إجمالي الطلبات</p>
+                            <h3 class="mb-0 fw-bold">{{ $stats['orders_total'] }}</h3>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="bi bi-cart text-primary fs-3"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Pending Orders -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">طلبات قيد الانتظار</p>
+                            <h3 class="mb-0 fw-bold">{{ $stats['orders_pending'] }}</h3>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="bi bi-clock text-warning fs-3"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Completed Orders -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">طلبات مكتملة</p>
+                            <h3 class="mb-0 fw-bold">{{ $stats['orders_completed'] }}</h3>
+                        </div>
+                        <div class="bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 60px; height: 60px;">
+                            <i class="bi bi-check-circle text-success fs-3"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Cancelled Orders -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">طلبات ملغاة</p>
+                            <h3 class="mb-0 fw-bold">{{ $stats['orders_cancelled'] }}</h3>
+                        </div>
+                        <div class="bg-danger bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="bi bi-x-circle text-danger fs-3"></i>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Recent Activity & Quick Stats -->
-    <div class="row g-4">
-        <!-- Recent Activity -->
-        <div class="col-lg-8">
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white border-bottom py-3">
-                    <h5 class="mb-0 fw-bold text-dark">
-                        <i class="bi bi-clock-history me-2 text-primary"></i>
-                        النشاطات الأخيرة
-                    </h5>
-                </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover mb-0 align-middle">
-                            <thead style="background-color: #f8f9fa;">
-                                <tr>
-                                    <th class="fw-bold text-dark py-3 px-4">النشاط</th>
-                                    <th class="fw-bold text-dark py-3 px-4">المستخدم</th>
-                                    <th class="fw-bold text-dark py-3 px-4">التاريخ</th>
-                                    <th class="fw-bold text-dark py-3 px-4">الحالة</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td class="px-4">
-                                        <i class="bi bi-person-plus text-success me-2"></i>
-                                        <span class="text-dark">إضافة مستخدم جديد</span>
-                                    </td>
-                                    <td class="px-4 text-dark">أحمد محمد</td>
-                                    <td class="px-4 text-muted">منذ 5 دقائق</td>
-                                    <td class="px-4"><span class="badge bg-success">مكتمل</span></td>
-                                </tr>
-                                <tr>
-                                    <td class="px-4">
-                                        <i class="bi bi-pencil text-primary me-2"></i>
-                                        <span class="text-dark">تعديل بيانات المدير</span>
-                                    </td>
-                                    <td class="px-4 text-dark">محمد علي</td>
-                                    <td class="px-4 text-muted">منذ 15 دقيقة</td>
-                                    <td class="px-4"><span class="badge bg-primary">مكتمل</span></td>
-                                </tr>
-                                <tr>
-                                    <td class="px-4">
-                                        <i class="bi bi-trash text-danger me-2"></i>
-                                        <span class="text-dark">حذف رسالة</span>
-                                    </td>
-                                    <td class="px-4 text-dark">سعد أحمد</td>
-                                    <td class="px-4 text-muted">منذ 30 دقيقة</td>
-                                    <td class="px-4"><span class="badge bg-danger">محذوف</span></td>
-                                </tr>
-                                <tr>
-                                    <td class="px-4">
-                                        <i class="bi bi-file-earmark-text text-info me-2"></i>
-                                        <span class="text-dark">إضافة صفحة جديدة</span>
-                                    </td>
-                                    <td class="px-4 text-dark">خالد سعيد</td>
-                                    <td class="px-4 text-muted">منذ ساعة</td>
-                                    <td class="px-4"><span class="badge bg-info">مكتمل</span></td>
-                                </tr>
-                            </tbody>
-                        </table>
+    <!-- Product Statistics Cards -->
+    <h5 class="mb-3 fw-bold text-dark">إحصائيات المنتجات</h5>
+    <div class="row g-4 mb-4">
+        <!-- Total Products -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">إجمالي المنتجات</p>
+                            <h3 class="mb-0 fw-bold">{{ $stats['products_total'] }}</h3>
+                        </div>
+                        <div class="bg-info bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="bi bi-box-seam text-info fs-3"></i>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-
-        <!-- Quick Stats -->
-        <div class="col-lg-4">
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white border-bottom">
-                    <h5 class="mb-0">
-                        <i class="bi bi-bar-chart me-2"></i>
-                        إحصائيات سريعة
-                    </h5>
-                </div>
+        <!-- Active Products -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
-                    <div class="mb-4">
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">المستخدمين النشطين</span>
-                            <strong class="text-success">85%</strong>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">منتجات نشطة</p>
+                            <h3 class="mb-0 fw-bold">{{ $stats['products_active'] }}</h3>
                         </div>
-                        <div class="progress" style="height: 8px;">
-                            <div class="progress-bar bg-success" style="width: 85%"></div>
-                        </div>
-                    </div>
-                    <div class="mb-4">
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">المعاملات المكتملة</span>
-                            <strong class="text-primary">70%</strong>
-                        </div>
-                        <div class="progress" style="height: 8px;">
-                            <div class="progress-bar bg-primary" style="width: 70%"></div>
-                        </div>
-                    </div>
-                    <div class="mb-0">
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">الرسائل المقروءة</span>
-                            <strong class="text-warning">60%</strong>
-                        </div>
-                        <div class="progress" style="height: 8px;">
-                            <div class="progress-bar bg-warning" style="width: 60%"></div>
+                        <div class="bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="bi bi-check2-square text-success fs-3"></i>
                         </div>
                     </div>
                 </div>

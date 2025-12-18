@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'new_order_title' => 'تم إنشاء طلب جديد',
+    'new_order_message' => 'تم إنشاء طلب جديد برقم #:order_id.',
+    'order_cancellation_title' => 'طلب إلغاء طلب',
+    'order_cancellation_message' => 'تم طلب إلغاء الطلب رقم #:order_id.',
+    'order_report_title' => 'تم الإبلاغ عن مشكلة في الطلب',
+    'order_report_message' => 'تم الإبلاغ عن مشكلة في الطلب رقم #:order_id.',
+    'new_supplier_title' => 'تسجيل مورد جديد',
+    'new_supplier_message' => 'قام المورد :name بالتسجيل.',
+    'new_organization_title' => 'تسجيل منظمة جديدة',
+    'new_organization_message' => 'قامت المنظمة :name بالتسجيل.',
+    'new_store_title' => 'تسجيل متجر جديد',
+    'new_store_message' => 'قام المتجر :name بالتسجيل.',
+    'order_status_update_title' => 'تحديث حالة الطلب',
+    'order_status_update_message' => 'تم تحديث حالة الطلب رقم #:order_id إلى :status.',
+    'status_pending' => 'قيد الانتظار',
+    'status_processing' => 'قيد التجهيز',
+    'status_processed' => 'تم التجهيز',
+    'status_delivering' => 'جاري التوصيل',
+    'status_problem' => 'مشكلة',
+    'status_request_cancel' => 'طلب إلغاء',
+    'status_cancelled' => 'ملغي',
+    'status_delivered' => 'تم التوصيل',
+];

@@ -22,7 +22,9 @@ class MarketPriceController extends Controller
         // Get all products (rows) for this type
         $products = Product::where('product_type', $type)
             ->where('is_active', true)
-            ->with(['variants']) // Eager load pivot
+            ->with(['variants' => function($q) {
+                $q->whereNull('supplier_id');
+            }]) // Eager load pivot
             ->get();
             
         return view('product::market.index', compact('products', 'variants', 'type'));
@@ -45,6 +47,7 @@ class MarketPriceController extends Controller
                 // Find existing product variant
                 $pv = ProductVariant::where('product_id', $productId)
                     ->where('variant_id', $variantId)
+                    ->whereNull('supplier_id')
                     ->first();
 
                 if ($pv) {

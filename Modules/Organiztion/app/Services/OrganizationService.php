@@ -6,11 +6,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Modules\Organiztion\App\Http\Resources\OrganizationResource;
 use Modules\Organiztion\App\Repositories\OrganizationRepository;
+use Modules\Order\App\Services\OrderNotificationService;
 
 class OrganizationService
 {
-    public function __construct(public OrganizationRepository $repository)
-    {}
+    public function __construct(
+        public OrganizationRepository $repository,
+        public OrderNotificationService $notificationService
+    ) {}
 
     public function register(array $data): JsonResponse
     {
@@ -28,6 +31,8 @@ class OrganizationService
         $organization = $this->repository->store($data);
 
         $organization->generateAndSendOtp();
+
+        $this->notificationService->notifyNewOrganization($organization);
 
         return Responder::success(new \Modules\Organiztion\App\Http\Resources\OrganizationResource($organization), __('Registration completed. Please check your WhatsApp'), 201);
     }

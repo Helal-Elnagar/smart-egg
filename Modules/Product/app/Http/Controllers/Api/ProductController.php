@@ -24,6 +24,7 @@ class ProductController extends Controller
             ->with(['product', 'variant'])
             ->where('is_active', true)
             ->where('is_available', true)
+            ->whereNull('supplier_id')
             ->whereHas('product', function ($q) use ($request, $search) {
                 $q->where('is_active', true);
 
@@ -53,6 +54,7 @@ class ProductController extends Controller
     {
         $variant = ProductVariant::with(['product', 'variant'])
             ->where('is_active', true)
+            ->whereNull('supplier_id')
             ->find($id);
 
         if (! $variant || ! $variant->product->is_active) {

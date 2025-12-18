@@ -9,6 +9,7 @@ use Modules\Organiztion\App\Services\OrganizationService;
 use Modules\Setting\Models\City;
 use Modules\Setting\Models\Country;
 use Modules\Setting\Models\Region;
+use Modules\Order\App\Services\OrderNotificationService;
 use Tests\TestCase;
 
 class OrganizationServiceTest extends TestCase
@@ -33,12 +34,13 @@ class OrganizationServiceTest extends TestCase
             'registration_expiry_date' => now()->addYear()->toDateString(),
             'tax_number' => 'TN-020',
             'legal_agent_name' => 'Agent Y',
-            'region' => 'RegionX',
+            'region_id' => $region->id,
             'city_id' => $city->id,
             'account_status' => 'pending',
         ]);
 
-        $service = new OrganizationService(new OrganizationRepository(new Organization));
+        $notificationService = $this->createMock(OrderNotificationService::class);
+        $service = new OrganizationService(new OrganizationRepository(new Organization), $notificationService);
 
         $ok = $service->updateStatus($org->id, 'approved');
 

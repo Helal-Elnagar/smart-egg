@@ -12,6 +12,7 @@ class ProductVariant extends Model
 
     protected $fillable = [
         'product_id',
+        'supplier_id',
         'variant_id',
         'weight',
         'units_per_package',
@@ -35,6 +36,11 @@ class ProductVariant extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(\Modules\Supplier\Models\Supplier::class);
     }
 
     public function variant(): BelongsTo

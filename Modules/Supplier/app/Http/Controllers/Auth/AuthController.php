@@ -11,9 +11,14 @@ use Modules\Supplier\App\Http\Requests\Auth\RegisterStepOneRequest;
 use Modules\Supplier\App\Http\Requests\Auth\RegisterStepTwoRequest;
 use Modules\Supplier\App\Http\Requests\Suppliers\StoreRequest;
 use Modules\Supplier\App\Models\Supplier;
+use Modules\Order\App\Services\OrderNotificationService;
 
 class AuthController extends Controller
 {
+    public function __construct(protected OrderNotificationService $notificationService)
+    {
+    }
+
     protected function normalizePhone(string $phone): string
     {
         $digits = preg_replace('/\D+/', '', $phone);
@@ -201,6 +206,8 @@ class AuthController extends Controller
         $validated['is_active']     = isset($validated['is_active']) ? (bool) $validated['is_active'] : false;
 
         $supplier = Supplier::create($validated);
+
+        $this->notificationService->notifyNewSupplier($supplier);
 
         $request->session()->forget('supplier.register');
 

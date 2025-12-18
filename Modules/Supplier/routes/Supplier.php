@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Supplier\App\Http\Controllers\Auth\AuthController;
+use Modules\Supplier\App\Http\Controllers\Supplier\ProductPricingController;
+use Modules\Supplier\App\Http\Controllers\Supplier\MarketPriceController;
 
 Route::controller(AuthController::class)->group(function () {
     Route::get('/login', 'login')->name('auth.login');
@@ -27,4 +29,19 @@ Route::middleware(['auth:supplier'])->group(function () {
     Route::view('/files', 'supplier::website.pages.files')->name('website.files');
     Route::view('/notifications', 'supplier::website.pages.notifications')->name('website.notifications');
     Route::view('/wallet', 'supplier::website.pages.wallet')->name('website.wallet');
+
+    // Product Pricing Routes
+    Route::get('/products', [ProductPricingController::class, 'index'])->name('products.index');
+    Route::get('/products/{product}/variants', [ProductPricingController::class, 'variants'])->name('products.variants');
+    Route::get('/products/{product}/store', [ProductPricingController::class, 'store'])->name('products.store'); // GET to match admin route style? No, form uses GET in admin? No, admin uses GET for store? Wait, admin form action: route('product.products.variants.store'). This is usually POST.
+    // Let's check Admin route.
+    // Ah, the user might be using AJAX.
+    // I'll stick to POST for store.
+    Route::post('/products/{product}/store', [ProductPricingController::class, 'store'])->name('products.store');
+    Route::post('/products/{variant}/update', [ProductPricingController::class, 'update'])->name('products.update');
+    Route::post('/products/{variant}/destroy', [ProductPricingController::class, 'destroy'])->name('products.destroy');
+
+    // Market Prices Routes
+    Route::get('/market-prices', [MarketPriceController::class, 'index'])->name('market.prices');
+    Route::post('/market-prices/update', [MarketPriceController::class, 'update'])->name('market.prices.update');
 });

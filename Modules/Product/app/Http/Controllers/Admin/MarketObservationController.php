@@ -21,9 +21,11 @@ class MarketObservationController extends Controller
         // Get all products (rows) for this type
         $products = Product::where('product_type', $type)
             ->where('is_active', true)
-            ->with(['variants.priceHistory' => function($q) {
+            ->with(['variants' => function($q) {
                 // Get latest 2 records to compare
-                $q->latest()->take(2);
+                $q->whereNull('supplier_id')->with(['priceHistory' => function($q2) {
+                    $q2->latest()->take(2);
+                }]);
             }]) 
             ->get();
             

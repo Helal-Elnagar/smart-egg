@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'new_order_title' => 'New Order Created',
+    'new_order_message' => 'New order #:order_id has been created.',
+    'order_cancellation_title' => 'Order Cancellation Request',
+    'order_cancellation_message' => 'Order #:order_id cancellation requested.',
+    'order_report_title' => 'Order Problem Reported',
+    'order_report_message' => 'Problem reported for order #:order_id.',
+    'new_supplier_title' => 'New Supplier Registration',
+    'new_supplier_message' => 'New supplier :name has registered.',
+    'new_organization_title' => 'New Organization Registration',
+    'new_organization_message' => 'New organization :name has registered.',
+    'new_store_title' => 'New Store Registration',
+    'new_store_message' => 'New store :name has registered.',
+    'order_status_update_title' => 'Order Status Update',
+    'order_status_update_message' => 'Order #:order_id status has been updated to :status.',
+    'status_pending' => 'Pending',
+    'status_processing' => 'Processing',
+    'status_processed' => 'Processed',
+    'status_delivering' => 'Delivering',
+    'status_problem' => 'Problem',
+    'status_request_cancel' => 'Cancellation Requested',
+    'status_cancelled' => 'Cancelled',
+    'status_delivered' => 'Delivered',
+];

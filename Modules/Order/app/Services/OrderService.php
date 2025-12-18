@@ -11,6 +11,7 @@ use Modules\Product\Models\ProductVariant;
 use Modules\Wallet\Services\WalletService;
 use Modules\Dashboard\Models\PaymentMethod;
 use Modules\Wallet\Enums\TransactionStatus;
+use Modules\Order\App\Services\OrderNotificationService;
 use Modules\Order\Repositories\OrderRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
@@ -18,15 +19,16 @@ class OrderService
 {
     protected $orderRepository;
     protected \Modules\GateWays\Services\GatewayManager $gatewayManager;
+    protected OrderNotificationService $notificationService;
 
     public function __construct(
         OrderRepository $orderRepository,
-                \Modules\GateWays\Services\GatewayManager $gatewayManager,
-
+        \Modules\GateWays\Services\GatewayManager $gatewayManager,
+        OrderNotificationService $notificationService
     ) {
         $this->orderRepository = $orderRepository;
-                $this->gatewayManager = $gatewayManager;
-
+        $this->gatewayManager = $gatewayManager;
+        $this->notificationService = $notificationService;
     }
 
     /**
@@ -202,6 +204,9 @@ class OrderService
             'reason_id' => $reasonId,
             'reason_notes' => $reasonNotes,
         ]);
+
+        $this->notificationService->notifyOrderCancellation($order);
+
         return $order;
     }
 
@@ -213,6 +218,9 @@ class OrderService
             'reason_id' => $reasonId,
             'reason_notes' => $reasonNotes,
         ]);
+
+        $this->notificationService->notifyOrderReport($order);
+
         return $order;
     }
 

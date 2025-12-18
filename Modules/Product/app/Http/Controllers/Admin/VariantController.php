@@ -15,9 +15,9 @@ class VariantController extends Controller
      */
     public function index(Product $product)
     {
-        $variants = $product->variants()->with('variant')->latest()->get();
+        $variants = $product->variants()->whereNull('supplier_id')->with('variant')->latest()->get();
         // Get available variants (Catalog) for dropdown
-        $usedVariantIds = $product->variants()->pluck('variant_id');
+        $usedVariantIds = $product->variants()->whereNull('supplier_id')->pluck('variant_id');
         $availableVariants = Variant::where('type', $product->product_type)
             ->where('is_active', true)
             ->whereNotIn('id', $usedVariantIds)
@@ -54,7 +54,7 @@ class VariantController extends Controller
         $validated = $request->validate($rules);
 
         // Check uniqueness: Product cannot have same variant twice
-        if ($product->variants()->where('variant_id', $validated['variant_id'])->exists()) {
+        if ($product->variants()->whereNull('supplier_id')->where('variant_id', $validated['variant_id'])->exists()) {
             return response()->json(['errors' => ['variant_id' => [__('This variant already exists for this product.')]]], 422);
         }
 
@@ -80,13 +80,13 @@ class VariantController extends Controller
         ]);
 
         // Re-fetch used IDs after creation
-        $usedVariantIds = $product->variants()->pluck('variant_id');
+        $usedVariantIds = $product->variants()->whereNull('supplier_id')->pluck('variant_id');
 
         return response()->json([
             'message' => __('Variant added successfully'),
             'html' => view('product::products.partials.variants-list', [
                 'product' => $product,
-                'variants' => $product->variants()->with('variant')->latest()->get(),
+                'variants' => $product->variants()->whereNull('supplier_id')->with('variant')->latest()->get(),
                 'availableVariants' => Variant::where('type', $product->product_type)
                     ->where('is_active', true)
                     ->whereNotIn('id', $usedVariantIds)
@@ -149,10 +149,10 @@ class VariantController extends Controller
             // but refreshing the list is easier to ensure calculations (like total price display) are correct.
             'html' => view('product::products.partials.variants-list', [
                 'product' => $product,
-                'variants' => $product->variants()->with('variant')->latest()->get(),
+                'variants' => $product->variants()->whereNull('supplier_id')->with('variant')->latest()->get(),
                 'availableVariants' => Variant::where('type', $product->product_type)
                     ->where('is_active', true)
-                    ->whereNotIn('id', $product->variants()->pluck('variant_id'))
+                    ->whereNotIn('id', $product->variants()->whereNull('supplier_id')->pluck('variant_id'))
                     ->get()
             ])->render()
         ]);
@@ -167,13 +167,13 @@ class VariantController extends Controller
         $variant->delete();
 
         // Re-fetch used IDs after deletion
-        $usedVariantIds = $product->variants()->pluck('variant_id');
+        $usedVariantIds = $product->variants()->whereNull('supplier_id')->pluck('variant_id');
 
         return response()->json([
             'message' => __('Variant deleted successfully'),
             'html' => view('product::products.partials.variants-list', [
                 'product' => $product,
-                'variants' => $product->variants()->with('variant')->latest()->get(),
+                'variants' => $product->variants()->whereNull('supplier_id')->with('variant')->latest()->get(),
                 'availableVariants' => Variant::where('type', $product->product_type)
                     ->where('is_active', true)
                     ->whereNotIn('id', $usedVariantIds)
