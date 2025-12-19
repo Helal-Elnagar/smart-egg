@@ -82,6 +82,11 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function rate()
+    {
+        return $this->hasOne(OrderRate::class);
+    }
+
     public function reason()
     {
         return $this->belongsTo(Reason::class);

@@ -12,13 +12,14 @@ use Spatie\MediaLibrary\HasMedia;
 use Modules\Setting\Models\Region;
 use Modules\Address\Models\Address;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class Store extends Authenticatable implements HasMedia
 {
-    use HasApiTokens, HasAutoMedia, HasFactory, HasOtp, Notifiable, Searchable;
+    use HasApiTokens, HasAutoMedia, HasFactory, HasOtp, Notifiable, Searchable, SoftDeletes;
 
     protected $fillable = [
         'full_name',

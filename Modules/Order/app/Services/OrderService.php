@@ -238,6 +238,25 @@ class OrderService
         return $order;
     }
 
+    public function rateOrder($user, int $orderId, int $rate, ?string $notes = null)
+    {
+        $order = $this->getUserOrder($user, $orderId);
+
+        if (!$order) {
+            throw new \Exception(__('apis.order_not_found'));
+        }
+
+        return $order->rate()->updateOrCreate(
+            [],
+            [
+                'rate' => $rate,
+                'notes' => $notes,
+                'user_id' => $user->id,
+                'user_type' => get_class($user),
+            ]
+        );
+    }
+
     /**
      * Calculate subtotal from order items
      * Fetches product price from database

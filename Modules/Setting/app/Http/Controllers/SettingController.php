@@ -80,4 +80,35 @@ class SettingController extends Controller
 
         return Responder::success(BannerResource::collection($banners));
     }
+
+    public function deleteAccount()
+    {
+        $user = auth()->user();
+        
+        if (!$user) {
+            return Responder::error(__('User not found'));
+        }
+
+        $timestamp = now()->timestamp;
+
+        // Rename unique fields to allow reuse
+        if (isset($user->email)) {
+            $user->email = "deleted_{$timestamp}_" . $user->email;
+        }
+
+        // Organization and Store use mobile_number
+        if (isset($user->mobile_number)) {
+            $user->mobile_number = "deleted_{$timestamp}_" . $user->mobile_number;
+        }
+
+        // Supplier uses phone
+        if (isset($user->phone)) {
+            $user->phone = "deleted_{$timestamp}_" . $user->phone;
+        }
+
+        $user->save();
+        $user->delete();
+
+        return Responder::success([], __('Account deleted successfully'));
+    }
 }

@@ -124,6 +124,24 @@ class OrderController extends Controller
         ]);
     }
 
+    public function rate(Request $request)
+    {
+        $request->validate([
+            'order_id' => 'required|exists:orders,id',
+            'rate' => 'required|integer|min:1|max:5',
+            'notes' => 'nullable|string',
+        ]);
+
+        try {
+            $user = auth()->user();
+            $this->orderService->rateOrder($user, $request->order_id, $request->rate, $request->notes);
+
+            return Responder::success([], __('Order rated successfully'));
+        } catch (\Exception $e) {
+            return Responder::error($e->getMessage(), [], 400);
+        }
+    }
+
     public function downloadInvoice($id)
     {
         $user = auth()->user();

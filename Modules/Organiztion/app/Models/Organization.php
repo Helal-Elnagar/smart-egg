@@ -7,6 +7,7 @@ use App\Traits\HasOtp;
 use App\Traits\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -20,7 +21,7 @@ use Spatie\MediaLibrary\HasMedia;
 
 class Organization extends Authenticatable implements HasMedia
 {
-    use HasApiTokens, HasAutoMedia, HasFactory, HasOtp, Notifiable, Searchable;
+    use HasApiTokens, HasAutoMedia, HasFactory, HasOtp, Notifiable, Searchable, SoftDeletes;
 
     protected $fillable = [
         'account_type',

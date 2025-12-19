@@ -8,6 +8,7 @@ use App\Traits\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Modules\Address\Models\Address;
@@ -15,7 +16,7 @@ use Spatie\MediaLibrary\HasMedia;
 
 class Supplier extends Authenticatable implements HasMedia
 {
-    use HasAutoMedia, HasFactory, HasOtp, Notifiable, Searchable;
+    use HasAutoMedia, HasFactory, HasOtp, Notifiable, Searchable, SoftDeletes;
 
     protected $fillable = [
         'name',
