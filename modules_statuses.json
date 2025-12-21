@@ -20,7 +20,6 @@
     "GateWays": true,
     "Company": true,
     "Blog": true,
-    "Address": true
-
-
+    "Address": true,
+    "Auction": true
 }
