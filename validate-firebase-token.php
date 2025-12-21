@@ -12,9 +12,17 @@ use Kreait\Firebase\Messaging\Notification as FirebaseNotification;
 
 echo "=== Firebase Token Validation Tool ===\n\n";
 
-$credentialsPath = base_path(config('firebase.credentials'));
-$credentialsContent = file_get_contents($credentialsPath);
-$credentialsData = json_decode($credentialsContent, true);
+$serviceAccountJson = setting('firebase_service_account_json');
+if (!$serviceAccountJson) {
+    echo "❌ Error: Firebase service account JSON not found in settings.\n";
+    exit(1);
+}
+
+$credentialsData = json_decode($serviceAccountJson, true);
+if (json_last_error() !== JSON_ERROR_NONE) {
+    echo "❌ Error: Invalid JSON in settings - " . json_last_error_msg() . "\n";
+    exit(1);
+}
 
 echo "Firebase Project Configuration:\n";
 echo "- Project ID: " . ($credentialsData['project_id'] ?? 'N/A') . "\n";
@@ -59,7 +67,7 @@ echo "Attempting to send test notification...\n\n";
 try {
     $factory = new Factory();
     $messaging = $factory
-        ->withServiceAccount($credentialsPath)
+        ->withServiceAccount($credentialsData)
         ->createMessaging();
     
     $message = CloudMessage::new()

@@ -8,6 +8,8 @@ use Modules\Product\App\Http\Controllers\Api\ProductController;
 Route::prefix('stock-market')->name('product.stock-market.')->group(function () {
     Route::get('/prices', [MarketController::class, 'pricesTable'])->name('prices');
     Route::get('/cards', [MarketController::class, 'pricesCards'])->name('cards');
+    Route::get('/supplier-prices', [MarketController::class, 'supplierPricesTable'])->name('supplier.prices');
+    Route::get('/supplier-cards', [MarketController::class, 'supplierCards'])->name('supplier.cards');
 });
 
 // Product endpoints

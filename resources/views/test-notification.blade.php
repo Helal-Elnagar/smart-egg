@@ -148,11 +148,14 @@
                 <button class="btn btn-outline-primary btn-sm" id="useMyToken">
                     <i class="bi bi-arrow-down-circle me-1"></i>Use My Browser's Token
                 </button>
+                <button class="btn btn-outline-danger btn-sm ms-2" id="resetToken">
+                    <i class="bi bi-arrow-repeat me-1"></i>Reset/Regenerate Token
+                </button>
                 <button class="btn btn-outline-success btn-sm ms-2" id="saveMyToken">
                     <i class="bi bi-save me-1"></i>Save My Token to Database
                 </button>
                 <small class="text-muted d-block mt-1">
-                    Click "Use My Browser's Token" to fill the field, or "Save My Token" to add it to the database
+                    If you get "Token not found" errors, try the Reset button to generate a fresh token.
                 </small>
             </div>
 
@@ -195,7 +198,19 @@
                         <i class="bi bi-info-circle me-1"></i>Debug Information
                     </summary>
                     <div class="mt-3 p-3 bg-light rounded">
-                        <p><strong>Firebase Project:</strong> {{ config('firebase.credentials') }}</p>
+                        <p><strong>Frontend Project Config:</strong> {{ setting('firebase_project_id') }}</p>
+                        @php
+                            $serviceAccount = json_decode(setting('firebase_service_account_json'), true);
+                            $serviceAccountProjectId = $serviceAccount['project_id'] ?? 'Not found/Invalid JSON';
+                            $match = (setting('firebase_project_id') === $serviceAccountProjectId);
+                        @endphp
+                        <p>
+                            <strong>Backend Service Account:</strong> 
+                            <span class="{{ $match ? 'text-success' : 'text-danger fw-bold' }}">
+                                {{ $serviceAccountProjectId }}
+                                {!! $match ? '<i class="bi bi-check-circle-fill ms-1"></i>' : '<i class="bi bi-exclamation-triangle-fill ms-1"></i> (MISMATCH!)' !!}
+                            </span>
+                        </p>
                         <p><strong>Total Tokens:</strong> {{ $tokens->count() }}</p>
                         <p><strong>Queue Connection:</strong> {{ config('queue.default') }}</p>
                         <p class="mb-0"><strong>Test Endpoint:</strong> <code>POST /test-notification/send</code></p>
@@ -212,16 +227,23 @@
         let messaging = null;
         let currentBrowserToken = null;
 
+        // Config from DB settings
+        const firebaseConfig = {
+            apiKey: "{{ setting('firebase_api_key') }}",
+            authDomain: "{{ setting('firebase_auth_domain') }}",
+            projectId: "{{ setting('firebase_project_id') }}",
+            storageBucket: "{{ setting('firebase_storage_bucket') }}",
+            messagingSenderId: "{{ setting('firebase_messaging_sender_id') }}",
+            appId: "{{ setting('firebase_app_id') }}",
+        };
+        const vapidKey = "{{ setting('firebase_vapid_key') }}";
+
         async function initializeFirebase() {
             const statusEl = document.getElementById('firebaseStatus');
 
             try {
-                // Load Firebase config
-                const response = await fetch('/firebase-web-config.json');
-                const config = await response.json();
-
                 // Initialize Firebase
-                firebase.initializeApp(config.config);
+                firebase.initializeApp(firebaseConfig);
                 messaging = firebase.messaging();
 
                 // Request permission
@@ -230,7 +252,7 @@
                     console.log('Notification permission granted');
 
                     // Get token
-                    const token = await messaging.getToken({ vapidKey: config.vapidKey });
+                    const token = await messaging.getToken({ vapidKey: vapidKey });
                     console.log('FCM Token:', token);
 
                     // Store the current browser token
@@ -273,9 +295,52 @@
             }
         }
 
+        // Reset token handler
+        document.getElementById('resetToken').addEventListener('click', async function() {
+            if (!confirm('This will delete your current token and generate a new one. Continue?')) return;
+            
+            const btn = this;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Resetting...';
+            btn.disabled = true;
+
+            try {
+                if (messaging) {
+                    await messaging.deleteToken();
+                    console.log('Token deleted.');
+                    document.getElementById('customToken').value = '';
+                    currentBrowserToken = null;
+                    document.getElementById('firebaseStatus').innerHTML = '<span class="badge bg-secondary"><i class="bi bi-hourglass-split me-1"></i>Regenerating token...</span>';
+                    
+                    // Force unregister service workers to ensure we use the latest config
+                    if ('serviceWorker' in navigator) {
+                        const registrations = await navigator.serviceWorker.getRegistrations();
+                        for (let registration of registrations) {
+                            await registration.unregister();
+                            console.log('Unregistered SW:', registration);
+                        }
+                    }
+
+                    // Reload page to re-register with fresh config
+                    window.location.reload();
+                }
+            } catch (error) {
+                console.error('Error resetting token:', error);
+                alert('Failed to reset token: ' + error.message);
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+
         // Initialize Firebase when page loads
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/firebase-messaging-sw.js')
+            // Construct URL with query parameters
+            const swUrl = new URL('/firebase-messaging-sw.js', window.location.origin);
+            for (const [key, value] of Object.entries(firebaseConfig)) {
+                if (value) swUrl.searchParams.append(key, value);
+            }
+
+            navigator.serviceWorker.register(swUrl.href)
                 .then((registration) => {
                     console.log('Service Worker registered:', registration);
                     initializeFirebase();

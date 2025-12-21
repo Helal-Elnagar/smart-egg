@@ -62,16 +62,16 @@
                 </div>
                 <div class="card-body">
                     <div class="form-check mb-2">
-                        <input class="form-check-input" type="radio" name="audience" id="audDelivery" value="delivery" {{ old('audience','all')==='delivery'?'checked':'' }}>
-                        <label class="form-check-label" for="audDelivery">@lang('Delivery Users Only')</label>
+                        <input class="form-check-input" type="radio" name="audience" id="audStore" value="store" {{ old('audience', 'store')==='store'?'checked':'' }}>
+                        <label class="form-check-label" for="audStore">@lang('Stores')</label>
                     </div>
                     <div class="form-check mb-2">
-                        <input class="form-check-input" type="radio" name="audience" id="audClient" value="client" {{ old('audience','all')==='client'?'checked':'' }}>
-                        <label class="form-check-label" for="audClient">@lang('Client Users Only')</label>
+                        <input class="form-check-input" type="radio" name="audience" id="audOrganization" value="organization" {{ old('audience')==='organization'?'checked':'' }}>
+                        <label class="form-check-label" for="audOrganization">@lang('Organizations')</label>
                     </div>
                     <div class="form-check mb-2">
-                        <input class="form-check-input" type="radio" name="audience" id="audAll" value="all" {{ old('audience','all')==='all'?'checked':'' }}>
-                        <label class="form-check-label" for="audAll">@lang('All Users')</label>
+                        <input class="form-check-input" type="radio" name="audience" id="audSupplier" value="supplier" {{ old('audience')==='supplier'?'checked':'' }}>
+                        <label class="form-check-label" for="audSupplier">@lang('Suppliers')</label>
                     </div>
                 </div>
             </div>

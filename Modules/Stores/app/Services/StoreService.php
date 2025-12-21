@@ -33,7 +33,7 @@ class StoreService
 
         $this->notificationService->notifyNewStore($store);
 
-        return Responder::success(new StoreResource($store), __('Registration completed. Please check your WhatsApp'), 201);
+        return Responder::success(new StoreResource($store), __('تم إرسال الكود بنجاح'), 201);
     }
 
     public function verifyOtp(array $data): JsonResponse
@@ -80,8 +80,17 @@ class StoreService
             return Responder::error(__('Your account is not verified yet.'), [], 403);
         }
 
-        if ($store->account_status !== 'approved') {
+        if ($store->account_status == 'pending') {
             return Responder::error(__('Your account is pending approval.'), [], 403);
+        }
+
+            if ($store->account_status == 'rejected') {
+            return Responder::error(__('Your account Has Been Rejected.'), [], 403);
+        }
+
+        
+          if (!$store->is_active) {
+            return Responder::error(__('Your account has been suspended by the administration.'), [], 403);
         }
 
         if (! Hash::check($credentials['password'], $store->password)) {

@@ -63,21 +63,32 @@ class TestNotificationController extends Controller
             }
 
             // If no user found, send directly via Firebase (won't save to database)
-            // Get Firebase credentials
-            $credentialsPath = base_path(config('firebase.credentials'));
+            // Get Firebase credentials from settings
+            $serviceAccountJson = setting('firebase_service_account_json');
+            
+            $factory = new Factory;
 
-            if (! file_exists($credentialsPath)) {
+            if ($serviceAccountJson) {
+                $decoded = json_decode($serviceAccountJson, true);
+                if (json_last_error() === JSON_ERROR_NONE && isset($decoded['project_id'])) {
+                    $factory = $factory->withServiceAccount($decoded);
+                } else {
+                    \Log::error('Invalid Firebase service account JSON in settings for test notification');
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Invalid Firebase service account JSON in settings',
+                    ], 500);
+                }
+            } else {
+                \Log::error('Firebase service account JSON not found in settings for test notification');
                 return response()->json([
                     'success' => false,
-                    'message' => 'Firebase credentials file not found',
+                    'message' => 'Firebase service account JSON not found in settings',
                 ], 500);
             }
 
-            // Initialize Firebase
-            $factory = new Factory;
-            $messaging = $factory
-                ->withServiceAccount($credentialsPath)
-                ->createMessaging();
+            // Initialize Firebase Messaging
+            $messaging = $factory->createMessaging();
 
             // Build the notification message
             $message = CloudMessage::new()

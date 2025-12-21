@@ -13,22 +13,20 @@ use Kreait\Firebase\Messaging\Notification as FirebaseNotification;
 
 echo "=== Firebase Push Notification Debug Tool ===\n\n";
 
-// Step 1: Check credentials file
-echo "1. Checking Firebase credentials file...\n";
-$credentialsPath = base_path(config('firebase.credentials'));
-echo "   Path: {$credentialsPath}\n";
+// Step 1: Check credentials settings
+echo "1. Checking Firebase credentials in settings...\n";
+$serviceAccountJson = setting('firebase_service_account_json');
 
-if (!file_exists($credentialsPath)) {
-    echo "   ❌ ERROR: Credentials file NOT FOUND!\n";
+if (!$serviceAccountJson) {
+    echo "   ❌ ERROR: Firebase service account JSON not found in settings!\n";
     exit(1);
 }
-echo "   ✅ Credentials file exists\n";
-echo "   Size: " . filesize($credentialsPath) . " bytes\n\n";
+echo "   ✅ Credentials found in settings\n";
+echo "   Size: " . strlen($serviceAccountJson) . " chars\n\n";
 
 // Step 2: Validate JSON
 echo "2. Validating credentials JSON...\n";
-$credentialsContent = file_get_contents($credentialsPath);
-$credentialsData = json_decode($credentialsContent, true);
+$credentialsData = json_decode($serviceAccountJson, true);
 
 if (json_last_error() !== JSON_ERROR_NONE) {
     echo "   ❌ ERROR: Invalid JSON - " . json_last_error_msg() . "\n";
@@ -63,7 +61,7 @@ echo "4. Testing Firebase connection...\n";
 try {
     $factory = new Factory();
     $messaging = $factory
-        ->withServiceAccount($credentialsPath)
+        ->withServiceAccount($credentialsData)
         ->createMessaging();
     echo "   ✅ Firebase connection successful\n\n";
 } catch (\Throwable $e) {

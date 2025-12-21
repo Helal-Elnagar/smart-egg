@@ -5,54 +5,57 @@ importScripts("https://www.gstatic.com/firebasejs/10.14.0/firebase-messaging-com
 
 // Initialize the Firebase app in the service worker by passing in the
 // messagingSenderId.
-// Keep this config in sync with public/firebase-web-config.json
+const params = new URLSearchParams(self.location.search);
+
 var firebaseConfig = {
- apiKey: "AIzaSyCwCY7_zgsj1WCLk0RtZ4PqJIEepmKsFYU",
-  authDomain: "test-33d57.firebaseapp.com",
-  projectId: "test-33d57",
-  storageBucket: "test-33d57.firebasestorage.app",
-  messagingSenderId: "99905345620",
-  appId: "1:99905345620:web:06c31b70bddffc42e835c1",
-  measurementId: "G-N68290E7LQ"
+  apiKey: params.get('apiKey'),
+  authDomain: params.get('authDomain'),
+  projectId: params.get('projectId'),
+  storageBucket: params.get('storageBucket'),
+  messagingSenderId: params.get('messagingSenderId'),
+  appId: params.get('appId'),
+  measurementId: params.get('measurementId')
 };
 
-firebase.initializeApp(firebaseConfig)
+if (firebaseConfig.apiKey) {
+    firebase.initializeApp(firebaseConfig);
+    const messaging = firebase.messaging();
 
-// Retrieve an instance of Firebase Messaging so that it can handle background
-// messages.
-const messaging = firebase.messaging();
+    // Note: VAPID key should be configured in the main app, not in the service worker
+    // The service worker will automatically use the VAPID key set in the main application
 
-// Note: VAPID key should be configured in the main app, not in the service worker
-// The service worker will automatically use the VAPID key set in the main application
+    messaging.onBackgroundMessage(function(payload) {
+        console.log('[firebase-messaging-sw.js] Received background message ', payload);
 
-messaging.onBackgroundMessage(function(payload) {
-    console.log('[firebase-messaging-sw.js] Received background message ', payload);
+        // Extract notification data
+        const notificationTitle = payload.notification?.title || payload.data?.title || 'New Notification';
+        const notificationBody = payload.notification?.body || payload.data?.body || 'You have a new message';
 
-    // Extract notification data
-    const notificationTitle = payload.notification?.title || payload.data?.title || 'New Notification';
-    const notificationBody = payload.notification?.body || payload.data?.body || 'You have a new message';
+        const notificationOptions = {
+            body: notificationBody,
+            icon: '/firebase-logo.png', // Add your app icon here
+            badge: '/firebase-logo.png',
+            tag: 'notification-tag',
+            requireInteraction: false,
+            data: payload.data || {},
+            actions: [
+                {
+                    action: 'open',
+                    title: 'Open App'
+                },
+                {
+                    action: 'close',
+                    title: 'Close'
+                }
+            ]
+        };
 
-    const notificationOptions = {
-        body: notificationBody,
-        icon: '/firebase-logo.png', // Add your app icon here
-        badge: '/firebase-logo.png',
-        tag: 'notification-tag',
-        requireInteraction: false,
-        data: payload.data || {},
-        actions: [
-            {
-                action: 'open',
-                title: 'Open App'
-            },
-            {
-                action: 'close',
-                title: 'Close'
-            }
-        ]
-    };
+        return self.registration.showNotification(notificationTitle, notificationOptions);
+    });
+} else {
+    console.error('Firebase config not found in service worker query parameters');
+}
 
-    return self.registration.showNotification(notificationTitle, notificationOptions);
-});
 
 // Handle notification click events
 self.addEventListener('notificationclick', function(event) {

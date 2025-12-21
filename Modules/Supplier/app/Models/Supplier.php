@@ -91,6 +91,16 @@ class Supplier extends Authenticatable implements HasMedia
         return $this->morphMany(Address::class, 'addressable');
     }
 
+    public function productVariants(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\Modules\Product\Models\ProductVariant::class);
+    }
+
+    public function deviceTokens(): MorphMany
+    {
+        return $this->morphMany(\App\Models\DeviceToken::class, 'tokenable');
+    }
+
     protected function generateOtpCode(?int $length = null): string
     {
         $length = $length ?? 5;

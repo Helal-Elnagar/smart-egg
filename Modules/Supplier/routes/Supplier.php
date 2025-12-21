@@ -2,8 +2,9 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Supplier\App\Http\Controllers\Auth\AuthController;
-use Modules\Supplier\App\Http\Controllers\Supplier\ProductPricingController;
+use Modules\Supplier\Http\Controllers\Supplier\NotificaionController;
 use Modules\Supplier\App\Http\Controllers\Supplier\MarketPriceController;
+use Modules\Supplier\App\Http\Controllers\Supplier\ProductPricingController;
 
 Route::controller(AuthController::class)->group(function () {
     Route::get('/login', 'login')->name('auth.login');
@@ -27,7 +28,8 @@ Route::middleware(['auth:supplier'])->group(function () {
     Route::view('/home', 'supplier::website.pages.home')->name('website.home');
     Route::view('/orders', 'supplier::website.pages.orders')->name('website.orders');
     Route::view('/files', 'supplier::website.pages.files')->name('website.files');
-    Route::view('/notifications', 'supplier::website.pages.notifications')->name('website.notifications');
+    Route::get('/notifications', [NotificaionController::class , 'index'])->name('website.notifications');
+    Route::delete('/notifications/delete-all', [NotificaionController::class, 'deleteAll'])->name('website.notifications.delete_all');
     Route::view('/wallet', 'supplier::website.pages.wallet')->name('website.wallet');
 
     // Product Pricing Routes

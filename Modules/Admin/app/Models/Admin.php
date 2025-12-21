@@ -40,4 +40,9 @@ class Admin extends Authenticatable
     {
         return $this->is_active == true;
     }
+
+    public function deviceTokens(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(\App\Models\DeviceToken::class, 'tokenable');
+    }
 }

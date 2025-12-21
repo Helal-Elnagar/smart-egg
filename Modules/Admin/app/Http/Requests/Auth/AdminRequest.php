@@ -11,6 +11,7 @@ class AdminRequest extends BasicAdminRequest
         return [
             'email' => 'required|string|exists:admins,email',
             'password' => 'required|string',
+            'device_token' => 'nullable|string',
         ];
     }
 }

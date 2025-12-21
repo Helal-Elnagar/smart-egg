@@ -31,7 +31,7 @@
             <button id="btn-copy" class="btn">Copy Token</button>
         </div>
         <textarea id="token" placeholder="Token will appear here..." readonly></textarea>
-        <p class="small">Requires HTTPS (or <code>localhost</code>) and a modern desktop browser. Ensure <code>public/firebase-web-config.json</code> contains a valid <code>vapidKey</code>.</p>
+        <p class="small">Requires HTTPS (or <code>localhost</code>) and a modern desktop browser. Ensure Firebase settings are configured in the dashboard.</p>
     </div>
 
     <script>
@@ -40,6 +40,17 @@
         const btnPermission = document.getElementById('btn-permission');
         const btnGetToken = document.getElementById('btn-get-token');
         const btnCopy = document.getElementById('btn-copy');
+
+        // Config from DB settings
+        const firebaseConfig = {
+            apiKey: "{{ setting('firebase_api_key') }}",
+            authDomain: "{{ setting('firebase_auth_domain') }}",
+            projectId: "{{ setting('firebase_project_id') }}",
+            storageBucket: "{{ setting('firebase_storage_bucket') }}",
+            messagingSenderId: "{{ setting('firebase_messaging_sender_id') }}",
+            appId: "{{ setting('firebase_app_id') }}",
+            vapidKey: "{{ setting('firebase_vapid_key') }}"
+        };
 
         function setStatus(msg, isError = false) {
             statusEl.textContent = msg;
@@ -53,20 +64,18 @@
         }
 
         async function loadConfig() {
-            const res = await fetch('/firebase-web-config.json', { cache: 'no-store' });
-            if (!res.ok) throw new Error('Failed to load firebase-web-config.json');
-            const raw = await res.json();
-            // Support both { apiKey, ... , vapidKey } and { config: { ... }, vapidKey }
-            const cfg = raw.config ? { ...raw.config, vapidKey: raw.vapidKey } : raw;
+            // Return injected config
+            const cfg = firebaseConfig;
+            
             const missing = [];
             if (!cfg.apiKey) missing.push('apiKey');
             if (!cfg.messagingSenderId) missing.push('messagingSenderId');
             if (!cfg.appId) missing.push('appId');
             if (missing.length) {
-                throw new Error('Invalid Firebase config: missing ' + missing.join(', '));
+                throw new Error('Invalid Firebase config from settings: missing ' + missing.join(', '));
             }
             if (!cfg.vapidKey) {
-                setStatus('Missing vapidKey in firebase-web-config.json. Set your Web Push key.', true);
+                setStatus('Missing vapidKey in settings. Set your Web Push key.', true);
             }
             return cfg;
         }
@@ -88,7 +97,13 @@
         }
 
         async function registerServiceWorker() {
-            const reg = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+            // Construct URL with query parameters
+            const swUrl = new URL('/firebase-messaging-sw.js', window.location.origin);
+            for (const [key, value] of Object.entries(firebaseConfig)) {
+                if (key !== 'vapidKey' && value) swUrl.searchParams.append(key, value);
+            }
+            
+            const reg = await navigator.serviceWorker.register(swUrl.href);
             return reg;
         }
 
