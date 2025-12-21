@@ -33,7 +33,7 @@ class StoreService
 
         $this->notificationService->notifyNewStore($store);
 
-        return Responder::success(new StoreResource($store), __('Registration completed. Please check your WhatsApp'), 201);
+        return Responder::success(new StoreResource($store), __('تم إرسال الكود بنجاح'), 201);
     }
 
     public function verifyOtp(array $data): JsonResponse

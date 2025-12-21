@@ -5,6 +5,8 @@ namespace App\Traits;
 use App\Models\Otp;
 use App\Notifications\SendOtp;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 
 trait HasOtp
 {
@@ -30,7 +32,7 @@ trait HasOtp
      * Get OTP code length (number of digits).
      * Override this method in your model to customize.
      */
-    private $otpCodeLength = 4;
+    private $otpCodeLength = 5;
 
     /**
      * Get default country code.
@@ -91,6 +93,8 @@ trait HasOtp
      */
     public function generateAndSendOtp(?int $expirationMinutes = null, ?int $maxAttempts = null): Otp
     {
+        $this->checkDailyLimit();
+
         $expirationMinutes = $expirationMinutes ?? $this->otpExpirationMinutes;
         $maxAttempts = $maxAttempts ?? $this->otpMaxAttempts;
 
@@ -110,6 +114,7 @@ trait HasOtp
 
         // Send notification
         $this->sendOtpNotification($otp);
+        $this->incrementDailyLimit();
 
         return $otp;
     }
@@ -285,22 +290,26 @@ trait HasOtp
      */
     public function verifyOtp(string $otpCode): bool
     {
+        if (mb_strlen($otpCode) !== 5) {
+            $this->throwOtpError(__('OTP contains 5 digits'));
+        }
+
         $otp = $this->otp;
 
         // Check if OTP exists
         if (! $otp) {
-            throw new \Exception('No OTP found. Please request a new OTP.');
+            $this->throwOtpError(__('No OTP found. Please request a new OTP.'));
         }
 
         // Check if attempts are exhausted
         if ($otp->attempts <= 0) {
             $this->setAttemptsFinishedAt($otp);
-            throw new \Exception('OTP attempts exhausted. Please request a new OTP.');
+            $this->throwOtpError(__('OTP attempts exhausted. Please request a new OTP.'));
         }
 
         // Check if OTP is expired
         if ($this->isOtpExpired($otp)) {
-            throw new \Exception('OTP has expired. Please request a new OTP.');
+            $this->throwOtpError(__('OTP has expired. Please request a new OTP.'));
         }
 
         // Check if OTP code matches
@@ -311,12 +320,12 @@ trait HasOtp
             // If attempts becomes 0 after decrement, set attempts_finished_at
             if ($otp->attempts == 0) {
                 $this->setAttemptsFinishedAt($otp);
-                throw new \Exception('Invalid OTP code. Attempts exhausted. Please request a new OTP.');
+                $this->throwOtpError(__('Invalid OTP code. Attempts exhausted. Please request a new OTP.'));
             }
 
             // Get remaining attempts
             $remainingAttempts = $otp->attempts;
-            throw new \Exception("Invalid OTP code. Attempts remaining: {$remainingAttempts}");
+            $this->throwOtpError(__('Invalid OTP code'));
         }
 
         // OTP code matches - verification successful
@@ -451,5 +460,40 @@ trait HasOtp
         }
 
         return null;
+    }
+
+    /**
+     * Check daily OTP limit.
+     */
+    protected function checkDailyLimit(): void
+    {
+        $key = 'otp_daily_limit:' . get_class($this) . ':' . $this->getKey();
+
+        if (RateLimiter::tooManyAttempts($key, 3)) {
+            $this->throwOtpError(__('Daily Limit Exceeded'));
+        }
+    }
+
+    /**
+     * Throw OTP error in the expected JSON format.
+     */
+    protected function throwOtpError(string $message): void
+    {
+        throw new \Illuminate\Http\Exceptions\HttpResponseException(
+            response()->json([
+                'status' => 403,
+                'data' => null,
+                'message' => $message,
+            ], 403)
+        );
+    }
+
+    /**
+     * Increment daily OTP limit.
+     */
+    protected function incrementDailyLimit(): void
+    {
+        $key = 'otp_daily_limit:' . get_class($this) . ':' . $this->getKey();
+        RateLimiter::hit($key, 60 * 60 * 24);
     }
 }

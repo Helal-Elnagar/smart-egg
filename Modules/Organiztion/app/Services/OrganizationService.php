@@ -34,7 +34,7 @@ class OrganizationService
 
         $this->notificationService->notifyNewOrganization($organization);
 
-        return Responder::success(new \Modules\Organiztion\App\Http\Resources\OrganizationResource($organization), __('Registration completed. Please check your WhatsApp'), 201);
+        return Responder::success(new \Modules\Organiztion\App\Http\Resources\OrganizationResource($organization), __('تم إرسال الكود بنجاح'), 201);
     }
 
     public function verifyOtp(array $data): JsonResponse

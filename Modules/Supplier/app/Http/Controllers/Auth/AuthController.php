@@ -301,15 +301,12 @@ class AuthController extends Controller
             if (! $supplier) {
                 return redirect()->route('supplier.auth.forget');
             }
-            try {
-                $supplier->verifyAndDeleteOtp($code);
-                $request->session()->forget('supplier.reset_verify_id');
-                $request->session()->put('supplier.reset_verified', true);
 
-                return redirect()->route('supplier.auth.new_password');
-            } catch (\Exception $e) {
-                return back()->withErrors(['codes' => $e->getMessage()]);
-            }
+            $supplier->verifyAndDeleteOtp($code);
+            $request->session()->forget('supplier.reset_verify_id');
+            $request->session()->put('supplier.reset_verified', true);
+
+            return redirect()->route('supplier.auth.new_password');
         }
 
         return back()->withErrors(['codes' => __('كود التفعيل غير صحيح')]);
