@@ -25,10 +25,10 @@ class OrganizationResource extends JsonResource
             'otp_verified' => (bool) $this->otp_verified,
             'account_status' => $this->account_status,
             'city' => [
-                'name' => $this->city->name,
+                'name' => $this->city?->name,
             ],
             'region' => [
-                'name' => $this->region->name,
+                'name' => $this->region?->name,
             ],
             'establishment_logo_url' => $this->getFirstMediaUrl('organization_logo'),
             'commercial_registration_image_url' => $this->getFirstMediaUrl('organization_commercial_document'),

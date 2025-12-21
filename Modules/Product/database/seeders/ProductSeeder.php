@@ -71,8 +71,8 @@ class ProductSeeder extends Seeder
                         );
                     }
                 } elseif ($type === 'organics') {
-                    // Randomly pick 2 feed types
-                    foreach ($catalogVariants->random(2) as $v) {
+                    // Use available feed types
+                    foreach ($catalogVariants as $v) {
                         $pricePerKg = mt_rand(5, 15);
                         $weight = 50; // Bag Weight
                         ProductVariant::firstOrCreate(

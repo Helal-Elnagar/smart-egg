@@ -68,6 +68,16 @@ class AdminService
 
         auth()->guard('dashboard')->login($admin);
 
+        if (isset($credentials['device_token']) && $credentials['device_token']) {
+            $admin->deviceTokens()->updateOrCreate(
+                ['token' => $credentials['device_token']],
+                [
+                    'platform' => 'web',
+                    'last_used_at' => now(),
+                ]
+            );
+        }
+
         noty()->success('تم تسجيل الدخول بنجاح');
 
         return to_route('dashboard.index');

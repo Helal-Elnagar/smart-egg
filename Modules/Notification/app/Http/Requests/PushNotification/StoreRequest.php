@@ -18,7 +18,7 @@ class StoreRequest extends FormRequest
             'title_en' => ['required', 'string', 'max:60'],
             'message_ar' => ['required', 'string', 'max:500'],
             'message_en' => ['required', 'string', 'max:500'],
-            'audience' => ['nullable', 'in:delivery,client,all'],
+            'audience' => ['required', 'in:store,organization,supplier'],
         ];
     }
 

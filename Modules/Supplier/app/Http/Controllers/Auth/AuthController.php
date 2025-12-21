@@ -56,7 +56,45 @@ class AuthController extends Controller
             return back()->withErrors(['phone' => __('بيانات الدخول غير صحيحة')])->withInput();
         }
 
+        $user = auth()->guard('supplier')->user();
+
+        if (strtolower($user->review_status) === 'pending') {
+            auth()->guard('supplier')->logout();
+            noty()->error(__('Your account is pending approval.'));
+            return back()->withInput();
+        }
+
+        if (strtolower($user->review_status) === 'rejected') {
+            auth()->guard('supplier')->logout();
+            noty()->error(__('Your account Has Been Rejected.'));
+            return back()->withInput();
+        }
+
+        if (! $user->is_active) {
+            auth()->guard('supplier')->logout();
+            noty()->error(__('Your account has been suspended by the administration'));
+            return back()->withInput();
+        }
+
         $request->session()->regenerate();
+
+        // Save Device Token
+        if ($token = $request->input('device_token')) {
+            $user = auth()->guard('supplier')->user();
+            $deviceToken = \App\Models\DeviceToken::where('token', $token)->first();
+
+            if ($deviceToken) {
+                $deviceToken->tokenable()->associate($user);
+                $deviceToken->last_used_at = now();
+                $deviceToken->save();
+            } else {
+                $user->deviceTokens()->create([
+                    'token' => $token,
+                    'platform' => 'web',
+                    'last_used_at' => now(),
+                ]);
+            }
+        }
 
         return redirect()->route('supplier.website.home');
     }

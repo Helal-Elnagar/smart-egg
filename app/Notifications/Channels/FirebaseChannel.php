@@ -45,24 +45,36 @@ class FirebaseChannel
             // Support sending to topic, single token, or multiple tokens
             if (isset($message['topic'])) {
                 $cloudMessage = $cloudMessage->withTarget('topic', $message['topic']);
-                $messaging->send($cloudMessage);
+                $result = $messaging->send($cloudMessage);
+                \Log::info('Firebase notification sent to topic', ['topic' => $message['topic'], 'result' => $result]);
 
                 return;
             }
 
             if (isset($message['token'])) {
                 $cloudMessage = $cloudMessage->withTarget('token', $message['token']);
-                $messaging->send($cloudMessage);
+                $result = $messaging->send($cloudMessage);
+                \Log::info('Firebase notification sent to token', ['token' => substr($message['token'], 0, 50).'...', 'result' => $result]);
 
                 return;
             }
 
             if (isset($message['tokens']) && is_array($message['tokens']) && $message['tokens'] !== []) {
-                $messaging->sendMulticast($cloudMessage, $message['tokens']);
+                $result = $messaging->sendMulticast($cloudMessage, $message['tokens']);
+                \Log::info('Firebase notification sent to multicast', [
+                    'count' => count($message['tokens']), 
+                    'success_count' => $result->successes()->count(), 
+                    'failure_count' => $result->failures()->count()
+                ]);
+
+                if ($result->failures()->count() > 0) {
+                    \Log::warning('Firebase multicast failures', ['failures' => $result->failures()->getItems()]);
+                }
 
                 return;
             }
         } catch (\Throwable $e) {
+            \Log::error('Firebase sending failed', ['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
             report($e);
         }
     }
@@ -87,17 +99,10 @@ class FirebaseChannel
             }
 
             \Log::warning('Invalid Firebase service account JSON in settings');
+        } else {
+            \Log::warning('Firebase service account JSON not found in settings');
         }
 
-        // Fallback to config file path
-        $credentialsPath = base_path(config('firebase.credentials'));
-
-        if (file_exists($credentialsPath)) {
-            \Log::info('Using Firebase credentials from file: ' . $credentialsPath);
-            return $credentialsPath;
-        }
-
-        \Log::error('Firebase credentials file not found: ' . $credentialsPath);
         return null;
     }
 }

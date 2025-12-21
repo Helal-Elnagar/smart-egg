@@ -105,4 +105,9 @@ class Organization extends Authenticatable implements HasMedia
     {
         return $this->morphMany(Order::class, 'user');
     }
+
+    public function deviceTokens(): MorphMany
+    {
+        return $this->morphMany(\App\Models\DeviceToken::class, 'tokenable');
+    }
 }

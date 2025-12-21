@@ -8,6 +8,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Modules\Notification\App\Http\Requests\PushNotification\StoreRequest;
 use Modules\Notification\Notifications\PushNotificationMessage;
+use Modules\Stores\App\Models\Store;
+use Modules\Organiztion\App\Models\Organization;
+use Modules\Supplier\App\Models\Supplier;
 
 class PushNotificationController extends Controller
 {
@@ -20,16 +23,18 @@ class PushNotificationController extends Controller
     {
         $data = $request->validated();
 
-        $audience = $data['audience'] ?? 'all';
-        $query = User::query()->with('deviceTokens');
+        $audience = $data['audience'];
+        $users = collect();
 
-        if ($audience === 'delivery') {
-            $query->delivery();
-        } elseif ($audience === 'client') {
-            $query->client();
+        if ($audience === 'store') {
+            $users = Store::with('deviceTokens')->get();
+        } elseif ($audience === 'organization') {
+            $users = Organization::with('deviceTokens')->get();
+        } elseif ($audience === 'supplier') {
+            $users = Supplier::with('deviceTokens')->get();
         }
 
-        $users = $query->get()->filter(fn ($user) => $user->deviceTokens->isNotEmpty());
+        $users = $users->filter(fn ($user) => $user->deviceTokens->isNotEmpty());
 
         if ($users->isEmpty()) {
             noty()->warning(__('No users with FCM tokens found for selected audience'));
