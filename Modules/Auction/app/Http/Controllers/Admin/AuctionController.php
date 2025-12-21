@@ -1,9 +1,9 @@
 <?php
 
-namespace Modules\Auction\App\Http\Controllers\Admin;
+namespace Modules\Auction\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Modules\Auction\App\Models\Auction;
+use Modules\Auction\Models\Auction;
 use Illuminate\Http\Request;
 
 class AuctionController extends Controller

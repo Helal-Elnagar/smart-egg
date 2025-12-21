@@ -9,6 +9,7 @@
       <i class="las la-clipboard-list nav-icon"></i>
       <a href="{{ route('supplier.website.orders') }}"> طلباتي </a>
     </li>
+  
 
     <li class="{{ request()->routeIs('supplier.products.index') && request()->query('product_type') == 'egg' ? 'active' : '' }}">
         <i class="las la-egg nav-icon"></i>

@@ -1,17 +1,17 @@
 <?php
 
-namespace Modules\Auction\App\Http\Controllers\Api;
+namespace Modules\Auction\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Modules\Auction\App\Models\Auction;
-use Modules\Auction\App\Models\AuctionOffer;
+use Modules\Auction\Models\Auction;
+use Modules\Auction\Models\AuctionOffer;
 use Modules\Auction\Enums\AuctionStatus;
-use Modules\Auction\App\Models\AuctionItem;
+use Modules\Auction\Models\AuctionItem;
 use Illuminate\Support\Facades\DB;
 use App\Facades\Responder;
 
-use Modules\Auction\App\Notifications\OfferAcceptedNotification;
+use Modules\Auction\Notifications\OfferAcceptedNotification;
 
 class OrganizationAuctionController extends Controller
 {
@@ -105,7 +105,14 @@ class OrganizationAuctionController extends Controller
     {
         $request->validate([
             'offer_id' => 'required|exists:auction_offers,id',
+            'payment_method_id' => 'nullable|exists:payment_methods,id',
+            'bank_id' => 'nullable|exists:banks,id',
+            'company_id' => 'nullable|exists:companies,id',
         ]);
+
+        if (!$request->payment_method_id && !$request->bank_id && !$request->company_id) {
+            return Responder::error(__('Please select a payment method'), [], 422);
+        }
 
         $user = auth()->user();
         $auction = Auction::where('id', $id)
@@ -126,16 +133,21 @@ class OrganizationAuctionController extends Controller
 
             $offer->update(['status' => 'accepted']);
             
-            // Reject other offers? Or just leave them?
-            // Usually we reject others or they expire.
+            // Reject other offers
             AuctionOffer::where('auction_id', $auction->id)
                 ->where('id', '!=', $offer->id)
                 ->update(['status' => 'rejected']);
 
             $auction->update([
                 'status' => AuctionStatus::WAITING_FOR_CONFIRMATION_AND_PAYMENT,
-                // 'accepted_offer_id' => $offer->id // If we added this column
+                'payment_method_id' => $request->payment_method_id,
+                'bank_id' => $request->bank_id,
+                'company_id' => $request->company_id,
             ]);
+
+            if ($request->payment_method_id) {
+                $this->initializePayment($auction, $offer);
+            }
 
             if ($offer->supplier) {
                 $offer->supplier->notify(new OfferAcceptedNotification($offer));
@@ -143,11 +155,70 @@ class OrganizationAuctionController extends Controller
 
             DB::commit();
 
-            return Responder::success($auction, __('Offer accepted successfully'));
+            return Responder::success($auction->refresh(), __('Offer accepted successfully'));
 
         } catch (\Exception $e) {
             DB::rollBack();
             return Responder::error($e->getMessage(), [], 500);
+        }
+    }
+
+    protected function initializePayment(Auction $auction, AuctionOffer $offer): void
+    {
+        try {
+            $paymentMethod = $auction->paymentMethod;
+            if (! $paymentMethod) {
+                return;
+            }
+
+            // Skip cash-like methods
+            $name = strtolower(trim($paymentMethod->name));
+            if (in_array($name, ['cash', 'cod', 'cash on delivery'], true)) {
+                return;
+            }
+
+            $gateway = $this->gatewayManager->default();
+            $driverRecord = GatewaySetting::query()->where('is_default', true)->first();
+            $driverName = $driverRecord ? (string) $driverRecord->driver : (string) config('gateways.default', 'paymob');
+            
+            // Use Organization (User) info
+            $user = auth()->user();
+            $fullName = (string) $user->name;
+            $nameParts = preg_split('/\s+/', trim($fullName)) ?: [];
+            $firstName = (string) ($nameParts[0] ?? 'Customer');
+            $lastName = (string) (implode(' ', array_slice($nameParts, 1)) ?: 'Customer');
+
+            $result = $gateway->createPaymentRequest([
+                'amount_cents' => (int) round($offer->price * 100),
+                'currency' => $driverName === 'myfatoorah' ? 'SAR' : 'EGP', // Assuming similar logic to OrderService
+                'billing_data' => [
+                    'first_name' => $firstName,
+                    'last_name' => $lastName,
+                    'email' => $user->email ?? 'customer@example.com',
+                    'phone_number' => $user->phone ?? '0000000000',
+                    'apartment' => 'NA',
+                    'floor' => 'NA',
+                    'street' => 'NA',
+                    'building' => 'NA',
+                    'shipping_method' => 'NA',
+                    'postal_code' => '0000',
+                    'city' => 'NA',
+                    'country' => 'EG', // Default country? Or fetch from address if available
+                    'state' => 'NA',
+                ],
+                'merchant_order_id' => 'AUC-' . $auction->id . '-' . time(), // Unique ID
+            ]);
+
+            $auction->update([
+                'payment_driver' => $driverName,
+                'gateway_order_id' => (string) ($result['order_id'] ?? ''),
+                'payment_token' => (string) ($result['payment_token'] ?? ''),
+                'payment_redirect_url' => (string) ($result['redirect_url'] ?? ''),
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Auction payment initialization failed', ['message' => $e->getMessage()]);
+            // We do not stop the process, but log the error. 
+            // The user might need to retry payment later.
         }
     }
 }

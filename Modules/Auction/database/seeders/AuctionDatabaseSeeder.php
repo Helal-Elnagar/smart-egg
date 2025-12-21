@@ -13,6 +13,7 @@ class AuctionDatabaseSeeder extends Seeder
     {
         $this->call([
             AuctionSettingsSeeder::class,
+            AuctionDemoSeeder::class,
         ]);
     }
 }

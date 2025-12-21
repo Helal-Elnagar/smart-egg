@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Auction\App\Models;
+namespace Modules\Auction\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,11 +23,17 @@ class Auction extends Model implements HasMedia
         'organization_type',
         'product_type',
         'payment_method_id',
+        'bank_id',
+        'company_id',
         'address_id',
         'delivery_duration',
         'notes',
         'status',
         'closed_at',
+        'payment_driver',
+        'gateway_order_id',
+        'payment_token',
+        'payment_redirect_url',
     ];
 
     protected $casts = [

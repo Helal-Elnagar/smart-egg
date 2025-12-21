@@ -9,7 +9,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 use Illuminate\Console\Scheduling\Schedule;
-use Modules\Auction\App\Console\CheckAuctionTimeout;
+use Modules\Auction\Console\CheckAuctionTimeout;
 
 class AuctionServiceProvider extends ServiceProvider
 {

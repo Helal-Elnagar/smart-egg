@@ -1,15 +1,15 @@
 <?php
 
-namespace Modules\Auction\App\Http\Controllers\Api;
+namespace Modules\Auction\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Modules\Auction\App\Models\Auction;
-use Modules\Auction\App\Models\AuctionOffer;
+use Modules\Auction\Models\Auction;
+use Modules\Auction\Models\AuctionOffer;
 use Modules\Auction\Enums\AuctionStatus;
 use App\Facades\Responder;
 
-use Modules\Auction\App\Notifications\NewOfferReceivedNotification;
+use Modules\Auction\Notifications\NewOfferReceivedNotification;
 
 class SupplierAuctionController extends Controller
 {

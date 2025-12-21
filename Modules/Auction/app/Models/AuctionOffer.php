@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Auction\App\Models;
+namespace Modules\Auction\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

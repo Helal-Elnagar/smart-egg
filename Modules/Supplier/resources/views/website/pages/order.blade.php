@@ -1,5 +1,5 @@
 @extends('supplier::website.partials.master')
-@section('title','البيضة الذكية / تفاصيل الطلب')
+@section('title','البيضة الذكية / تفاصيل المزاد')
 @section('header')
   @include('supplier::website.partials.top-header')
 @endsection
@@ -11,111 +11,73 @@
         <div class="dashboard-content">
           <div class="dashboard-title-bar">
             <h2 class="dashboard-title">
-              <i class="las la-arrow-right dashboard-title-icon"></i> تفاصيل الطلب #123
+              <i class="las la-arrow-right dashboard-title-icon"></i> تفاصيل المزاد #{{ $auction->id }}
             </h2>
             <!-- send-proposal modal -->
-            <button type="button" class="send-proposal-btn" data-toggle="modal" data-target="#sendProposalModal"> إرسال عرض سعر </button>
+            @if($auction->status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS)
+            <button type="button" class="send-proposal-btn" data-toggle="modal" data-target="#sendProposalModal"> 
+                {{ $myOffer ? 'تحديث عرض السعر' : 'إرسال عرض سعر' }}
+            </button>
+            @endif
+
             <!-- Modal -->
             <div class="modal fade" id="sendProposalModal" tabindex="-1" aria-labelledby="sendProposalModalLabel" aria-hidden="true">
               <div class="modal-dialog">
                 <div class="modal-content">
+                  <form action="{{ route('supplier.website.auctions.offer', $auction->id) }}" method="POST">
+                  @csrf
                   <div class="modal-header">
-                    <h5 class="modal-title" id="sendProposalModalLabel">إرسال عرض سعر </h5>
+                    <h5 class="modal-title" id="sendProposalModalLabel">{{ $myOffer ? 'تحديث عرض السعر' : 'إرسال عرض سعر' }} </h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                       <span aria-hidden="true">&times;</span>
                     </button>
                   </div>
                   <div class="modal-body">
+                    @foreach($auction->items as $item)
                     <div class="proposal-block">
                       <div class="product-details">
                         <div class="product-img">
-                          <img class="img-responsive" src="{{ asset('supplier/images/01.png') }}" alt="product image">
+                          <img class="img-responsive" src="{{ $item->product->image_url ?? asset('supplier/images/01.png') }}" alt="product image">
                         </div>
                         <div class="product-text">
-                          <h3 class="product-title"> كرتون بيض وسط ابيض - طبق 30 بيضة </h3>
+                          <h3 class="product-title"> {{ $item->product->name ?? 'منتج' }} {{ $item->variant->name ?? '' }} </h3>
                           <ul class="product-details-list">
                             <li>
-                              <i class="las la-border-all product-details-list-icon"></i> بيض الدواجن
+                              <i class="las la-border-all product-details-list-icon"></i> {{ $item->product->category->name ?? 'تصنيف' }}
                             </li>
                             <li>
-                              <i class="las la-weight-hanging product-details-list-icon"></i> وسط
+                              <i class="las la-weight-hanging product-details-list-icon"></i> {{ $item->quantity }}
                             </li>
-                          </ul>
-                          <ul class="product-details-list">
-                            <li class="product-details-list-label"> الكمية المطلوبة </li>
-                            <li> 150 </li>
                           </ul>
                         </div>
                       </div>
                       <div class="proposal-inputs">
-                        <div class="form-block">
-                          <label class="form-label"> خيارات التغليف </label>
-                          <div class="form-input-div">
-                            <i class="las la-angle-down arrow-icon"></i>
-                            <select class="form-input-1">
-                              <option>كرتون</option>
-                              <option>كرتون</option>
-                              <option>كرتون</option>
-                              <option>كرتون</option>
-                            </select>
-                          </div>
-                        </div>
-                        <div class="form-block">
-                          <label class="form-label"> السعر </label>
+                        <div class="form-block" style="width: 100%;">
+                          <label class="form-label"> السعر (ر.س) </label>
                           <div class="form-input-div">
                             <span class="arrow-icon"> ر.س </span>
-                            <input type="text" class="form-input-1" placeholder="">
+                            @php
+                                $val = '';
+                                if($loop->first && $myOffer) $val = $myOffer->price;
+                            @endphp
+                            <input type="number" step="0.01" name="prices[]" class="form-input-1" placeholder="أدخل السعر" value="{{ $val }}">
                           </div>
                         </div>
                       </div>
                     </div>
-                    <div class="proposal-block">
-                      <div class="product-details">
-                        <div class="product-img">
-                          <img class="img-responsive" src="{{ asset('supplier/images/02.png') }}" alt="product image">
+                    @endforeach
+                    
+                    <div class="form-block">
+                        <label class="form-label"> ملاحظات </label>
+                        <div class="form-input-div">
+                            <textarea name="notes" class="form-input-1" rows="3">{{ $myOffer->notes ?? '' }}</textarea>
                         </div>
-                        <div class="product-text">
-                          <h3 class="product-title"> دجاج مجمد 1100 جرام </h3>
-                          <ul class="product-details-list">
-                            <li>
-                              <i class="las la-border-all product-details-list-icon"></i> بيض الدواجن
-                            </li>
-                            <li>
-                              <i class="las la-weight-hanging product-details-list-icon"></i> 1100 جرام
-                            </li>
-                          </ul>
-                          <ul class="product-details-list">
-                            <li class="product-details-list-label"> الكمية المطلوبة </li>
-                            <li> 150 </li>
-                          </ul>
-                        </div>
-                      </div>
-                      <div class="proposal-inputs">
-                        <div class="form-block">
-                          <label class="form-label"> خيارات التغليف </label>
-                          <div class="form-input-div">
-                            <i class="las la-angle-down arrow-icon"></i>
-                            <select class="form-input-1">
-                              <option>كرتون</option>
-                              <option>كرتون</option>
-                              <option>كرتون</option>
-                              <option>كرتون</option>
-                            </select>
-                          </div>
-                        </div>
-                        <div class="form-block">
-                          <label class="form-label"> السعر </label>
-                          <div class="form-input-div">
-                            <span class="arrow-icon"> ر.س </span>
-                            <input type="text" class="form-input-1" placeholder="">
-                          </div>
-                        </div>
-                      </div>
                     </div>
                   </div>
                   <div class="submit-btn-div">
                     <button type="submit" class="submit-btn"> إرسال </button>
                   </div>
+                  </form>
                 </div>
               </div>
             </div>
@@ -123,131 +85,83 @@
           <ul class="order-list order-list-block">
             <li>
               <label class="order-label">
-                <i class="las la-hashtag order-list-icon"></i> رقم الجولة </label> #123
+                <i class="las la-hashtag order-list-icon"></i> رقم المزاد </label> #{{ $auction->id }}
             </li>
             <li>
               <label class="order-label">
-                <i class="las la-calendar order-list-icon"></i> تاريخ ووقت إنشاء الجولة </label> 2023/03/01
+                <i class="las la-calendar order-list-icon"></i> تاريخ الإنشاء </label> {{ $auction->created_at->format('Y/m/d') }}
             </li>
             <li>
               <label class="order-label">
-                <i class="las la-credit-card order-list-icon"></i> طريقة الدفع </label> كاش
+                <i class="las la-credit-card order-list-icon"></i> طريقة الدفع </label> {{ $auction->paymentMethod->name ?? 'غير محدد' }}
             </li>
           </ul>
           <div class="order-status-block">
             <label class="order-label">
-              <i class="las la-tag order-list-icon"></i> حالة الطلب </label>
+              <i class="las la-tag order-list-icon"></i> حالة المزاد </label>
             <ul class="linked-list">
-              <li class="active">
-                <i class="las la-check linked-list-icon"></i> في انتظار عروض الأسعار <span class="price-note"> باقي 00:45 على انتهاء الجولة </span>
+              @php
+                 $status = $auction->status;
+                 $isMyOfferSent = $myOffer ? true : false;
+              @endphp
+              <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS && !$isMyOfferSent ? 'active' : '' }}">
+                <i class="las la-check linked-list-icon"></i> في انتظار عروض الأسعار
               </li>
-              <li>
+              <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS && $isMyOfferSent ? 'active' : '' }}">
                 <i class="las la-check linked-list-icon"></i> تم إرسال عرض سعر
               </li>
-              <li>
+              <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE ? 'active' : '' }}">
                 <i class="las la-check linked-list-icon"></i> في انتظار قبول عرض السعر
               </li>
-              <li>
+              <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_CONFIRMATION_AND_PAYMENT ? 'active' : '' }}">
                 <i class="las la-check linked-list-icon"></i> في انتظار التأكيد والدفع
               </li>
-              <li>
-                <i class="las la-check linked-list-icon"></i> تم الدفع وجاري التحويل
+              <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING ? 'active' : '' }}">
+                <i class="las la-check linked-list-icon"></i> تم الدفع وجاري التجهيز
               </li>
-              <li>
-                <i class="las la-check linked-list-icon"></i> جاري التجهيز
-              </li>
-              <li>
+              <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::PROCESSED ? 'active' : '' }}">
                 <i class="las la-check linked-list-icon"></i> تم التجهيز
               </li>
-              <li>
+              <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::SHIPPING ? 'active' : '' }}">
                 <i class="las la-check linked-list-icon"></i> جاري الشحن
               </li>
-              <li>
+              <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::SHIPPED_AND_WAITING_DELIVERY ? 'active' : '' }}">
                 <i class="las la-check linked-list-icon"></i> تم الشحن
               </li>
             </ul>
           </div>
           <div class="order-status-block">
             <label class="order-label">
-              <i class="las la-truck order-list-icon"></i> عنوان استلام الطلبية </label>
-            <p class="order-text"> عبدالله صالح </p>
-            <p class="order-text"> 43 شارع صلاح الدين الأيوبي - الملز - خلف البنك الأهلي </p>
-            <p class="order-text"> 0540000000 </p>
+              <i class="las la-truck order-list-icon"></i> عنوان التوصيل </label>
+            @if($auction->address)
+            <p class="order-text"> {{ $auction->address->name ?? '' }} </p>
+            <p class="order-text"> {{ $auction->address->address ?? '' }} </p>
+            <p class="order-text"> {{ $auction->address->phone ?? '' }} </p>
+            @else
+            <p class="order-text"> غير محدد </p>
+            @endif
           </div>
           <div class="order-status-block">
             <label class="order-label">
               <i class="las la-comment order-list-icon"></i> الملاحظات والشروط </label>
-            <p class="order-text"> هنالك العديد من الأنواع المتوفرة لنصوص لوريم إيبسوم، ولكن الغالبية تم تعديلها بشكل ما عبر إدخال بعض النوادر أو الكلمات العشوائية إلى النص. هنالك العديد من الأنواع المتوفرة لنصوص لوريم إيبسوم، ولكن الغالبية تم تعديلها بشكل ما عبر إدخال بعض النوادر أو الكلمات العشوائية إلى النص. </p>
+            <p class="order-text"> {{ $auction->notes ?? 'لا توجد ملاحظات' }} </p>
           </div>
+          @if($auction->media->count() > 0)
           <div class="order-status-block">
             <label class="order-label">
               <i class="las la-file order-list-icon"></i> المرفقات </label>
+            @foreach($auction->media as $media)
             <div class="attachment-bar">
               <div class="attachment-details">
-                <span class="order-text"> filename.pdf </span>
-                <span class="attachment-name"> العميل: عبدالله صالح </span>
+                <span class="order-text"> {{ $media->file_name }} </span>
               </div>
-              <button class="download-link"> تحميل </button>
+              <a href="{{ $media->getUrl() }}" target="_blank" class="download-link"> تحميل </a>
             </div>
-            <div class="attachment-bar">
-              <div class="attachment-details">
-                <span class="order-text"> filename.pdf </span>
-                <span class="attachment-name"> العميل: عبدالله صالح </span>
-              </div>
-              <button class="download-link"> تحميل </button>
-            </div>
+            @endforeach
           </div>
-          <div class="order-status-block">
-            <label class="order-label">
-              <i class="las la-boxes order-list-icon"></i> المنتجات </label>
-            <div class="proposal-block">
-              <div class="product-details">
-                <div class="product-img">
-                  <img class="img-responsive" src="{{ asset('supplier/images/01.png') }}" alt="product image">
-                </div>
-                <div class="product-text">
-                  <h3 class="product-title"> كرتون بيض وسط ابيض - طبق 30 بيضة </h3>
-                  <ul class="product-details-list">
-                    <li>
-                      <i class="las la-border-all product-details-list-icon"></i> بيض الدواجن
-                    </li>
-                    <li>
-                      <i class="las la-weight-hanging product-details-list-icon"></i> وسط
-                    </li>
-                  </ul>
-                  <ul class="product-details-list">
-                    <li class="product-details-list-label"> الكمية المطلوبة </li>
-                    <li> 150 </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-            <div class="proposal-block">
-              <div class="product-details">
-                <div class="product-img">
-                  <img class="img-responsive" src="{{ asset('supplier/images/02.png') }}" alt="product image">
-                </div>
-                <div class="product-text">
-                  <h3 class="product-title"> دجاج مجمد 1100 جرام </h3>
-                  <ul class="product-details-list">
-                    <li>
-                      <i class="las la-border-all product-details-list-icon"></i> بيض الدواجن
-                    </li>
-                    <li>
-                      <i class="las la-weight-hanging product-details-list-icon"></i> 1100 جرام
-                    </li>
-                  </ul>
-                  <ul class="product-details-list">
-                    <li class="product-details-list-label"> الكمية المطلوبة </li>
-                    <li> 150 </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
+          @endif
         </div>
       </div>
     </div>
-    <!-- dashboard -->
-  @include('supplier::website.partials.footer')
+    @include('supplier::website.partials.footer')
 @endsection

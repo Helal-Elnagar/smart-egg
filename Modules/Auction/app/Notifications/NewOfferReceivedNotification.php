@@ -1,12 +1,12 @@
 <?php
 
-namespace Modules\Auction\App\Notifications;
+namespace Modules\Auction\Notifications;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
-use Modules\Auction\App\Models\AuctionOffer;
+use Modules\Auction\Models\AuctionOffer;
 
 class NewOfferReceivedNotification extends Notification implements ShouldQueue
 {

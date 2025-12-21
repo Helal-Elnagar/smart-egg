@@ -1,9 +1,9 @@
 <?php
 
-namespace Modules\Auction\App\Console;
+namespace Modules\Auction\Console;
 
 use Illuminate\Console\Command;
-use Modules\Auction\App\Models\Auction;
+use Modules\Auction\Models\Auction;
 use Modules\Auction\Enums\AuctionStatus;
 use Modules\Setting\Models\Setting;
 use Carbon\Carbon;
