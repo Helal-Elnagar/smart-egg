@@ -2,6 +2,7 @@
   $headers = [
     ['label' => '', 'key' => 'select', 'sortable' => false],
     ['label' => '#', 'key' => 'id', 'sortable' => true],
+    ['label' => __('Image'), 'key' => 'image', 'sortable' => false],
     ['label' => __('Title'), 'key' => 'title', 'sortable' => true],
     ['label' => __('Status'), 'key' => 'is_active', 'sortable' => true],
     ['label' => __('Author'), 'key' => 'author_id', 'sortable' => false],
@@ -37,6 +38,13 @@
       <tr>
         <td><input type="checkbox" class="row-select" value="{{ $b->id }}" /></td>
         <td>{{ $b->id }}</td>
+        <td>
+            @if($b->hasMedia('blogs'))
+                <img src="{{ $b->getFirstMediaUrl('blogs', 'thumb') }}" alt="{{ $b->title }}" class="img-thumbnail" style="width: 50px; height: 50px; object-fit: cover;">
+            @else
+                <span class="text-muted">No Image</span>
+            @endif
+        </td>
         <td>{{ $b->title }}</td>
         <td>
                         {!! toggleBooleanView($b, route('dashboard.model.toggle', ['model' => 'Blog', 'id' => $b->id, 'field' => 'is_active', 'module' => 'Blog']), 'is_active', 1) !!}

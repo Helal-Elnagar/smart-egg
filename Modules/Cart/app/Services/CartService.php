@@ -100,6 +100,29 @@ class CartService
     }
 
     /**
+     * Update item in cart by variant ID
+     */
+    public function updateItemInCart($user, int $cartId, int $productVariantId, int $quantity): Cart
+    {
+        $cart = Cart::where('id', $cartId)
+            ->where('user_id', $user->id)
+            ->where('user_type', get_class($user))
+            ->firstOrFail();
+
+        $cartItem = CartItem::where('cart_id', $cart->id)
+            ->where('product_variant_id', $productVariantId)
+            ->first();
+
+        if (! $cartItem) {
+            throw new \Exception(__('cart.item_not_found'));
+        }
+
+        $this->updateCartItemQuantity($cartItem, $quantity, $cartItem->price);
+
+        return $cart->fresh(['cartItems.product', 'cartItems.productVariant', 'coupon']);
+    }
+
+    /**
      * Update cart item quantity
      */
     public function updateCartItem($user, int $itemId, int $quantity)

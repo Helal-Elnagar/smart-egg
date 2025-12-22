@@ -27,6 +27,23 @@ class BlogInteractionController extends Controller
 
         $user = request()->user();
 
+        $like = Like::where('blog_id', $id)
+            ->where('likeable_type', get_class($user))
+            ->where('likeable_id', $user->getAuthIdentifier())
+            ->first();
+
+        if ($like) {
+            if ($like->type == $request->input('type')) {
+                $like->delete();
+                return Responder::success(__('Deleted Successfully'), 200);
+            } else {
+                $like->update([
+                    'type' => $request->input('type'),
+                ]);
+                return Responder::success(__('Updated Successfully'), 200);
+            }
+        }
+
         $like = Like::create([
             'type' => $request->input('type', 'like'),
             'likeable_type' => get_class($user),
