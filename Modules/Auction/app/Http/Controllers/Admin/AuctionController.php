@@ -18,13 +18,13 @@ class AuctionController extends Controller
             Auction::class,
             'auction::admin.partials.table',
             itemsKey: 'items',
-            with: ['organization', 'paymentMethod']
+            with: ['organization', 'paymentMethod', 'bank', 'company']
         );
     }
 
     public function show($id)
     {
-        $auction = Auction::with(['organization', 'items.product', 'items.variant', 'offers.supplier', 'paymentMethod', 'address'])
+        $auction = Auction::with(['organization', 'items.product', 'items.variant', 'offers.supplier', 'paymentMethod', 'bank', 'company', 'address'])
             ->findOrFail($id);
 
         return view('auction::admin.show', compact('auction'));

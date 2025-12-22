@@ -62,6 +62,15 @@ class AuctionService
 
             DB::commit();
 
+            // Notify all active suppliers about the new auction
+            try {
+                $suppliers = \Modules\Supplier\App\Models\Supplier::where('is_active', true)->get(['id']);
+                foreach ($suppliers as $supplier) {
+                    $supplier->notify(new \Modules\Auction\Notifications\NewAuctionNotification($auction));
+                }
+            } catch (\Throwable $e) {
+            }
+
             return Responder::success($auction->load('items'), __('Auction created successfully'));
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -177,7 +186,7 @@ class AuctionService
 
     public function showForSupplier(int $id): JsonResponse
     {
-        $auction = Auction::with(['items.product', 'items.variant', 'paymentMethod', 'address', 'media'])
+        $auction = Auction::with(['items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'address', 'media'])
             ->find($id);
         if (! $auction) {
             return Responder::error(__('Item Not Found'), [], 404);

@@ -3,8 +3,11 @@
 namespace Modules\Auction\Providers;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Modules\Auction\Models\Auction;
+use Modules\Auction\Notifications\AuctionStatusChangedNotification;
 use Modules\Auction\Console\CheckAuctionTimeout;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
@@ -29,6 +32,15 @@ class AuctionServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
+
+        Auction::updated(function (Auction $auction) {
+            if ($auction->wasChanged('status') && $auction->organization) {
+                try {
+                    $auction->organization->notify(new AuctionStatusChangedNotification($auction, $auction->status));
+                } catch (\Throwable $e) {
+                }
+            }
+        });
     }
 
     /**

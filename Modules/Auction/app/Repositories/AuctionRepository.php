@@ -21,7 +21,7 @@ class AuctionRepository extends ModelRepositories
     {
         return $this->auction->where('organization_id', $org->getKey())
             ->where('organization_type', get_class($org))
-            ->with(['items.product', 'items.variant', 'paymentMethod', 'address'])
+            ->with(['items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'address'])
             ->latest()
             ->paginate($perPage);
     }
@@ -31,14 +31,14 @@ class AuctionRepository extends ModelRepositories
         return $this->auction->where('id', $id)
             ->where('organization_id', $org->getKey())
             ->where('organization_type', get_class($org))
-            ->with(['items.product', 'items.variant', 'paymentMethod', 'address', 'offers.supplier', 'media'])
+            ->with(['items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'address', 'offers.supplier', 'media'])
             ->first();
     }
 
     public function paginateAvailableForSuppliers(int $perPage = 10): LengthAwarePaginator
     {
         return $this->auction->where('status', AuctionStatus::WAITING_FOR_OFFERS)
-            ->with(['items.product', 'items.variant', 'paymentMethod', 'organization.city'])
+            ->with(['items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'organization.city'])
             ->latest()
             ->paginate($perPage);
     }

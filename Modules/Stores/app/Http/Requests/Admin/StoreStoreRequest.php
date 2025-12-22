@@ -26,6 +26,7 @@ class StoreStoreRequest extends FormRequest
             'registration_issue_date' => ['required', 'date'],
             'registration_expiry_date' => ['required', 'date', 'after:registration_issue_date'],
             'tax_number' => ['required', 'numeric', 'digits:15', 'starts_with:3', 'unique:stores,tax_number'],
+            'is_active' => ['nullable', 'boolean', 'sometimes'],
         ];
     }
 

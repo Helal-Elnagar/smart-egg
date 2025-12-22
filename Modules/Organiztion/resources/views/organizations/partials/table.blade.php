@@ -8,6 +8,7 @@
     ['label' => __('Account Type'), 'key' => 'account_type', 'sortable' => true],
     ['label' => __('Status'), 'key' => 'account_status', 'sortable' => true],
     ['label' => __('Verified'), 'key' => 'otp_verified', 'sortable' => true],
+    ['label' => __('Active'), 'key' => 'is_active', 'sortable' => true],
     ['label' => __('Actions'), 'key' => 'actions', 'sortable' => false],
   ];
 @endphp
@@ -57,6 +58,9 @@
                         @else
                             <span class="badge text-bg-warning">{{ __('No') }}</span>
                         @endif
+                    </td>
+                    <td>
+                        {!! toggleBooleanView($item, route('dashboard.model.toggle', ['model' => 'Organization', 'id' => $item->id, 'field' => 'is_active', 'module' => 'Organiztion\\App']), 'is_active', 1) !!}
                     </td>
                     <td class="text-center">
                         <div class="btn-group" role="group">

@@ -48,7 +48,7 @@
           <span class="badge {{ $i->review_status === 'approved' ? 'bg-success' : ($i->review_status === 'rejected' ? 'bg-danger' : 'bg-warning') }}">{{ __($i->review_status) }}</span>
         </td>
         <td>
-          <span class="badge {{ $i->is_active ? 'bg-success' : 'bg-secondary' }}">{{ $i->is_active ? __('Active') : __('Inactive') }}</span>
+          {!! toggleBooleanView($i, route('dashboard.model.toggle', ['model' => 'Supplier', 'id' => $i->id, 'field' => 'is_active', 'module' => 'Supplier\\App']), 'is_active', 1) !!}
         </td>
         <td class="text-center">
           <div class="btn-group" role="group">

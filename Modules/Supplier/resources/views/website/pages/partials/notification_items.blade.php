@@ -9,10 +9,10 @@
 
         <div class="notification-text">
             <h6 class="mb-1 fw-bold">
-                {{ $notification->data['title_' . app()->getLocale()] ?? $notification->data['title_ar'] ?? $notification->data['title_en'] ?? '' }}
+                {{ $notification->data['title_' . app()->getLocale()] ?? $notification->data['title_ar'] ?? $notification->data['title_en'] ??$notification->data['title'] ?? $notification->data['title'] ?? '' }}
             </h6>
             <p class="notification-paragraph">
-                {{ $notification->data['message_' . app()->getLocale()] ?? $notification->data['message_ar'] ?? $notification->data['message_en'] ?? '' }}
+                {{ $notification->data['message_' . app()->getLocale()] ?? $notification->data['message_ar'] ?? $notification->data['message_en'] ??$notification->data['message'] ?? $notification->data['message'] ?? '' }}
             </p>
 
             <span class="not-date">

@@ -35,6 +35,7 @@ class Store extends Authenticatable implements HasMedia
         'city_id',
         'otp_verified',
         'account_status',
+        'is_active',
     ];
 
     protected function casts(): array
@@ -43,6 +44,7 @@ class Store extends Authenticatable implements HasMedia
             'registration_issue_date' => 'date',
             'registration_expiry_date' => 'date',
             'otp_verified' => 'boolean',
+            'is_active' => 'boolean',
         ];
     }
 

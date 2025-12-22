@@ -4,17 +4,43 @@
     <div class="card">
         <div class="card-header d-flex align-items-center justify-content-between">
             <h3 class="mb-0">{{ __('Auction Details') }} #{{ $auction->id }}</h3>
-            <span class="badge bg-secondary">{{ $auction->status?->label() }}</span>
+            @php
+                $statusClass = match ($auction->status) {
+                    \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS,
+                    \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE,
+                    \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_CONFIRMATION_AND_PAYMENT,
+                    \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_PAYMENT_CONFIRMATION_FROM_FINANCE,
+                    \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL,
+                    \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_SUPPLIER_ACCEPTANCE => 'bg-warning',
+                    \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING,
+                    \Modules\Auction\Enums\AuctionStatus::SHIPPING,
+                    \Modules\Auction\Enums\AuctionStatus::SHIPPED_AND_WAITING_DELIVERY => 'bg-primary',
+                    \Modules\Auction\Enums\AuctionStatus::PROCESSED,
+                    \Modules\Auction\Enums\AuctionStatus::RECEIVED => 'bg-success',
+                    \Modules\Auction\Enums\AuctionStatus::CLOSED => 'bg-secondary',
+                    default => 'bg-secondary',
+                };
+            @endphp
+            <span class="badge {{ $statusClass }}">{{ $auction->status?->label() }}</span>
         </div>
         <div class="card-body">
             <div class="row">
                 <div class="col-md-6">
                     <p><strong>{{ __('Organization') }}:</strong> {{ $auction->organization?->name ?? $auction->organization?->full_name }}</p>
-                    <p><strong>{{ __('Product Type') }}:</strong> {{ $auction->product_type }}</p>
+                    <p><strong>{{ __('Product Type') }}:</strong> {{ __($auction->product_type) }}</p>
                     <p><strong>{{ __('Notes') }}:</strong> {{ $auction->notes }}</p>
                 </div>
                 <div class="col-md-6">
-                    <p><strong>{{ __('Payment Method') }}:</strong> {{ $auction->paymentMethod->name }}</p>
+                    <p><strong>{{ __('Payment Method') }}:</strong>
+                        @if($auction->bank)
+                            {{ __('Bank') }} - {{ $auction->bank->name }}
+                        @else
+                            {{ $auction->paymentMethod->name ?? '-' }}
+                        @endif
+                    </p>
+                    @if($auction->company)
+                        <p><strong>{{ __('Company') }}:</strong> {{ $auction->company->name }}</p>
+                    @endif
                     <p><strong>{{ __('Delivery Duration') }}:</strong> {{ $auction->delivery_duration }} {{ __('days') }}</p>
                     <p><strong>{{ __('Total') }}:</strong> {{ number_format((float)$auction->total_amount, 2) }}</p>
                 </div>
@@ -54,7 +80,15 @@
                         <tr>
                             <td>{{ $offer->supplier->name ?? $offer->supplier->full_name }}</td>
                             <td>{{ $offer->price }}</td>
-                            <td>{{ $offer->status }}</td>
+                            @php
+                                $offerClass = match ($offer->status) {
+                                    'accepted' => 'bg-success',
+                                    'rejected' => 'bg-danger',
+                                    'pending' => 'bg-warning',
+                                    default => 'bg-secondary',
+                                };
+                            @endphp
+                            <td><span class="badge {{ $offerClass }}">{{ __($offer->status) }}</span></td>
                         </tr>
                     @endforeach
                 </tbody>

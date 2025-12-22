@@ -105,6 +105,14 @@
                     </select>
                     <div class="invalid-feedback">@error('city_id'){{ $message }}@enderror</div>
                 </div>
+                <div class="col-md-6">
+                    <label class="form-label">{{ __('Active') }}</label>
+                    <select name="is_active" class="form-select @error('is_active') is-invalid @enderror">
+                        <option value="1" {{ old('is_active', $store->is_active ? '1' : '0') == '1' ? 'selected' : '' }}>{{ __('Active') }}</option>
+                        <option value="0" {{ old('is_active', $store->is_active ? '1' : '0') == '0' ? 'selected' : '' }}>{{ __('Inactive') }}</option>
+                    </select>
+                    <div class="invalid-feedback">@error('is_active'){{ $message }}@enderror</div>
+                </div>
             </div>
 
             <div class="mt-4 d-flex gap-2">

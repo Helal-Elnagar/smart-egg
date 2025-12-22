@@ -30,7 +30,7 @@ class AuctionController extends Controller
 
     public function show($id)
     {
-        $auction = Auction::with(['organization', 'items.product', 'items.variant', 'paymentMethod', 'address', 'media'])
+        $auction = Auction::with(['organization', 'items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'address', 'media'])
             ->findOrFail($id);
 
         $user = auth()->user();

@@ -29,6 +29,7 @@ class StoreUpdateRequest extends FormRequest
             'registration_expiry_date' => ['sometimes', 'date', 'after:registration_issue_date'],
             'tax_number' => ['sometimes', 'numeric', 'digits:15', 'starts_with:3', 'unique:stores,tax_number,'.$id],
             'account_status' => ['sometimes', 'in:pending,reviewed,approved,rejected'],
+            'is_active' => ['nullable', 'boolean', 'sometimes'],
         ];
     }
 

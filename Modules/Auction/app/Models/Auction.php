@@ -72,9 +72,19 @@ class Auction extends Model implements HasMedia
         return $this->belongsTo(PaymentMethod::class);
     }
 
+    public function bank(): BelongsTo
+    {
+        return $this->belongsTo(\Modules\Dashboard\Models\Bank::class);
+    }
+
     public function address(): BelongsTo
     {
         return $this->belongsTo(Address::class);
+    }
+
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(\Modules\Company\App\Models\Company::class);
     }
 
     public function items(): HasMany

@@ -243,8 +243,8 @@
 
 
             <!-- Sales Section: Orders, Coupons, Reasons -->
-            @php($salesActive = request()->routeIs('order.orders.*') || request()->routeIs('dashboard.orders.*') || request()->routeIs('coupon.coupons.*') || request()->routeIs('dashboard.reasons.*'))
-            @php($salesVisible = \Illuminate\Support\Facades\Route::has('order.orders.index') || \Illuminate\Support\Facades\Route::has('dashboard.orders.index') || (\Illuminate\Support\Facades\Route::has('coupon.coupons.index') && (class_exists('Nwidart\\Modules\\Facades\\Module') ? Nwidart\Modules\Facades\Module::isEnabled('Coupon') : false)) || \Illuminate\Support\Facades\Route::has('dashboard.reasons.index'))
+            @php($salesActive = request()->routeIs('order.orders.*') || request()->routeIs('dashboard.orders.*') || request()->routeIs('coupon.coupons.*') || request()->routeIs('dashboard.reasons.*') || request()->routeIs('dashboard.auctions.*'))
+            @php($salesVisible = \Illuminate\Support\Facades\Route::has('order.orders.index') || \Illuminate\Support\Facades\Route::has('dashboard.orders.index') || (\Illuminate\Support\Facades\Route::has('coupon.coupons.index') && (class_exists('Nwidart\\Modules\\Facades\\Module') ? Nwidart\Modules\Facades\Module::isEnabled('Coupon') : false)) || \Illuminate\Support\Facades\Route::has('dashboard.reasons.index') || \Illuminate\Support\Facades\Route::has('dashboard.auctions.index'))
             @if($salesVisible)
             <li class="nav-item">
                 <button class="nav-link text-white w-100 d-flex justify-content-between align-items-center {{ $salesActive ? 'bg-white bg-opacity-10 rounded' : '' }}" type="button" data-bs-toggle="collapse" data-bs-target="#secSales" aria-expanded="{{ $salesActive ? 'true' : 'false' }}" aria-controls="secSales">
@@ -281,6 +281,16 @@
                             </a>
                         </li>
                         @endif
+                        @endcanViewResource
+                        @canViewResource('auctions')
+                        @routeExists('dashboard.auctions.index')
+                        <li class="nav-item">
+                            <a href="{{ route('dashboard.auctions.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.auctions.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-basket"></i>
+                                <span class="me-2">@lang('Auctions')</span>
+                            </a>
+                        </li>
+                        @endrouteExists
                         @endcanViewResource
                         @canViewResource('coupons')
                         @moduleEnabled('Coupon')
