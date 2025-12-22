@@ -11,7 +11,9 @@ class BlogResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->title,
-            'description' => $this->description,
+            'description' => strip_tags($this->description),
+            'image' => $this->getFirstMediaUrl('blogs', 'large') ?: asset('dashboard-assets/images/logo.svg'),
+            'thumbnail' => $this->getFirstMediaUrl('blogs', 'thumb') ?: asset('dashboard-assets/images/logo.svg'),
             'created_at' => $this->created_at?->toDateTimeString(),
 
             'comments' => $this->whenLoaded('comments', function () {

@@ -52,16 +52,31 @@ class CartController extends Controller
      */
     public function update(UpdateCartRequest $request, $id)
     {
-        $cart = $this->cartService->updateCartItem(
-            auth('sanctum')->user(),
-            $id,
-            $request->quantity
-        );
+        try {
+            $user = auth('sanctum')->user();
+            $cart = $this->cartService->getUserCart($user);
 
-        return Responder::success(
-            $cart ? new CartResource($cart) : null,
-            code: $cart ? 200 : 404,
-        );
+            $cart = $this->cartService->updateItemInCart(
+                $user,
+                $cart->id,
+                $id,
+                $request->quantity
+            );
+
+            return Responder::success(
+                new CartResource($cart),
+                __('cart.item_updated', [
+                    'variant_id' => $id,
+                    'quantity' => $request->quantity,
+                    'total' => $cart->total,
+                    'count' => $cart->cartItems->sum('quantity')
+                ])
+            );
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return Responder::error(__('cart.not_found') ?? 'Cart not found', 404);
+        } catch (\Exception $e) {
+            return Responder::error($e->getMessage(), 400);
+        }
     }
 
     /**

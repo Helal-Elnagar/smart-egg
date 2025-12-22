@@ -287,7 +287,7 @@ class MarketController extends Controller
 
                 return [
                     'variant_id' => $pv->variant_id,
-                    'variant_name' => $pv->variant?->name,
+                    'variant_name' => $pv->variant ? __($pv->variant->name) : null,
                     'price' => $pv->price !== null ? (float) $pv->price : ($current !== null ? (float) $current : null),
                     'direction' => $direction,
                 ];

@@ -19,7 +19,7 @@ class FavoriteService
         // Validate variant exists
         $variant = ProductVariant::find($variantId);
         if (! $variant) {
-            throw new \Exception(__('Item Not Found'));
+            throw new \Exception(__('favorites.item_not_found'));
         }
 
         $existing = $this->repo->findFavorite($user, $variantId);
@@ -27,11 +27,11 @@ class FavoriteService
         if ($existing) {
             $this->repo->remove($existing);
 
-            return ['status' => 'removed', 'message' => __('Item removed from favorites')];
+            return ['status' => 'removed', 'message' => __('favorites.item_removed')];
         } else {
             $this->repo->add($user, $variantId);
 
-            return ['status' => 'added', 'message' => __('Item added to favorites')];
+            return ['status' => 'added', 'message' => __('favorites.item_added')];
         }
     }
 }

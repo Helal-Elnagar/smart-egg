@@ -14,13 +14,22 @@
             <a href="{{ route('dashboard.blogs.index') }}" class="btn btn-outline-secondary">{{ __('Back to List') }}</a>
         </div>
         <div class="card-body">
-            <form class="needs-validation" novalidate action="{{ route('dashboard.blogs.update', $blog->id) }}" method="POST">
+            <form class="needs-validation" novalidate action="{{ route('dashboard.blogs.update', $blog->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label">{{ __('Title') }}</label>
                         <input type="text" name="title" class="form-control" value="{{ old('title', $blog->title) }}" placeholder="{{ __('Title') }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">{{ __('Image') }}</label>
+                        <input type="file" name="image" class="form-control" accept="image/*">
+                        @if($blog->hasMedia('blogs'))
+                            <div class="mt-2">
+                                <img src="{{ $blog->getFirstMediaUrl('blogs', 'thumb') }}" alt="{{ $blog->title }}" class="img-thumbnail" style="max-height: 100px;">
+                            </div>
+                        @endif
                     </div>
                     <div class="col-md-12">
                         <label class="form-label">{{ __('Description') }}</label>

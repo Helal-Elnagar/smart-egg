@@ -12,7 +12,7 @@ class ProductVariantResource extends JsonResource
             'id' => $this->id,
             'product_id' => $this->product_id,
             'name' => $this->product->name,
-            'variant_name' => $this->variant->name,
+            'variant_name' => __($this->variant->name),
             'units_per_package' => $this->units_per_package,
             'items_per_unit' => $this->items_per_unit,
             'price' => $this->price,

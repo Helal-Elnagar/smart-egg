@@ -14,12 +14,16 @@
             <a href="{{ route('dashboard.blogs.index') }}" class="btn btn-outline-secondary">{{ __('Back to List') }}</a>
         </div>
         <div class="card-body">
-            <form class="needs-validation" novalidate action="{{ route('dashboard.blogs.store') }}" method="POST">
+            <form class="needs-validation" novalidate action="{{ route('dashboard.blogs.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label">{{ __('Title') }}</label>
                         <input type="text" name="title" class="form-control" value="{{ old('title') }}" placeholder="{{ __('Title') }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">{{ __('Image') }}</label>
+                        <input type="file" name="image" class="form-control" accept="image/*">
                     </div>
                     <div class="col-md-12">
                         <label class="form-label">{{ __('Description') }}</label>

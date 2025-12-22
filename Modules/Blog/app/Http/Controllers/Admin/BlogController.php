@@ -39,9 +39,17 @@ class BlogController extends Controller
     public function store(BlogStoreRequest $request)
     {
         $data = $request->validated();
+        if (isset($data['image'])) {
+            unset($data['image']);
+        }
         $data['is_active'] = isset($data['is_active']) ? (bool) $data['is_active'] : true;
         $data['author_id'] = auth('dashboard')->id();
-        Blog::create($data);
+        $blog = Blog::create($data);
+
+        if ($request->hasFile('image')) {
+            $blog->addMediaFromRequest('image')->toMediaCollection('blogs');
+        }
+
         noty()->success(__('Created Successfully'));
 
         return to_route('dashboard.blogs.index');
@@ -51,10 +59,19 @@ class BlogController extends Controller
     {
         $blog = Blog::findOrFail($id);
         $data = $request->validated();
+        if (isset($data['image'])) {
+            unset($data['image']);
+        }
         if (isset($data['is_active'])) {
             $data['is_active'] = (bool) $data['is_active'];
         }
         $blog->update($data);
+
+        if ($request->hasFile('image')) {
+            $blog->clearMediaCollection('blogs');
+            $blog->addMediaFromRequest('image')->toMediaCollection('blogs');
+        }
+
         noty()->success(__('Updated Successfully'));
 
         return to_route('dashboard.blogs.index');
