@@ -4,13 +4,14 @@ use Illuminate\Support\Facades\Route;
 use Modules\Auction\Http\Controllers\Api\OrganizationAuctionController;
 use Modules\Auction\Http\Controllers\Api\SupplierAuctionController;
 
-Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
+Route::middleware(['auth:sanctum'])->group(function () {
     // Organization Routes
     Route::prefix('organization/auctions')->group(function () {
         Route::get('/', [OrganizationAuctionController::class, 'index']);
         Route::post('/', [OrganizationAuctionController::class, 'store']);
         Route::get('/{id}', [OrganizationAuctionController::class, 'show']);
         Route::post('/{id}/accept-offer', [OrganizationAuctionController::class, 'acceptOffer']);
+        Route::post('/{id}/received', [OrganizationAuctionController::class, 'markReceived']);
     });
 
     // Supplier Routes

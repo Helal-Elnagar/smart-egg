@@ -2,9 +2,9 @@
 
 namespace Modules\Order\Observers;
 
+use Illuminate\Support\Facades\Auth;
 use Modules\Order\Models\Order;
 use Modules\Order\Models\OrderStatusHistory;
-use Illuminate\Support\Facades\Auth;
 
 class OrderObserver
 {

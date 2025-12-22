@@ -3,7 +3,6 @@
 namespace Modules\User\App\Http\Requests;
 
 use App\Http\Requests\BasicRequest;
-use Illuminate\Foundation\Http\FormRequest;
 
 class SendResetPasswordRequest extends BasicRequest
 {
@@ -14,4 +13,3 @@ class SendResetPasswordRequest extends BasicRequest
         ];
     }
 }
-

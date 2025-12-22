@@ -2,9 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Supplier\App\Http\Controllers\Auth\AuthController;
-use Modules\Supplier\Http\Controllers\Supplier\NotificaionController;
 use Modules\Supplier\App\Http\Controllers\Supplier\MarketPriceController;
 use Modules\Supplier\App\Http\Controllers\Supplier\ProductPricingController;
+use Modules\Supplier\App\Http\Controllers\Website\AuctionController as WebsiteAuctionController;
+use Modules\Supplier\Http\Controllers\Supplier\NotificaionController;
 
 Route::controller(AuthController::class)->group(function () {
     Route::get('/login', 'login')->name('auth.login');
@@ -23,24 +24,27 @@ Route::controller(AuthController::class)->group(function () {
     Route::get('/register/success', 'registerSuccess')->name('auth.register.success');
 });
 
+Route::middleware(['web', 'auth:supplier'])->name('website.')->group(function () {
+    Route::post('/auctions/{id}/status', [WebsiteAuctionController::class, 'updateStatus'])->name('auctions.status');
+});
+
 use Modules\Supplier\App\Http\Controllers\Website\AuctionController;
 
 // Supplier website pages (protected)
 Route::middleware(['auth:supplier'])->group(function () {
     Route::view('/home', 'supplier::website.pages.home')->name('website.home');
-    
+
     // Auctions (was Orders)
     Route::get('/orders', [AuctionController::class, 'index'])->name('website.orders');
     Route::get('/orders/{id}', [AuctionController::class, 'show'])->name('website.orders.show');
     Route::post('/orders/{id}/offer', [AuctionController::class, 'submitOffer'])->name('website.auctions.offer');
-    
+
     // Kept for backward compatibility or direct access if needed
     Route::get('/auctions', [AuctionController::class, 'index'])->name('website.auctions.index');
     Route::get('/auctions/{id}', [AuctionController::class, 'show'])->name('website.auctions.show');
 
-
     Route::view('/files', 'supplier::website.pages.files')->name('website.files');
-    Route::get('/notifications', [NotificaionController::class , 'index'])->name('website.notifications');
+    Route::get('/notifications', [NotificaionController::class, 'index'])->name('website.notifications');
     Route::delete('/notifications/delete-all', [NotificaionController::class, 'deleteAll'])->name('website.notifications.delete_all');
     Route::view('/wallet', 'supplier::website.pages.wallet')->name('website.wallet');
 

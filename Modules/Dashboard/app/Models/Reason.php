@@ -11,7 +11,7 @@ use Spatie\Translatable\HasTranslations;
 
 class Reason extends Model
 {
-    use HasFactory, HasTranslations, LogsLocalizedActivity, Searchable ;
+    use HasFactory, HasTranslations, LogsLocalizedActivity, Searchable;
 
     protected $fillable = [
         'name',
@@ -33,6 +33,4 @@ class Reason extends Model
     protected $searchDateField = 'created_at';
 
     protected $translatable = ['name'];
-
-  
 }

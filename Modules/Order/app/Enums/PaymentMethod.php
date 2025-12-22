@@ -25,7 +25,7 @@ enum PaymentMethod: string
      */
     public function label(): string
     {
-        return match($this) {
+        return match ($this) {
             self::CASH => trans('order::orders.payment_cash'),
             self::CREDIT_CARD => trans('order::orders.payment_credit_card'),
             self::DEBIT_CARD => trans('order::orders.payment_debit_card'),
@@ -52,4 +52,3 @@ enum PaymentMethod: string
         return self::tryFrom($value);
     }
 }
-

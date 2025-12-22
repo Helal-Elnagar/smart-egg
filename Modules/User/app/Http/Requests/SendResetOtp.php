@@ -3,9 +3,6 @@
 namespace Modules\User\App\Http\Requests;
 
 use App\Http\Requests\BasicRequest;
-use App\Models\Otp;
-use App\Models\User;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class SendResetOtp extends BasicRequest
@@ -20,5 +17,3 @@ class SendResetOtp extends BasicRequest
         ];
     }
 }
-
-

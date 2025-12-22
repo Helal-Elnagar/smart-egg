@@ -2,19 +2,14 @@
 
 namespace App\Traits;
 
-use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 
 trait HasDataTable
 {
     /**
      * Handle AJAX table requests with search, filter, sort, and pagination
      *
-     * @param  string  $modelClass
-     * @param  string  $viewPath
-     * @param  string  $itemsKey
-     * @param  array   $with
-     * @param  callable|null $queryCallback
      * @return \Illuminate\Http\JsonResponse|\Illuminate\View\View
      */
     protected function handleDataTableRequest(
@@ -66,9 +61,6 @@ trait HasDataTable
     /**
      * Handle bulk delete requests
      *
-     * @param  Request $request
-     * @param  string  $modelClass
-     * @param  callable|null $queryCallback
      * @return \Illuminate\Http\JsonResponse
      */
     protected function handleBulkDelete(
@@ -111,9 +103,7 @@ trait HasDataTable
     /**
      * Handle single delete request
      *
-     * @param  int|string $id
-     * @param  string $modelClass
-     * @param  callable|null $queryCallback
+     * @param  int|string  $id
      * @return \Illuminate\Http\JsonResponse
      */
     protected function handleDelete(

@@ -3,22 +3,24 @@
 namespace Modules\Order\Services;
 
 use App\Models\User;
-use Modules\Cart\Models\Cart;
-use Modules\Order\Models\Order;
-use Modules\Order\Enums\OrderStatus;
-use Modules\Wallet\Enums\TransactionType;
-use Modules\Product\Models\ProductVariant;
-use Modules\Wallet\Services\WalletService;
-use Modules\Dashboard\Models\PaymentMethod;
-use Modules\Wallet\Enums\TransactionStatus;
-use Modules\Order\App\Services\OrderNotificationService;
-use Modules\Order\Repositories\OrderRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Modules\Cart\Models\Cart;
+use Modules\Dashboard\Models\PaymentMethod;
+use Modules\Order\App\Services\OrderNotificationService;
+use Modules\Order\Enums\OrderStatus;
+use Modules\Order\Models\Order;
+use Modules\Order\Repositories\OrderRepository;
+use Modules\Product\Models\ProductVariant;
+use Modules\Wallet\Enums\TransactionStatus;
+use Modules\Wallet\Enums\TransactionType;
+use Modules\Wallet\Services\WalletService;
 
 class OrderService
 {
     protected $orderRepository;
+
     protected \Modules\GateWays\Services\GatewayManager $gatewayManager;
+
     protected OrderNotificationService $notificationService;
 
     public function __construct(
@@ -62,7 +64,7 @@ class OrderService
             $useCartTotals = false;
 
             if (empty($providedItems)) {
-                if (!$cart || $cart->cartItems->isEmpty()) {
+                if (! $cart || $cart->cartItems->isEmpty()) {
                     throw new \Exception(__('Cart is empty'));
                 }
                 foreach ($cart->cartItems as $item) {
@@ -101,12 +103,24 @@ class OrderService
                 // Pull wallet deduction from request
                 $walletDeduction = (float) ($data['wallet_deduction'] ?? 0);
 
-                $payableBeforeWallet = $subtotal + $vatAmount - $discount;
+                $shippingFee = (float) setting('fees_fixed_shipping_fee', 0);
+                $purchaseFee = (float) setting('fees_purchase_fee', 0);
+                $financialOpsFee = (float) setting('fees_financial_operations_fee', 0);
+                $commissionPercent = (float) setting('fees_supplier_commission_percent', 0);
+                $commissionAmount = round(($subtotal * $commissionPercent) / 100, 2);
+
+                $payableBeforeWallet = $subtotal + $vatAmount - $discount + $shippingFee + $purchaseFee + $financialOpsFee + $commissionAmount;
                 if ($walletDeduction > $payableBeforeWallet) {
                     $walletDeduction = $payableBeforeWallet;
                 }
 
                 $total = $payableBeforeWallet - $walletDeduction;
+                $minOrder = (float) setting('fees_minimum_order', 0);
+                $minAdjust = 0.0;
+                if ($minOrder > 0 && $total < $minOrder) {
+                    $minAdjust = round($minOrder - $total, 2);
+                    $total = $minOrder;
+                }
             }
 
             // Add calculated fields to order data
@@ -115,6 +129,11 @@ class OrderService
             $data['discount'] = $discount;
             $data['total'] = $total;
             $data['wallet_deduction'] = $walletDeduction;
+            $data['shipping_price'] = $shippingFee ?? (float) ($data['shipping_price'] ?? 0);
+            $data['purchase_fee'] = $purchaseFee ?? (float) ($data['purchase_fee'] ?? 0);
+            $data['financial_operations_fee'] = $financialOpsFee ?? (float) ($data['financial_operations_fee'] ?? 0);
+            $data['platform_commission'] = $commissionAmount ?? (float) ($data['platform_commission'] ?? 0);
+            $data['minimum_order_adjustment'] = $minAdjust ?? 0.0;
 
             // Set default status if not provided
             if (empty($data['status'])) {
@@ -130,12 +149,12 @@ class OrderService
             }
 
             // Create Transaction for the payment
-            if ($order->total > 0 && !empty($data['payment_method_id'])) {
+            if ($order->total > 0 && ! empty($data['payment_method_id'])) {
                 $paymentMethod = PaymentMethod::find($data['payment_method_id']);
                 if ($paymentMethod) {
                     $walletService = app(WalletService::class);
                     $balance = $walletService->getUserBalance($user);
-                    
+
                     $walletService->generateTransaction(
                         $user,
                         $order->total,
@@ -157,23 +176,23 @@ class OrderService
 
             // Clear cart if items were used
             if ($cart && empty($data['order_items'])) { // If we used cart items (original request had no items)
-                 // Or just always clear cart on successful checkout?
-                 // Usually checkout clears cart.
-                 $cart->cartItems()->delete();
-                 $cart->update([
-                     'subtotal' => 0,
-                     'vat_amount' => 0,
-                     'discount' => 0,
-                     'wallet_deduction' => 0,
-                     'total' => 0,
-                     'coupon_id' => null
-                 ]);
+                // Or just always clear cart on successful checkout?
+                // Usually checkout clears cart.
+                $cart->cartItems()->delete();
+                $cart->update([
+                    'subtotal' => 0,
+                    'vat_amount' => 0,
+                    'discount' => 0,
+                    'wallet_deduction' => 0,
+                    'total' => 0,
+                    'coupon_id' => null,
+                ]);
             }
-              // Initialize payment if method requires online payment
+            // Initialize payment if method requires online payment
             if ($data['payment_method_id'] != 1) {
                 $this->initializePayment($order);
             }
-             
+
             // Reload order with relationships
             return $order->load([
                 'orderItems.product',
@@ -193,6 +212,7 @@ class OrderService
     {
         $prefix = '#';
         $random = str_pad(random_int(0, 99999), 5, '0', STR_PAD_LEFT);
+
         return $prefix.$random;
     }
 
@@ -235,6 +255,7 @@ class OrderService
                 'status' => $order->previous_status ?? OrderStatus::PENDING->value,
             ]);
         }
+
         return $order;
     }
 
@@ -242,7 +263,7 @@ class OrderService
     {
         $order = $this->getUserOrder($user, $orderId);
 
-        if (!$order) {
+        if (! $order) {
             throw new \Exception(__('apis.order_not_found'));
         }
 
@@ -395,7 +416,7 @@ class OrderService
     public function generateInvoicePdf(Order $order): string
     {
         $config = [
-            'title' => __('Invoice') . ' #' . $order->order_number,
+            'title' => __('Invoice').' #'.$order->order_number,
             'show_watermark_image' => true,
             'watermark_image_path' => public_path('supplier/images/logo.png'),
             'watermark_image_alpha' => 0.1,
@@ -403,14 +424,14 @@ class OrderService
         ];
 
         $pdf = \Mccarlosen\LaravelMpdf\Facades\LaravelMpdf::loadView('order::invoice', compact('order'), [], $config);
-        
+
         // Remove # from filename to avoid URL fragment issues
         $safeOrderNumber = str_replace('#', '', $order->order_number);
-        $fileName = 'invoice-' . $safeOrderNumber . '.pdf';
-        $path = 'invoices/' . $fileName;
-        
+        $fileName = 'invoice-'.$safeOrderNumber.'.pdf';
+        $path = 'invoices/'.$fileName;
+
         \Illuminate\Support\Facades\Storage::disk('public')->put($path, $pdf->output());
-        
+
         return \Illuminate\Support\Facades\Storage::disk('public')->url($path);
     }
 }

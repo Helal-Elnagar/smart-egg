@@ -37,15 +37,15 @@ class CartService
      */
     public function getCartWithRelations($user): ?Cart
     {
-        if (!$user) {
-             return null;
+        if (! $user) {
+            return null;
         }
 
         $cart = Cart::where('user_id', $user->id)
             ->where('user_type', get_class($user))
             ->first();
 
-        if (!$cart) {
+        if (! $cart) {
             return null;
         }
 
@@ -69,7 +69,7 @@ class CartService
     {
         return CartItem::whereHas('cart', function ($query) use ($user) {
             $query->where('user_id', $user->id)
-                  ->where('user_type', get_class($user));
+                ->where('user_type', get_class($user));
         })->find($itemId);
     }
 
@@ -122,7 +122,7 @@ class CartService
     {
         // Finding item by variant ID in user's cart
         $cart = $this->getUserCart($user);
-        
+
         $cartItem = CartItem::where('cart_id', $cart->id)
             ->where('product_variant_id', $productVariantId)
             ->first();
@@ -226,7 +226,7 @@ class CartService
     {
         // ... (Logic might be obsolete if using variant price directly, but kept for safety if variants inherit discounts)
         // For now, variants have their own price.
-        return $product->base_price; 
+        return $product->base_price;
     }
 
     /**
@@ -251,13 +251,13 @@ class CartService
 
         // Calculate final total minus wallet deduction
         $payable = $subtotal - $discount + $vatAmount;
-        
+
         // Re-validate wallet deduction
         $walletDeduction = (float) ($cart->wallet_deduction ?? 0);
         if ($walletDeduction > $payable) {
             $walletDeduction = $payable;
         }
-        
+
         $cart->wallet_deduction = $walletDeduction;
         $cart->total = $payable - $walletDeduction;
         $cart->save();
@@ -405,7 +405,7 @@ class CartService
     public function removeWalletDeduction($user): Cart
     {
         $cart = $this->getOrCreateCart($user);
-        
+
         if ($cart->wallet_deduction > 0) {
             $wallet = Wallet::firstOrCreate(
                 [

@@ -35,7 +35,7 @@ class PageSeeder extends Seeder
             ],
         ]);
 
-          Page::create([
+        Page::create([
             'slug' => 'about-us',
             'title' => [
                 'en' => 'about us',

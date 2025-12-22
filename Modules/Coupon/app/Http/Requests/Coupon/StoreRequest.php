@@ -6,7 +6,6 @@ use App\Http\Requests\BasicAdminRequest;
 
 class StoreRequest extends BasicAdminRequest
 {
-    
     public function rules(): array
     {
         return [
@@ -21,8 +20,7 @@ class StoreRequest extends BasicAdminRequest
         ];
     }
 
-
-     /**
+    /**
      * Prepare the data for validation.
      */
     protected function prepareForValidation(): void
@@ -30,7 +28,7 @@ class StoreRequest extends BasicAdminRequest
         // Handle checkbox: when checkbox is checked, it sends "1", when unchecked, only hidden input sends "0"
         // Laravel may receive this as an array if both are sent, or as a single value
         $isActive = $this->input('is_active', false);
-        
+
         // Convert to boolean: check if value is "1", 1, true, or contains "1" in array
         if (is_array($isActive)) {
             // Multiple values sent: if "1" or 1 is in array, checkbox was checked
@@ -43,6 +41,3 @@ class StoreRequest extends BasicAdminRequest
         }
     }
 }
-
-
-

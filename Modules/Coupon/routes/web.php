@@ -9,6 +9,3 @@ Route::prefix('tasawk')->middleware(['auth:dashboard', CheckRoutePermission::cla
     Route::resource('coupons', CouponController::class);
     Route::delete('/coupons', [CouponController::class, 'bulkDestroy'])->name('coupons.bulkDestroy');
 });
-
-
-

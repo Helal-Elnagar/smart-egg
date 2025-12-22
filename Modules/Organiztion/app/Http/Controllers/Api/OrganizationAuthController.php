@@ -81,7 +81,7 @@ class OrganizationAuthController extends Controller
             'establishment_logo',
             'commercial_registration_image',
             'agency_document_image',
-            'profile'
+            'profile',
         ] as $mediaField) {
             unset($data[$mediaField]);
         }

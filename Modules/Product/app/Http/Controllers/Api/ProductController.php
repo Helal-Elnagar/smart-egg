@@ -5,7 +5,6 @@ namespace Modules\Product\App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Services\Responder;
 use Illuminate\Http\Request;
-use Modules\Product\App\Http\Resources\ProductDetailsResource;
 use Modules\Product\App\Http\Resources\ProductVariantResource;
 use Modules\Product\Models\ProductVariant;
 use Modules\Product\Services\ProductService;
@@ -39,7 +38,7 @@ class ProductController extends Controller
 
         // Sorting
         $sortDirection = $request->input('sort_direction', 'desc');
-        if (!in_array(strtolower($sortDirection), ['asc', 'desc'])) {
+        if (! in_array(strtolower($sortDirection), ['asc', 'desc'])) {
             $sortDirection = 'desc';
         }
         $query->orderBy('created_at', $sortDirection);

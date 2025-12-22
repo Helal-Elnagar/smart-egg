@@ -1,4 +1,5 @@
 <?php
+
 namespace Modules\Supplier\App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
@@ -6,24 +7,22 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Modules\Order\App\Services\OrderNotificationService;
 use Modules\Setting\Models\Region;
 use Modules\Supplier\App\Http\Requests\Auth\RegisterStepOneRequest;
 use Modules\Supplier\App\Http\Requests\Auth\RegisterStepTwoRequest;
 use Modules\Supplier\App\Http\Requests\Suppliers\StoreRequest;
 use Modules\Supplier\App\Models\Supplier;
-use Modules\Order\App\Services\OrderNotificationService;
 
 class AuthController extends Controller
 {
-    public function __construct(protected OrderNotificationService $notificationService)
-    {
-    }
+    public function __construct(protected OrderNotificationService $notificationService) {}
 
     protected function normalizePhone(string $phone): string
     {
         $digits = preg_replace('/\D+/', '', $phone);
         if (preg_match('/^5\d{8}$/', $digits)) {
-            return '0' . $digits;
+            return '0'.$digits;
         }
 
         return $digits;
@@ -37,7 +36,7 @@ class AuthController extends Controller
     public function submitLogin(Request $request): RedirectResponse
     {
         $validator = Validator::make($request->all(), [
-            'phone'    => ['required', 'string', 'regex:/^0?5[0-9]{8}$/'],
+            'phone' => ['required', 'string', 'regex:/^0?5[0-9]{8}$/'],
             'password' => ['required', 'string', 'min:8'],
         ]);
 
@@ -48,7 +47,7 @@ class AuthController extends Controller
         }
 
         $credentials = [
-            'phone'    => $this->normalizePhone($request->input('phone')),
+            'phone' => $this->normalizePhone($request->input('phone')),
             'password' => $request->input('password'),
         ];
 
@@ -61,18 +60,21 @@ class AuthController extends Controller
         if (strtolower($user->review_status) === 'pending') {
             auth()->guard('supplier')->logout();
             noty()->error(__('Your account is pending approval.'));
+
             return back()->withInput();
         }
 
         if (strtolower($user->review_status) === 'rejected') {
             auth()->guard('supplier')->logout();
             noty()->error(__('Your account Has Been Rejected.'));
+
             return back()->withInput();
         }
 
         if (! $user->is_active) {
             auth()->guard('supplier')->logout();
             noty()->error(__('Your account has been suspended by the administration'));
+
             return back()->withInput();
         }
 
@@ -115,7 +117,7 @@ class AuthController extends Controller
         }
 
         $normalized = $this->normalizePhone($request->input('phone'));
-        $supplier   = Supplier::where('phone', $normalized)->first();
+        $supplier = Supplier::where('phone', $normalized)->first();
         if (! $supplier) {
             return back()->withErrors(['phone' => __('لا يوجد حساب بهذا الرقم')])->withInput();
         }
@@ -137,6 +139,7 @@ class AuthController extends Controller
     {
         return view('supplier::website.auth.new-password');
     }
+
     public function submitNewPassword(Request $request): RedirectResponse
     {
         $validator = Validator::make($request->all(), [
@@ -147,7 +150,7 @@ class AuthController extends Controller
             return back()->withErrors($validator)->withInput();
         }
 
-        $phone    = $request->session()->get('supplier.reset_phone');
+        $phone = $request->session()->get('supplier.reset_phone');
         $verified = $request->session()->get('supplier.reset_verified');
 
         if (! $phone || ! $verified) {
@@ -161,8 +164,8 @@ class AuthController extends Controller
 
         // ✅ Check if new password equals old password
         if (Hash::check($request->input('password'), $supplier->password)) {
-            
-        noty()->error(__('New password must be different from the old password.'));
+
+            noty()->error(__('New password must be different from the old password.'));
 
             return back()
                 ->withErrors([
@@ -184,6 +187,7 @@ class AuthController extends Controller
         return redirect()->route('supplier.auth.login')
             ->with('success', __('Password reset successfully.'));
     }
+
     public function registerStepOne()
     {
         return view('supplier::website.auth.register-1');
@@ -215,7 +219,7 @@ class AuthController extends Controller
         $data = array_merge($stepOne, $request->validated());
 
         $storeRequest = new StoreRequest;
-        $validator    = Validator::make($data, $storeRequest->rules(), $storeRequest->messages(), $storeRequest->attributes());
+        $validator = Validator::make($data, $storeRequest->rules(), $storeRequest->messages(), $storeRequest->attributes());
 
         if ($validator->fails()) {
             return back()->withErrors($validator)->withInput();
@@ -239,9 +243,9 @@ class AuthController extends Controller
             unset($validated[$mediaField]);
         }
 
-        $validated['password']      = Hash::make($validated['password']);
+        $validated['password'] = Hash::make($validated['password']);
         $validated['review_status'] = 'Pending';
-        $validated['is_active']     = isset($validated['is_active']) ? (bool) $validated['is_active'] : false;
+        $validated['is_active'] = isset($validated['is_active']) ? (bool) $validated['is_active'] : false;
 
         $supplier = Supplier::create($validated);
 
@@ -269,7 +273,7 @@ class AuthController extends Controller
     public function submitVerificationCode(Request $request): RedirectResponse
     {
         $codes = $request->input('codes', []);
-        $code  = is_array($codes) ? implode('', $codes) : (string) $request->input('code');
+        $code = is_array($codes) ? implode('', $codes) : (string) $request->input('code');
 
         if (! $code || ! preg_match('/^[0-9]{5}$/', $code)) {
             return back()->withErrors(['codes' => __('كود التفعيل غير صالح')]);

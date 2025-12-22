@@ -19,7 +19,7 @@ enum AuctionStatus: string
 
     public function label(): string
     {
-        return match($this) {
+        return match ($this) {
             self::WAITING_FOR_OFFERS => 'في انتظار عروض الأسعار',
             self::WAITING_FOR_OFFER_ACCEPTANCE => 'في انتظار قبول عرض سعر',
             self::WAITING_FOR_CONFIRMATION_AND_PAYMENT => 'في انتظار التأكيد والدفع',

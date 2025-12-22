@@ -6,5 +6,3 @@ use Modules\Cart\App\Http\Controllers\CartController;
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('carts', CartController::class)->names('cart');
 });
-
-

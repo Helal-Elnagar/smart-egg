@@ -1,0 +1,25 @@
+<?php
+
+namespace Modules\Auction\App\Http\Requests\Api;
+
+use App\Http\Requests\BasicRequest;
+
+class OrganizationAuctionStoreRequest extends BasicRequest
+{
+    public function rules(): array
+    {
+        return [
+            'product_type' => ['required', 'string'],
+            'payment_method_id' => ['prohibited'],
+            'address_id' => ['required', 'exists:addresses,id'],
+            'delivery_duration' => ['required', 'integer', 'min:1'],
+            'notes' => ['nullable', 'string'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.product_id' => ['prohibited'],
+            'items.*.variant_id' => ['required', 'exists:product_variants,id'],
+            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'attachments' => ['nullable', 'array'],
+            'attachments.*' => ['file', 'mimes:jpeg,png,jpg,pdf,doc,docx', 'max:10240'],
+        ];
+    }
+}

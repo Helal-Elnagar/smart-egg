@@ -21,5 +21,3 @@ class UpdateRequest extends BasicAdminRequest
         ];
     }
 }
-
-

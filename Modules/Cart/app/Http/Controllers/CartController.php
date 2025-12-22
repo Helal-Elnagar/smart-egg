@@ -5,11 +5,11 @@ namespace Modules\Cart\App\Http\Controllers;
 use App\Facades\Responder;
 use App\Http\Controllers\Controller;
 use Modules\Cart\App\Http\Requests\ApplyCouponRequest;
+use Modules\Cart\App\Http\Requests\ApplyWalletDeductionRequest;
 use Modules\Cart\App\Http\Requests\StoreCartRequest;
 use Modules\Cart\App\Http\Requests\UpdateCartRequest;
 use Modules\Cart\Services\CartService;
 use Modules\Cart\Transformers\CartResource;
-use Modules\Cart\App\Http\Requests\ApplyWalletDeductionRequest;
 
 class CartController extends Controller
 {
@@ -24,12 +24,12 @@ class CartController extends Controller
     {
         $cart = $this->cartService->getCartWithRelations(auth('sanctum')->user());
 
-        if (!$cart) {
+        if (! $cart) {
             return Responder::success([], __('apis.success'));
         }
 
         return Responder::success([
-            new CartResource($cart)
+            new CartResource($cart),
         ]);
     }
 
@@ -86,11 +86,11 @@ class CartController extends Controller
     public function applyCoupon(ApplyCouponRequest $request)
     {
         try {
-        $cart = $this->cartService->applyCoupon(
+            $cart = $this->cartService->applyCoupon(
                 auth('sanctum')->user(),
                 $request->coupon_code
             );
-            
+
             return Responder::success(
                 new CartResource($cart)
             );
@@ -136,7 +136,3 @@ class CartController extends Controller
         return Responder::success(new CartResource($cart));
     }
 }
-
-
-
-

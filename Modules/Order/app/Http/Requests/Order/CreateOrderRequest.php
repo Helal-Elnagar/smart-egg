@@ -3,7 +3,6 @@
 namespace Modules\Order\App\Http\Requests\Order;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
 
 /**
  * CreateOrderRequest
@@ -15,8 +14,6 @@ class CreateOrderRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
-     *
-     * @return bool
      */
     public function authorize(): bool
     {
@@ -44,16 +41,10 @@ class CreateOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-       
-      
+
             'payment_method_id' => ['required', 'integer', 'exists:payment_methods,id'],
             'address_id' => ['required', 'integer', 'exists:addresses,id'],
 
         ];
     }
-
-  
 }
-
-
-

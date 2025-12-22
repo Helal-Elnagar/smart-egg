@@ -2,17 +2,17 @@
 
 namespace Modules\Admin\Tests\Feature;
 
-use Tests\TestCase;
 use App\Models\User;
-use Modules\Admin\Models\Admin;
-use Modules\Order\Models\Order;
-use Modules\Product\Models\Product;
-use Modules\Order\Enums\OrderStatus;
-use Modules\Supplier\App\Models\Supplier;
-use Modules\Organiztion\App\Models\Organization;
-use Modules\Stores\App\Models\Store;
-use Spatie\Permission\Models\Permission;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\Admin\Models\Admin;
+use Modules\Order\Enums\OrderStatus;
+use Modules\Order\Models\Order;
+use Modules\Organiztion\App\Models\Organization;
+use Modules\Product\Models\Product;
+use Modules\Stores\App\Models\Store;
+use Modules\Supplier\App\Models\Supplier;
+use Spatie\Permission\Models\Permission;
+use Tests\TestCase;
 
 class DashboardTest extends TestCase
 {
@@ -49,7 +49,7 @@ class DashboardTest extends TestCase
             'password' => bcrypt('password'),
             'is_active' => true,
         ]);
-        
+
         $admin->givePermissionTo($permissions);
 
         // Create a regular user for orders
@@ -102,9 +102,9 @@ class DashboardTest extends TestCase
             'discount' => 0,
             'wallet_deduction' => 0,
             'total' => 100,
-            'order_number' => 'ORD-001'
+            'order_number' => 'ORD-001',
         ]);
-        
+
         Order::create([
             'user_id' => $user->id,
             'user_type' => User::class,
@@ -114,13 +114,13 @@ class DashboardTest extends TestCase
             'discount' => 0,
             'wallet_deduction' => 0,
             'total' => 200,
-            'order_number' => 'ORD-002'
+            'order_number' => 'ORD-002',
         ]);
 
         Product::create([
             'name' => 'Test Product',
             'is_active' => true,
-            'product_type' => 'egg' // assuming required
+            'product_type' => 'egg', // assuming required
         ]);
 
         // Act
@@ -129,7 +129,7 @@ class DashboardTest extends TestCase
         // Assert
         $response->assertStatus(200);
         $response->assertViewIs('admin::index');
-        
+
         // Check if stats are passed to view
         $response->assertViewHas('stats', function ($stats) {
             return $stats['orders_total'] === 2

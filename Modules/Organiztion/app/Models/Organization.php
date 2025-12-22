@@ -11,9 +11,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Modules\Address\Models\Address;
 use Modules\Blog\Models\Comment;
 use Modules\Blog\Models\Like;
-use Modules\Address\Models\Address;
 use Modules\Order\Models\Order;
 use Modules\Setting\Models\City;
 use Modules\Setting\Models\Region;
@@ -85,7 +85,8 @@ class Organization extends Authenticatable implements HasMedia
     {
         return $this->belongsTo(Region::class);
     }
-        public function comments()
+
+    public function comments()
     {
         return $this->morphMany(Comment::class, 'commentable');
     }

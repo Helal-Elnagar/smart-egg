@@ -16,10 +16,10 @@ class CreateCitiesTable extends Migration
         Schema::create('cities', function (Blueprint $table) {
             $table->id();
             $table->text('name');
-            $table -> unsignedBigInteger( 'country_id' ) -> unsigned() -> index();
-            $table -> foreign( 'country_id' ) -> references( 'id' ) -> on( 'countries' )-> onDelete( 'cascade' );
-            $table -> unsignedBigInteger( 'region_id' ) -> unsigned() -> index();
-            $table -> foreign( 'region_id' ) -> references( 'id' ) -> on( 'regions' )-> onDelete( 'cascade' );
+            $table->unsignedBigInteger('country_id')->unsigned()->index();
+            $table->foreign('country_id')->references('id')->on('countries')->onDelete('cascade');
+            $table->unsignedBigInteger('region_id')->unsigned()->index();
+            $table->foreign('region_id')->references('id')->on('regions')->onDelete('cascade');
             $table->timestamps();
         });
     }

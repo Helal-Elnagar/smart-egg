@@ -21,7 +21,7 @@ enum ReasonType: string
      */
     public function label(): string
     {
-        return match($this) {
+        return match ($this) {
             self::REFUND => __('Refund'),
             self::CANCEL => __('Cancelled'),
             self::PROBLEM => __('Problem'),
@@ -33,7 +33,7 @@ enum ReasonType: string
      */
     public function badgeClass(): string
     {
-        return match($this) {
+        return match ($this) {
             self::REFUND => 'warning',
             self::CANCEL => 'danger',
             self::PROBLEM => 'danger',

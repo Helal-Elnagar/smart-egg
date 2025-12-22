@@ -2,9 +2,9 @@
 
 namespace Modules\Dashboard\Database\Seeders;
 
-use Modules\Dashboard\Models\Reason;
 use Illuminate\Database\Seeder;
 use Modules\Dashboard\Enums\ReasonType;
+use Modules\Dashboard\Models\Reason;
 
 class ReasonSeeder extends Seeder
 {
@@ -35,7 +35,7 @@ class ReasonSeeder extends Seeder
                 'name' => ['ar' => 'المنتج غير مكتمل', 'en' => 'Product is incomplete'],
                 'type' => ReasonType::REFUND->value,
             ],
-            
+
             // Cancel reasons
             [
                 'name' => ['ar' => 'غير راض عن الخدمة', 'en' => 'Not satisfied with service'],
@@ -57,7 +57,7 @@ class ReasonSeeder extends Seeder
                 'name' => ['ar' => 'طلب مكرر بالخطأ', 'en' => 'Duplicate order by mistake'],
                 'type' => ReasonType::CANCEL->value,
             ],
-            
+
             // Problem reasons
             [
                 'name' => ['ar' => 'مشكلة في الدفع', 'en' => 'Payment issue'],
@@ -88,9 +88,9 @@ class ReasonSeeder extends Seeder
             );
         }
 
-        $this->command->info('Created ' . count($reasons) . ' reasons (' . 
-            count(array_filter($reasons, fn($r) => $r['type'] === ReasonType::REFUND->value)) . ' refund, ' .
-            count(array_filter($reasons, fn($r) => $r['type'] === ReasonType::CANCEL->value)) . ' cancel, ' .
-            count(array_filter($reasons, fn($r) => $r['type'] === ReasonType::PROBLEM->value)) . ' problem)');
+        $this->command->info('Created '.count($reasons).' reasons ('.
+            count(array_filter($reasons, fn ($r) => $r['type'] === ReasonType::REFUND->value)).' refund, '.
+            count(array_filter($reasons, fn ($r) => $r['type'] === ReasonType::CANCEL->value)).' cancel, '.
+            count(array_filter($reasons, fn ($r) => $r['type'] === ReasonType::PROBLEM->value)).' problem)');
     }
 }

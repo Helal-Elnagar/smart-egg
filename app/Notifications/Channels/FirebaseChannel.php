@@ -25,8 +25,9 @@ class FirebaseChannel
         // Get Firebase credentials from settings or fallback to config/file
         $serviceAccountJson = $this->getFirebaseCredentials();
 
-        if (!$serviceAccountJson) {
+        if (! $serviceAccountJson) {
             \Log::error('Firebase credentials not found in settings or config file');
+
             return;
         }
 
@@ -62,9 +63,9 @@ class FirebaseChannel
             if (isset($message['tokens']) && is_array($message['tokens']) && $message['tokens'] !== []) {
                 $result = $messaging->sendMulticast($cloudMessage, $message['tokens']);
                 \Log::info('Firebase notification sent to multicast', [
-                    'count' => count($message['tokens']), 
-                    'success_count' => $result->successes()->count(), 
-                    'failure_count' => $result->failures()->count()
+                    'count' => count($message['tokens']),
+                    'success_count' => $result->successes()->count(),
+                    'failure_count' => $result->failures()->count(),
                 ]);
 
                 if ($result->failures()->count() > 0) {
@@ -95,6 +96,7 @@ class FirebaseChannel
 
             if (json_last_error() === JSON_ERROR_NONE && isset($decoded['project_id'])) {
                 \Log::info('Using Firebase credentials from settings');
+
                 return $decoded; // Return as array for Kreait
             }
 

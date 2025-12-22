@@ -41,6 +41,3 @@ class ContactUsController extends Controller
         return $this->handleBulkDelete($request, ContactUs::class);
     }
 }
-
-
-

@@ -13,5 +13,3 @@ class ApplyCouponRequest extends BasicRequest
         ];
     }
 }
-
-

@@ -3,7 +3,6 @@
 namespace Modules\User\App\Http\Requests\Address;
 
 use App\Http\Requests\BasicRequest;
-use Illuminate\Foundation\Http\FormRequest;
 
 class StoreRequest extends BasicRequest
 {
@@ -16,8 +15,7 @@ class StoreRequest extends BasicRequest
             'district_id' => 'required|int|exists:districts,id',
             'latitude' => 'required',
             'longitude' => 'required',
-            'is_default' => 'sometimes|bool'
+            'is_default' => 'sometimes|bool',
         ];
     }
 }
-

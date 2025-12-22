@@ -1,17 +1,17 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Product\App\Http\Controllers\Admin\MarketObservationController;
+use Modules\Product\App\Http\Controllers\Admin\MarketPriceController;
 use Modules\Product\App\Http\Controllers\Admin\ProductController;
 use Modules\Product\App\Http\Controllers\Admin\VariantController;
-use Modules\Product\App\Http\Controllers\Admin\MarketPriceController;
-use Modules\Product\App\Http\Controllers\Admin\MarketObservationController;
 
 Route::prefix('tasawk')->middleware(['auth:dashboard', \Modules\Dashboard\App\Http\Middleware\CheckRoutePermission::class])->name('product.')->group(function () {
 
     // Market Prices
     Route::get('/market-prices', [MarketPriceController::class, 'index'])->name('market.prices');
     Route::post('/market-prices', [MarketPriceController::class, 'update'])->name('market.prices.update');
-    
+
     // Market Observation
     Route::get('/market-observation', [MarketObservationController::class, 'index'])->name('market.observation');
 

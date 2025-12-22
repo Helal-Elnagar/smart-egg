@@ -13,10 +13,8 @@ class NotificationsCollection extends ResourceCollection
     {
         return [
             'pagination' => $this->paginationModel($this),
-            'data'       => NotificationsResource::collection($this->collection),
+            'data' => NotificationsResource::collection($this->collection),
         ];
 
     }
 }
-
-

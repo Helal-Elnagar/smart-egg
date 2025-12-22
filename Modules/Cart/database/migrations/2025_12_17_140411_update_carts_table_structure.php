@@ -17,11 +17,11 @@ return new class extends Migration
             // Assuming user_id was foreign key to users
             $table->dropForeign(['user_id']);
             $table->dropColumn('user_id');
-            
+
             // Add polymorphic columns
             $table->nullableMorphs('user'); // user_id, user_type (nullable for guests?)
             // If guests are not allowed, use morphs('user')
-            
+
             // Re-add user_id and user_type if nullableMorphs is not desired or to be explicit
             // But let's assume we want to support both auth users and potentially guests or just generic users
             // The prompt says "polymorphic with auth user (similar to the favorites implementation)"

@@ -2,8 +2,8 @@
 
 namespace Modules\Dashboard\Database\Seeders;
 
-use Modules\Dashboard\Models\PaymentMethod;
 use Illuminate\Database\Seeder;
+use Modules\Dashboard\Models\PaymentMethod;
 
 class PaymentMethodSeeder extends Seeder
 {
@@ -39,6 +39,6 @@ class PaymentMethodSeeder extends Seeder
             );
         }
 
-        $this->command->info('Created ' . count($paymentMethods) . ' payment methods: ' . implode(', ', array_column($paymentMethods, 'name')));
+        $this->command->info('Created '.count($paymentMethods).' payment methods: '.implode(', ', array_column($paymentMethods, 'name')));
     }
 }

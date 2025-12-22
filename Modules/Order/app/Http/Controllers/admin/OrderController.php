@@ -5,14 +5,10 @@ namespace Modules\Order\App\Http\Controllers\admin;
 use App\Http\Controllers\Controller;
 use App\Traits\HasDataTable;
 use Illuminate\Http\Request;
-use Modules\Coupon\Models\Coupon;
 use Modules\Order\App\Http\Requests\Order\StoreRequest;
 use Modules\Order\App\Http\Requests\Order\UpdateRequest;
 use Modules\Order\Enums\OrderStatus;
-use Modules\Order\Enums\PaymentMethod;
 use Modules\Order\Models\Order;
-use Modules\Order\Models\OrderItem;
-use Modules\Product\Models\Product;
 
 class OrderController extends Controller
 {
@@ -24,7 +20,7 @@ class OrderController extends Controller
     public function index(Request $request)
     {
         $status = $request->get('status');
-        
+
         // Remove status from request to prevent conflict with Searchable trait
         // We will handle status filtering manually in the query callback
         if ($status) {
@@ -50,7 +46,7 @@ class OrderController extends Controller
                         $query->where('status', $status);
                     }
                 }
-                
+
                 // Default sort if not specified (HasDataTable handles sort, but we can enforce default)
                 // Actually HasDataTable uses request sort, or defaults.
                 return $query;
@@ -80,7 +76,7 @@ class OrderController extends Controller
 
     /**
      * Reported Problems tab (no query params)
-    */
+     */
     public function reportedProblems(Request $request)
     {
         $request->query->remove('status');
@@ -97,7 +93,6 @@ class OrderController extends Controller
             }
         );
     }
-
 
     /**
      * change order status.
@@ -139,7 +134,7 @@ class OrderController extends Controller
             app(\Modules\Order\App\Services\OrderNotificationService::class)
                 ->notifyOrderStatusChange($item, $request->status);
         } catch (\Throwable $e) {
-            \Log::error('Failed to send order status notification: ' . $e->getMessage());
+            \Log::error('Failed to send order status notification: '.$e->getMessage());
         }
 
         return response()->json([
@@ -155,10 +150,10 @@ class OrderController extends Controller
         ]);
 
         $order = Order::findOrFail($id);
-        
+
         // Check if order is in a valid state for resolution
-        if (!in_array($order->status, [OrderStatus::REQUEST_CANCEL->value, OrderStatus::PROBLEM->value])) {
-             return response()->json(['message' => __('Invalid order status for resolution')], 400);
+        if (! in_array($order->status, [OrderStatus::REQUEST_CANCEL->value, OrderStatus::PROBLEM->value])) {
+            return response()->json(['message' => __('Invalid order status for resolution')], 400);
         }
 
         app(\Modules\Order\Services\OrderService::class)->resolveOrderRequest($order, $request->action);
@@ -172,6 +167,7 @@ class OrderController extends Controller
     {
         $orderService = app(\Modules\Order\Services\OrderService::class);
         $url = $orderService->generateInvoicePdf($order);
+
         return redirect($url);
     }
 
@@ -181,9 +177,9 @@ class OrderController extends Controller
     public function show($id)
     {
         $item = Order::with([
-            'user', 
-            'coupon', 
-            'orderItems.product', 
+            'user',
+            'coupon',
+            'orderItems.product',
             'orderItems.productVariant.variant',
             'statusHistory.user', // Load user who changed status
         ])->findOrFail($id);
@@ -220,12 +216,12 @@ class OrderController extends Controller
 
             return response()->json([
                 'ok' => true,
-                'data' => $users
+                'data' => $users,
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'ok' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -239,7 +235,7 @@ class OrderController extends Controller
             $order = Order::findOrFail($id);
             $deliveryUserId = $request->input('delivery_user_id');
 
-            if (!$deliveryUserId) {
+            if (! $deliveryUserId) {
                 return response()->json(['success' => false, 'message' => 'يرجى اختيار مندوب التوصيل'], 400);
             }
 
@@ -247,7 +243,7 @@ class OrderController extends Controller
                 ->where('type', 'delivery')
                 ->first();
 
-            if (!$deliveryUser) {
+            if (! $deliveryUser) {
                 return response()->json(['success' => false, 'message' => 'مندوب التوصيل غير موجود أو غير صحيح'], 400);
             }
 
@@ -262,7 +258,7 @@ class OrderController extends Controller
                 'status' => $order->status->value,
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => 'حدث خطأ أثناء تعيين مندوب التوصيل: ' . $e->getMessage()], 500);
+            return response()->json(['success' => false, 'message' => 'حدث خطأ أثناء تعيين مندوب التوصيل: '.$e->getMessage()], 500);
         }
     }
 

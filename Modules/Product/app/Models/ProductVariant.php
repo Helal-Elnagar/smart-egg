@@ -2,8 +2,8 @@
 
 namespace Modules\Product\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProductVariant extends Model
@@ -60,10 +60,10 @@ class ProductVariant extends Model
 
     public function getIsFavoriteAttribute()
     {
-        if (!auth('sanctum')->check()) {
+        if (! auth('sanctum')->check()) {
             return false;
         }
-        
+
         // If relation is eager loaded (e.g. withExists), use it
         if (array_key_exists('favorites_exists', $this->getAttributes())) {
             return $this->attributes['favorites_exists'];

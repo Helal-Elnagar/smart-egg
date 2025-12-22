@@ -10,7 +10,7 @@ enum TransactionStatus: string
 
     public function label(): string
     {
-        return match($this) {
+        return match ($this) {
             self::PENDING => __('Pending'),
             self::COMPLETED => __('Completed'),
             self::FAILED => __('Failed'),
@@ -19,7 +19,7 @@ enum TransactionStatus: string
 
     public function color(): string
     {
-        return match($this) {
+        return match ($this) {
             self::PENDING => 'warning',
             self::COMPLETED => 'success',
             self::FAILED => 'danger',

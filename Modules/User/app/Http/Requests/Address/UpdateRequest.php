@@ -3,7 +3,6 @@
 namespace Modules\User\App\Http\Requests\Address;
 
 use App\Http\Requests\BasicRequest;
-use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateRequest extends BasicRequest
 {
@@ -16,8 +15,7 @@ class UpdateRequest extends BasicRequest
             'district_id' => 'sometimes|exists:districts,id',
             'latitude' => 'sometimes',
             'longitude' => 'sometimes',
-            'is_default' => 'sometimes|bool'
+            'is_default' => 'sometimes|bool',
         ];
     }
 }
-

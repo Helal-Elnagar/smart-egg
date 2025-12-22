@@ -2,11 +2,11 @@
 
 namespace Modules\Wallet\Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\User;
-use Modules\Wallet\Models\Transaction;
-use Modules\Wallet\Enums\TransactionType;
+use Illuminate\Database\Seeder;
 use Modules\Wallet\Enums\TransactionStatus;
+use Modules\Wallet\Enums\TransactionType;
+use Modules\Wallet\Models\Transaction;
 
 class TransactionSeeder extends Seeder
 {
@@ -19,6 +19,7 @@ class TransactionSeeder extends Seeder
 
         if ($users->isEmpty()) {
             $this->command->warn('No users found. Please seed users first.');
+
             return;
         }
 
@@ -33,9 +34,9 @@ class TransactionSeeder extends Seeder
                 $type = $transactionTypes[array_rand($transactionTypes)];
                 $status = $statuses[array_rand($statuses)];
                 $amount = rand(10, 500);
-                
+
                 $balanceBefore = $balance;
-                
+
                 // Calculate balance after based on transaction type and status
                 if ($status === TransactionStatus::COMPLETED) {
                     if ($type->isCredit()) {
@@ -50,18 +51,18 @@ class TransactionSeeder extends Seeder
                         }
                     }
                 }
-                
+
                 $balanceAfter = $balance;
 
                 Transaction::create([
                     'user_id' => $user->id,
-                    'reference' => 'TXN-' . strtoupper(uniqid()),
+                    'reference' => 'TXN-'.strtoupper(uniqid()),
                     'type' => $type,
                     'status' => $status,
                     'amount' => $amount,
                     'balance_before' => $balanceBefore,
                     'balance_after' => $balanceAfter,
-                    'description' => $type->label() . ' transaction for user ' . $user->name,
+                    'description' => $type->label().' transaction for user '.$user->name,
                 ]);
             }
 

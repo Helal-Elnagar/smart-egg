@@ -3,14 +3,14 @@
 namespace Modules\Admin\App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Modules\Setting\Models\Setting;
-use Modules\Order\Models\Order;
-use Modules\Order\Enums\OrderStatus;
-use Modules\Product\Models\Product;
-use Modules\Supplier\App\Models\Supplier;
-use Modules\Organiztion\App\Models\Organization;
-use Modules\Stores\App\Models\Store;
 use App\Models\User;
+use Modules\Order\Enums\OrderStatus;
+use Modules\Order\Models\Order;
+use Modules\Organiztion\App\Models\Organization;
+use Modules\Product\Models\Product;
+use Modules\Setting\Models\Setting;
+use Modules\Stores\App\Models\Store;
+use Modules\Supplier\App\Models\Supplier;
 
 class DashboardController extends Controller
 {
@@ -73,6 +73,16 @@ class DashboardController extends Controller
     public function settingsUpdate()
     {
         $data = request()->except(['_token', '_method']);
+        $trackKeys = [
+            'auction_offer_timeout_hours',
+            'auction_acceptance_timeout_hours',
+            'fees_supplier_commission_percent',
+            'fees_purchase_fee',
+            'fees_fixed_shipping_fee',
+            'fees_financial_operations_fee',
+            'fees_minimum_order',
+        ];
+        $before = \Modules\Setting\Models\Setting::all()->pluck('value', 'key')->toArray();
 
         $firebaseKeys = [
             'firebase_project_id',
@@ -113,6 +123,23 @@ class DashboardController extends Controller
         }
 
         clear_settings_cache();
+        $after = \Modules\Setting\Models\Setting::all()->pluck('value', 'key')->toArray();
+        $changes = [];
+        foreach ($trackKeys as $k) {
+            if (array_key_exists($k, $data)) {
+                $old = $before[$k] ?? null;
+                $new = $after[$k] ?? null;
+                if ($old !== $new) {
+                    $changes[$k] = ['old' => $old, 'new' => $new];
+                }
+            }
+        }
+        if (! empty($changes) && function_exists('activity')) {
+            activity()
+                ->causedBy(auth('dashboard')->user())
+                ->withProperties(['changes' => $changes])
+                ->log('updated fees & auction settings');
+        }
         noty()->success('تم التعديل بنجاح');
 
         return to_route('dashboard.settings');

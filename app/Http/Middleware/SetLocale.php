@@ -24,7 +24,7 @@ class SetLocale
         }
 
         // 2) URL parameter: ?locale=ar
-        if (!$locale && $request->has('locale')) {
+        if (! $locale && $request->has('locale')) {
             $paramLocale = $request->get('locale');
 
             if (in_array($paramLocale, ['ar', 'en'])) {
@@ -33,7 +33,7 @@ class SetLocale
         }
 
         // 3) Session fallback
-        if (!$locale && Session::has('locale')) {
+        if (! $locale && Session::has('locale')) {
             $sessionLocale = Session::get('locale');
 
             if (in_array($sessionLocale, ['ar', 'en'])) {
@@ -42,7 +42,7 @@ class SetLocale
         }
 
         // 4) Default
-        if (!$locale) {
+        if (! $locale) {
             $locale = 'ar';
         }
 

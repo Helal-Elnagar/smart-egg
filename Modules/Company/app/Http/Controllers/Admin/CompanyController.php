@@ -72,4 +72,3 @@ class CompanyController extends Controller
         return $this->handleBulkDelete($request, Company::class);
     }
 }
-

@@ -5,9 +5,9 @@ namespace Modules\Stores\App\Services;
 use App\Facades\Responder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
+use Modules\Order\App\Services\OrderNotificationService;
 use Modules\Stores\App\Http\Resources\StoreResource;
 use Modules\Stores\App\Repositories\StoreRepository;
-use Modules\Order\App\Services\OrderNotificationService;
 
 class StoreService
 {
@@ -84,14 +84,13 @@ class StoreService
             return Responder::error(__('Your account is pending approval.'), [], 403);
         }
 
-            if ($store->account_status == 'rejected') {
+        if ($store->account_status == 'rejected') {
             return Responder::error(__('Your account Has Been Rejected.'), [], 403);
         }
 
-        
-          if (!$store->is_active) {
-            return Responder::error(__('Your account has been suspended by the administration.'), [], 403);
-        }
+        // if (! $store->is_active) {
+        //     return Responder::error(__('Your account has been suspended by the administration.'), [], 403);
+        // }
 
         if (! Hash::check($credentials['password'], $store->password)) {
             return Responder::error(__('Invalid password'), [], 403);
@@ -130,35 +129,35 @@ class StoreService
         return Responder::success(__('OTP sent successfully.'));
     }
 
-   public function resetPasswordWhenLogout(array $data): JsonResponse
-{
-    $store = $this->repository->getByMobile($data['mobile_number']);
+    public function resetPasswordWhenLogout(array $data): JsonResponse
+    {
+        $store = $this->repository->getByMobile($data['mobile_number']);
 
-    if (! $store) {
-        return Responder::error(__('Item Not Found'), [], 404);
+        if (! $store) {
+            return Responder::error(__('Item Not Found'), [], 404);
+        }
+
+        // Check if new password equals old password
+        if (Hash::check($data['password'], $store->password)) {
+            return Responder::error(
+                __('New password must be different from the old password.'),
+                [],
+                422
+            );
+        }
+
+        if (! $store->verifyAndDeleteOtp($data['otp'])) {
+            return Responder::error(
+                __('The provided OTP does not match this phone number.'),
+                [],
+                422
+            );
+        }
+
+        $store->update([
+            'password' => Hash::make($data['password']),
+        ]);
+
+        return Responder::success(__('Password reset successfully'));
     }
-
-    // Check if new password equals old password
-    if (Hash::check($data['password'], $store->password)) {
-        return Responder::error(
-            __('New password must be different from the old password.'),
-            [],
-            422
-        );
-    }
-
-    if (! $store->verifyAndDeleteOtp($data['otp'])) {
-        return Responder::error(
-            __('The provided OTP does not match this phone number.'),
-            [],
-            422
-        );
-    }
-
-    $store->update([
-        'password' => Hash::make($data['password']),
-    ]);
-
-    return Responder::success(__('Password reset successfully'));
-}
 }

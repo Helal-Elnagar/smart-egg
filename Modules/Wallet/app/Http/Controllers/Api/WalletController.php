@@ -4,7 +4,6 @@ namespace Modules\Wallet\Http\Controllers\Api;
 
 use App\Facades\Responder;
 use App\Http\Controllers\Controller;
-use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
 use Modules\Wallet\Http\Requests\API\DepositRequest;
 use Modules\Wallet\Http\Requests\API\TransferRequest;
@@ -28,7 +27,7 @@ class WalletController extends Controller
         $balance = $this->walletService->getUserBalance($this->getUser());
 
         return Responder::success([
-            'balance' => number_format($balance, 2)
+            'balance' => number_format($balance, 2),
         ]);
     }
 
@@ -49,7 +48,7 @@ class WalletController extends Controller
 
         return Responder::success(
             $transaction ? new TransactionResource($transaction) : null,
-            code:  $transaction ? 200 : 404,
+            code: $transaction ? 200 : 404,
         );
     }
 

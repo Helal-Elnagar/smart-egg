@@ -3,25 +3,30 @@
 namespace Modules\Auction\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Modules\Auction\Models\Auction;
+use App\Traits\HasDataTable;
 use Illuminate\Http\Request;
+use Modules\Auction\Models\Auction;
 
 class AuctionController extends Controller
 {
-    public function index()
+    use HasDataTable;
+
+    public function index(Request $request)
     {
-        $auctions = Auction::with(['organization', 'items.product', 'items.variant'])
-            ->latest()
-            ->paginate(15);
-            
-        return view('auction::admin.index', compact('auctions'));
+        return $this->handleDataTableRequest(
+            $request,
+            Auction::class,
+            'auction::admin.partials.table',
+            itemsKey: 'items',
+            with: ['organization', 'paymentMethod']
+        );
     }
 
     public function show($id)
     {
         $auction = Auction::with(['organization', 'items.product', 'items.variant', 'offers.supplier', 'paymentMethod', 'address'])
             ->findOrFail($id);
-            
+
         return view('auction::admin.show', compact('auction'));
     }
 }

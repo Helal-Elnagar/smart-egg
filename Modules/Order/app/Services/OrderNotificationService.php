@@ -41,7 +41,7 @@ class OrderNotificationService
         } catch (\Exception $e) {
             Log::error("Failed to send admin notification: {$e->getMessage()}", [
                 'type' => $type,
-                'data' => $additionalData
+                'data' => $additionalData,
             ]);
         }
     }
@@ -123,8 +123,8 @@ class OrderNotificationService
         $messageKey = 'notifications.order_status_update_message';
 
         // Resolve status label
-        $statusEn = __('notifications.status_' . $newStatus, [], 'en');
-        $statusAr = __('notifications.status_' . $newStatus, [], 'ar');
+        $statusEn = __('notifications.status_'.$newStatus, [], 'en');
+        $statusAr = __('notifications.status_'.$newStatus, [], 'ar');
 
         // Resolve title
         $titleEn = __($titleKey, [], 'en');
@@ -137,7 +137,7 @@ class OrderNotificationService
         try {
             // Check if user has device tokens
             $tokens = $user->deviceTokens->pluck('token')->filter()->unique()->values()->all();
-            
+
             $user->notify(new PushNotificationMessage(
                 titleAr: $titleAr,
                 titleEn: $titleEn,
@@ -148,11 +148,11 @@ class OrderNotificationService
                 type: 'order_status_update',
                 additionalData: ['id' => $order->id, 'order_id' => $order->id, 'status' => $newStatus]
             ));
-            
+
         } catch (\Exception $e) {
-             Log::error("Failed to send user notification: {$e->getMessage()}", [
+            Log::error("Failed to send user notification: {$e->getMessage()}", [
                 'order_id' => $order->id,
-                'user_id' => $user->id
+                'user_id' => $user->id,
             ]);
         }
     }

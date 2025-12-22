@@ -13,5 +13,3 @@ class UpdateCartRequest extends BasicRequest
         ];
     }
 }
-
-

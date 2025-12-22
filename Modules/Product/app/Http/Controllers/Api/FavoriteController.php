@@ -16,11 +16,11 @@ class FavoriteController extends Controller
     {
         $user = $request->user();
         $favorites = $this->service->getFavorites($user);
-        
+
         $variants = $favorites->map(function ($fav) {
             return $fav->productVariant;
         });
-        
+
         return Responder::success(ProductVariantResource::collection($variants), __('apis.success'));
     }
 
@@ -32,6 +32,7 @@ class FavoriteController extends Controller
 
         try {
             $result = $this->service->toggleFavorite($request->user(), $request->product_variant_id);
+
             return Responder::success(['status' => $result['status']], $result['message']);
         } catch (\Exception $e) {
             return Responder::error(null, $e->getMessage(), 404);

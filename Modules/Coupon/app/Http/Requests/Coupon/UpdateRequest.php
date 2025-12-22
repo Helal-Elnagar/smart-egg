@@ -6,13 +6,12 @@ use App\Http\Requests\BasicAdminRequest;
 
 class UpdateRequest extends BasicAdminRequest
 {
-    
     public function rules(): array
     {
         $couponId = $this->route('coupon');
-        
+
         return [
-            'code' => ['required', 'string', 'max:255', 'unique:coupons,code,' . $couponId],
+            'code' => ['required', 'string', 'max:255', 'unique:coupons,code,'.$couponId],
             'discount_amount' => ['nullable', 'numeric', 'min:0', 'required_without:discount_percent'],
             'discount_percent' => ['nullable', 'integer', 'min:0', 'max:100', 'required_without:discount_amount'],
             'min_purchase' => ['nullable', 'numeric', 'min:0'],
@@ -23,8 +22,7 @@ class UpdateRequest extends BasicAdminRequest
         ];
     }
 
-
-     /**
+    /**
      * Prepare the data for validation.
      */
     protected function prepareForValidation(): void
@@ -32,7 +30,7 @@ class UpdateRequest extends BasicAdminRequest
         // Handle checkbox: when checkbox is checked, it sends "1", when unchecked, only hidden input sends "0"
         // Laravel may receive this as an array if both are sent, or as a single value
         $isActive = $this->input('is_active', false);
-        
+
         // Convert to boolean: check if value is "1", 1, true, or contains "1" in array
         if (is_array($isActive)) {
             // Multiple values sent: if "1" or 1 is in array, checkbox was checked
@@ -45,6 +43,3 @@ class UpdateRequest extends BasicAdminRequest
         }
     }
 }
-
-
-

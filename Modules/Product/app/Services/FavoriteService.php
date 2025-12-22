@@ -2,8 +2,8 @@
 
 namespace Modules\Product\Services;
 
-use Modules\Product\Repositories\FavoriteRepository;
 use Modules\Product\Models\ProductVariant;
+use Modules\Product\Repositories\FavoriteRepository;
 
 class FavoriteService
 {
@@ -18,7 +18,7 @@ class FavoriteService
     {
         // Validate variant exists
         $variant = ProductVariant::find($variantId);
-        if (!$variant) {
+        if (! $variant) {
             throw new \Exception(__('Item Not Found'));
         }
 
@@ -26,9 +26,11 @@ class FavoriteService
 
         if ($existing) {
             $this->repo->remove($existing);
+
             return ['status' => 'removed', 'message' => __('Item removed from favorites')];
         } else {
             $this->repo->add($user, $variantId);
+
             return ['status' => 'added', 'message' => __('Item added to favorites')];
         }
     }

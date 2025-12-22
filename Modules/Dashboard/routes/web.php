@@ -43,6 +43,10 @@ Route::prefix('tasawk')->middleware(['auth:dashboard', \Modules\Dashboard\App\Ht
     Route::get('/payment-methods/{id}/edit', [PaymentMethodController::class, 'edit'])->name('payment_methods.edit');
     Route::put('/payment-methods/{id}', [PaymentMethodController::class, 'update'])->name('payment_methods.update');
 
+    // Banks CRUD
+    Route::resource('banks', \Modules\Dashboard\App\Http\Controllers\BankController::class)->except(['show']);
+    Route::delete('/banks', [\Modules\Dashboard\App\Http\Controllers\BankController::class, 'bulkDestroy'])->name('banks.bulkDestroy');
+
     // Reasons
     Route::resource('reasons', ReasonController::class)->except('show');
     Route::delete('/reasons', [ReasonController::class, 'bulkDestroy'])->name('reasons.bulkDestroy');

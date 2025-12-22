@@ -6,9 +6,9 @@ trait Searchable
 {
     /**
      * Universal search scope for filtering, sorting, and date ranges
-     * 
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param array $searchArray
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  array  $searchArray
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeSearch($query, $searchArray = [])
@@ -17,19 +17,19 @@ trait Searchable
         $searchArray = is_array($searchArray) ? $searchArray : [];
 
         // Get searchable fields from model property or use default
-        $searchableFields = property_exists($this, 'searchableFields') 
-            ? $this->searchableFields 
+        $searchableFields = property_exists($this, 'searchableFields')
+            ? $this->searchableFields
             : ['name'];
 
         // Get date field for filtering (default: created_at)
-        $dateField = property_exists($this, 'searchDateField') 
-            ? $this->searchDateField 
+        $dateField = property_exists($this, 'searchDateField')
+            ? $this->searchDateField
             : 'created_at';
 
         // Apply search filters
         $query->where(function ($q) use ($searchArray, $searchableFields, $dateField) {
             // Handle general search query (q parameter)
-            if (!empty($searchArray['q'])) {
+            if (! empty($searchArray['q'])) {
                 $searchTerm = $searchArray['q'];
                 $q->where(function ($subQuery) use ($searchableFields, $searchTerm) {
                     foreach ($searchableFields as $field) {
@@ -63,7 +63,7 @@ trait Searchable
                         $q->where('is_active', false);
                     }
                     // add by alsayed for transaction status task
-                    else{
+                    else {
                         $q->where('status', $value);
                     }
                 }
@@ -77,19 +77,19 @@ trait Searchable
         // Handle sorting
         $sortBy = $searchArray['sort_by'] ?? 'id';
         $sortDir = ($searchArray['sort_dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
-        
+
         // Alternative order parameter support
         if (isset($searchArray['order'])) {
             $sortDir = strtolower($searchArray['order']) === 'asc' ? 'asc' : 'desc';
         }
 
         // Get allowed sort columns from model property or use default
-        $allowedSort = property_exists($this, 'sortableColumns') 
-            ? $this->sortableColumns 
+        $allowedSort = property_exists($this, 'sortableColumns')
+            ? $this->sortableColumns
             : ['id', 'name', 'created_at', 'updated_at'];
 
         // Validate sort column
-        if (!in_array($sortBy, $allowedSort, true)) {
+        if (! in_array($sortBy, $allowedSort, true)) {
             $sortBy = 'id';
         }
 
@@ -98,8 +98,8 @@ trait Searchable
 
     /**
      * Scope for active records only
-     * 
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeActive($query)
@@ -109,8 +109,8 @@ trait Searchable
 
     /**
      * Scope for inactive records only
-     * 
-     * @param \Illuminate\Database\Eloquent\Builder $query
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeInactive($query)
@@ -118,4 +118,3 @@ trait Searchable
         return $query->where('is_active', false);
     }
 }
-

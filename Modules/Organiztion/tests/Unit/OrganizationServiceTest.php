@@ -3,13 +3,13 @@
 namespace Modules\Organiztion\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\Order\App\Services\OrderNotificationService;
 use Modules\Organiztion\App\Models\Organization;
 use Modules\Organiztion\App\Repositories\OrganizationRepository;
 use Modules\Organiztion\App\Services\OrganizationService;
 use Modules\Setting\Models\City;
 use Modules\Setting\Models\Country;
 use Modules\Setting\Models\Region;
-use Modules\Order\App\Services\OrderNotificationService;
 use Tests\TestCase;
 
 class OrganizationServiceTest extends TestCase

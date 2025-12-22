@@ -18,14 +18,14 @@ class OrderNotificationTest extends TestCase
         Notification::fake();
 
         // Create a user manually
-        $user = new User();
+        $user = new User;
         $user->name = 'Test User';
-        $user->email = 'test' . uniqid() . '@example.com';
+        $user->email = 'test'.uniqid().'@example.com';
         $user->password = bcrypt('password');
         $user->save();
 
         // Create an order manually to avoid factory dependencies
-        $order = new Order();
+        $order = new Order;
         $order->user_id = $user->id;
         $order->status = 'pending';
         // Add dummy values for potentially required fields
@@ -35,7 +35,7 @@ class OrderNotificationTest extends TestCase
         $order->discount = 0;
         $order->delivery_fee = 0;
         $order->grand_total = 100;
-        $order->reference_no = 'ORD-' . uniqid();
+        $order->reference_no = 'ORD-'.uniqid();
         $order->save();
 
         $service = app(OrderNotificationService::class);
@@ -50,7 +50,7 @@ class OrderNotificationTest extends TestCase
                 // Expected values
                 $expectedTitleEn = 'Order Status Update';
                 $expectedMessageEn = "Order #{$order->id} status has been updated to Processing.";
-                
+
                 // For debugging if test fails
                 if ($notification->titleEn !== $expectedTitleEn) {
                     dump('Title Mismatch:', $notification->titleEn, $expectedTitleEn);

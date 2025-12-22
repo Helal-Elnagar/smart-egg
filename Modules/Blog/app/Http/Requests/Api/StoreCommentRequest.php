@@ -25,4 +25,3 @@ class StoreCommentRequest extends FormRequest
         ];
     }
 }
-

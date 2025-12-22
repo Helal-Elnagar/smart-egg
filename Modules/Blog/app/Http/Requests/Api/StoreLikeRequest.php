@@ -23,4 +23,3 @@ class StoreLikeRequest extends FormRequest
         return [];
     }
 }
-

@@ -4,10 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Modules\Cart\Models\CartItem;
 use Modules\Cart\Services\CartService;
 use Modules\Product\Models\Product;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class CartWalletDeductionTest extends TestCase
@@ -32,7 +32,7 @@ class CartWalletDeductionTest extends TestCase
             'is_active' => true,
         ]);
 
-        $service = new CartService();
+        $service = new CartService;
         $cart = $service->getOrCreateCart($user->id);
 
         CartItem::query()->create([
@@ -82,7 +82,7 @@ class CartWalletDeductionTest extends TestCase
             'is_active' => true,
         ]);
 
-        $service = new CartService();
+        $service = new CartService;
         $cart = $service->getOrCreateCart($user->id);
 
         CartItem::query()->create([

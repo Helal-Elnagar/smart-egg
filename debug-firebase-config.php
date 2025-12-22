@@ -9,24 +9,24 @@ echo "=== Firebase Configuration Debugger ===\n\n";
 
 // 1. Frontend Settings
 echo "1. Frontend Configuration (via setting() helper):\n";
-echo "   - Project ID: " . setting('firebase_project_id') . "\n";
-echo "   - Sender ID:  " . setting('firebase_messaging_sender_id') . "\n";
-echo "   - App ID:     " . setting('firebase_app_id') . "\n";
-echo "   - VAPID Key:  " . substr(setting('firebase_vapid_key'), 0, 15) . "...\n\n";
+echo '   - Project ID: '.setting('firebase_project_id')."\n";
+echo '   - Sender ID:  '.setting('firebase_messaging_sender_id')."\n";
+echo '   - App ID:     '.setting('firebase_app_id')."\n";
+echo '   - VAPID Key:  '.substr(setting('firebase_vapid_key'), 0, 15)."...\n\n";
 
 // 2. Backend Settings
 echo "2. Backend Service Account (via setting('firebase_service_account_json')):\n";
 $serviceAccountJson = setting('firebase_service_account_json');
 
-if (!$serviceAccountJson) {
+if (! $serviceAccountJson) {
     echo "   ❌ ERROR: No Service Account JSON found in settings!\n";
 } else {
     $data = json_decode($serviceAccountJson, true);
     if (json_last_error() !== JSON_ERROR_NONE) {
         echo "   ❌ ERROR: Invalid JSON in service account setting!\n";
     } else {
-        echo "   - Project ID: " . ($data['project_id'] ?? 'MISSING') . "\n";
-        echo "   - Client Email: " . ($data['client_email'] ?? 'MISSING') . "\n";
+        echo '   - Project ID: '.($data['project_id'] ?? 'MISSING')."\n";
+        echo '   - Client Email: '.($data['client_email'] ?? 'MISSING')."\n";
     }
 }
 

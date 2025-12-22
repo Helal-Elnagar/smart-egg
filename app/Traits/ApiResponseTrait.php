@@ -7,14 +7,12 @@
 
 namespace App\Traits;
 
-use Illuminate\Http\Request;
-
 trait ApiResponseTrait
 {
     protected function apiResponse($data, $statusCode = 200, $message = null, $errors = [])
     {
-        $data = ['data' => (object)$data];
-        $data['errors'] = (object)$errors;
+        $data = ['data' => (object) $data];
+        $data['errors'] = (object) $errors;
 
         switch ($statusCode) {
             case 200:

@@ -31,6 +31,7 @@ class AddressController extends Controller
     public function store(StoreAddressRequest $request): JsonResponse
     {
         $address = $this->service->create($request->validated());
+
         return Responder::success(new AddressResource($address), [], 201);
     }
 

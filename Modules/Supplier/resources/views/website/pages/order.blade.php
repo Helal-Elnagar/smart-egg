@@ -14,9 +14,9 @@
               <i class="las la-arrow-right dashboard-title-icon"></i> تفاصيل المزاد #{{ $auction->id }}
             </h2>
             <!-- send-proposal modal -->
-            @if($auction->status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS)
+            @if($auction->status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS && ! $myOffer)
             <button type="button" class="send-proposal-btn" data-toggle="modal" data-target="#sendProposalModal"> 
-                {{ $myOffer ? 'تحديث عرض السعر' : 'إرسال عرض سعر' }}
+                {{ 'إرسال عرض سعر' }}
             </button>
             @endif
 
@@ -33,45 +33,24 @@
                     </button>
                   </div>
                   <div class="modal-body">
-                    @foreach($auction->items as $item)
-                    <div class="proposal-block">
-                      <div class="product-details">
-                        <div class="product-img">
-                          <img class="img-responsive" src="{{ $item->product->image_url ?? asset('supplier/images/01.png') }}" alt="product image">
-                        </div>
-                        <div class="product-text">
-                          <h3 class="product-title"> {{ $item->product->name ?? 'منتج' }} {{ $item->variant->name ?? '' }} </h3>
-                          <ul class="product-details-list">
-                            <li>
-                              <i class="las la-border-all product-details-list-icon"></i> {{ $item->product->category->name ?? 'تصنيف' }}
-                            </li>
-                            <li>
-                              <i class="las la-weight-hanging product-details-list-icon"></i> {{ $item->quantity }}
-                            </li>
-                          </ul>
-                        </div>
-                      </div>
-                      <div class="proposal-inputs">
+                    <div class="proposal-block" style="display: flex; gap: 24px; align-items: flex-start;">
+                      <div class="proposal-inputs" style="flex: 1;">
                         <div class="form-block" style="width: 100%;">
                           <label class="form-label"> السعر (ر.س) </label>
                           <div class="form-input-div">
                             <span class="arrow-icon"> ر.س </span>
-                            @php
-                                $val = '';
-                                if($loop->first && $myOffer) $val = $myOffer->price;
-                            @endphp
-                            <input type="number" step="0.01" name="prices[]" class="form-input-1" placeholder="أدخل السعر" value="{{ $val }}">
+                            <input type="number" step="0.01" name="price" class="form-input-1" placeholder="أدخل السعر" value="{{ $myOffer->price ?? '' }}">
                           </div>
                         </div>
                       </div>
-                    </div>
-                    @endforeach
-                    
-                    <div class="form-block">
-                        <label class="form-label"> ملاحظات </label>
-                        <div class="form-input-div">
+                      <div class="proposal-notes" style="flex: 1;">
+                        <div class="form-block">
+                          <label class="form-label"> ملاحظات </label>
+                          <div class="form-input-div">
                             <textarea name="notes" class="form-input-1" rows="3">{{ $myOffer->notes ?? '' }}</textarea>
+                          </div>
                         </div>
+                      </div>
                     </div>
                   </div>
                   <div class="submit-btn-div">
@@ -126,10 +105,52 @@
                 <i class="las la-check linked-list-icon"></i> جاري الشحن
               </li>
               <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::SHIPPED_AND_WAITING_DELIVERY ? 'active' : '' }}">
-                <i class="las la-check linked-list-icon"></i> تم الشحن
+                <i class="las la-check linked-list-icon"></i> تم الشحن وفي انتظار الاستلام
+              </li>
+              <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::RECEIVED ? 'active' : '' }}">
+                <i class="las la-check linked-list-icon"></i> تم الاستلام
+              </li>
+              <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::CLOSED ? 'active' : '' }}">
+                <i class="las la-check linked-list-icon"></i> مغلق
               </li>
             </ul>
           </div>
+          @php
+            use Modules\Auction\Enums\AuctionStatus as S;
+            $curStatus = $auction->status;
+            $nextStatus = match($curStatus) {
+              S::WAITING_FOR_CONFIRMATION_AND_PAYMENT => S::PAID_AND_PROCESSING,
+              S::PAID_AND_PROCESSING => S::PROCESSED,
+              S::PROCESSED => S::SHIPPING,
+              S::SHIPPING => S::SHIPPED_AND_WAITING_DELIVERY,
+              S::SHIPPED_AND_WAITING_DELIVERY => S::RECEIVED,
+              default => null,
+            };
+            $nextText = match($curStatus) {
+              S::WAITING_FOR_CONFIRMATION_AND_PAYMENT => 'تم الدفع وجاري التجهيز',
+              S::PAID_AND_PROCESSING => 'تم التجهيز',
+              S::PROCESSED => 'جاري الشحن',
+              S::SHIPPING => 'تم الشحن وفي انتظار الاستلام',
+              S::SHIPPED_AND_WAITING_DELIVERY => 'تم الاستلام',
+              default => null,
+            };
+          @endphp
+          @if($nextStatus)
+          <div class="submit-btn-div" style="margin-top: 16px;">
+            <form action="{{ route('supplier.website.auctions.status', $auction->id) }}" method="POST">
+              @csrf
+              <input type="hidden" name="status" value="{{ $nextStatus->value }}">
+              <button type="submit" class="submit-btn"> {{ $nextText }} </button>
+            </form>
+          </div>
+          @endif
+          @if($auction->closed_at)
+          <div class="order-status-block">
+            <label class="order-label">
+              <i class="las la-calendar-check order-list-icon"></i> تاريخ الإغلاق </label>
+            <p class="order-text"> {{ $auction->closed_at->format('Y/m/d H:i') }} </p>
+          </div>
+          @endif
           <div class="order-status-block">
             <label class="order-label">
               <i class="las la-truck order-list-icon"></i> عنوان التوصيل </label>

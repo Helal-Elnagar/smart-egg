@@ -4,7 +4,6 @@ namespace Modules\Cart\Transformers;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-
 use Modules\Product\App\Http\Resources\ProductVariantResource;
 
 class CartItemResource extends JsonResource

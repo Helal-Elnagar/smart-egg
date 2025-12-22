@@ -33,9 +33,9 @@ class WalletService
     {
         // For backward compatibility, if $user is int, assume User::class
         if (is_numeric($user)) {
-             return $this->transactionRepository->getByUser($user, $perPage);
+            return $this->transactionRepository->getByUser($user, $perPage);
         }
-        
+
         return $this->transactionRepository->getByOwner(get_class($user), $user->id, $perPage);
     }
 
@@ -75,6 +75,7 @@ class WalletService
         if (is_numeric($userOrId)) {
             return [User::class, $userOrId];
         }
+
         return [get_class($userOrId), $userOrId->id];
     }
 
@@ -115,6 +116,7 @@ class WalletService
 
         if ($transaction) {
             $transaction->delete();
+
             return true;
         }
 
@@ -285,9 +287,9 @@ class WalletService
     public function getTransaction($id, $user)
     {
         if (is_numeric($user)) {
-             return $this->transactionRepository->findByUser($id, $user);
+            return $this->transactionRepository->findByUser($id, $user);
         }
-        
+
         return $this->transactionRepository->findByOwner($id, get_class($user), $user->id);
     }
 

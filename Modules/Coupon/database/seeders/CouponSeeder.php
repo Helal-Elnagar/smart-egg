@@ -2,9 +2,9 @@
 
 namespace Modules\Coupon\Database\Seeders;
 
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Modules\Coupon\Models\Coupon;
-use Carbon\Carbon;
 
 class CouponSeeder extends Seeder
 {
@@ -85,6 +85,6 @@ class CouponSeeder extends Seeder
             Coupon::create($couponData);
         }
 
-        $this->command->info('Created ' . count($coupons) . ' coupons');
+        $this->command->info('Created '.count($coupons).' coupons');
     }
 }

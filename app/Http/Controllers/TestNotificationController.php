@@ -65,7 +65,7 @@ class TestNotificationController extends Controller
             // If no user found, send directly via Firebase (won't save to database)
             // Get Firebase credentials from settings
             $serviceAccountJson = setting('firebase_service_account_json');
-            
+
             $factory = new Factory;
 
             if ($serviceAccountJson) {
@@ -74,6 +74,7 @@ class TestNotificationController extends Controller
                     $factory = $factory->withServiceAccount($decoded);
                 } else {
                     \Log::error('Invalid Firebase service account JSON in settings for test notification');
+
                     return response()->json([
                         'success' => false,
                         'message' => 'Invalid Firebase service account JSON in settings',
@@ -81,6 +82,7 @@ class TestNotificationController extends Controller
                 }
             } else {
                 \Log::error('Firebase service account JSON not found in settings for test notification');
+
                 return response()->json([
                     'success' => false,
                     'message' => 'Firebase service account JSON not found in settings',

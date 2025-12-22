@@ -32,6 +32,7 @@ class CartResource extends JsonResource
             }),
             'default_address' => $this->whenLoaded('user', function () {
                 $defaultAddress = $this->user->addresses->where('is_default', true)->first() ?? $this->user->addresses->first();
+
                 return $defaultAddress ? [
                     'id' => $defaultAddress->id,
                     'name' => $defaultAddress->name,

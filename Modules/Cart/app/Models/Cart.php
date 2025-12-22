@@ -2,7 +2,6 @@
 
 namespace Modules\Cart\Models;
 
-use App\Models\User;
 use App\Traits\LogsLocalizedActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

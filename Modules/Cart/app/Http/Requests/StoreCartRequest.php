@@ -14,5 +14,3 @@ class StoreCartRequest extends BasicRequest
         ];
     }
 }
-
-

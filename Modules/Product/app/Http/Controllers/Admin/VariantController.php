@@ -90,8 +90,8 @@ class VariantController extends Controller
                 'availableVariants' => Variant::where('type', $product->product_type)
                     ->where('is_active', true)
                     ->whereNotIn('id', $usedVariantIds)
-                    ->get()
-            ])->render()
+                    ->get(),
+            ])->render(),
         ]);
     }
 
@@ -101,7 +101,7 @@ class VariantController extends Controller
     public function update(Request $request, ProductVariant $variant)
     {
         $product = $variant->product;
-        
+
         // Validation
         $rules = [
             'is_active' => 'nullable|boolean',
@@ -153,8 +153,8 @@ class VariantController extends Controller
                 'availableVariants' => Variant::where('type', $product->product_type)
                     ->where('is_active', true)
                     ->whereNotIn('id', $product->variants()->whereNull('supplier_id')->pluck('variant_id'))
-                    ->get()
-            ])->render()
+                    ->get(),
+            ])->render(),
         ]);
     }
 
@@ -177,17 +177,18 @@ class VariantController extends Controller
                 'availableVariants' => Variant::where('type', $product->product_type)
                     ->where('is_active', true)
                     ->whereNotIn('id', $usedVariantIds)
-                    ->get()
-            ])->render()
+                    ->get(),
+            ])->render(),
         ]);
     }
-    
+
     /**
      * Toggle status.
      */
     public function toggleStatus(ProductVariant $variant)
     {
-        $variant->update(['is_active' => !$variant->is_active]);
+        $variant->update(['is_active' => ! $variant->is_active]);
+
         return response()->json(['message' => __('Status updated')]);
     }
 }

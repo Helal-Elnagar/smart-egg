@@ -113,6 +113,6 @@ class DeliverySeeder extends Seeder
             );
         }
 
-        $this->command->info('تم إنشاء ' . count($deliveries) . ' مندوب توصيل بنجاح');
+        $this->command->info('تم إنشاء '.count($deliveries).' مندوب توصيل بنجاح');
     }
 }

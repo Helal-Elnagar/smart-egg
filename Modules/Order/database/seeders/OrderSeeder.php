@@ -2,18 +2,18 @@
 
 namespace Modules\Order\Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Modules\Dashboard\Models\PaymentMethod;
-use Modules\Order\Models\Order;
-use Modules\Order\Models\OrderItem;
-use Modules\Order\Enums\OrderStatus;
-// use Modules\Order\Enums\PaymentMethod;
-use Modules\Product\Models\Product;
-// use Modules\Dashboard\Models\PaymentMethod;
-use Modules\Coupon\Models\Coupon;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Modules\Coupon\Models\Coupon;
+use Modules\Dashboard\Models\PaymentMethod;
+// use Modules\Order\Enums\PaymentMethod;
+use Modules\Order\Enums\OrderStatus;
+// use Modules\Dashboard\Models\PaymentMethod;
+use Modules\Order\Models\Order;
+use Modules\Order\Models\OrderItem;
+use Modules\Product\Models\Product;
 
 class OrderSeeder extends Seeder
 {
@@ -34,19 +34,22 @@ class OrderSeeder extends Seeder
 
         if ($users->isEmpty()) {
             $this->command->warn('No users found. Please seed users first.');
+
             return;
         }
 
         if ($products->isEmpty()) {
             $this->command->warn('No products found. Please seed products first.');
+
             return;
         }
 
         $statuses = OrderStatus::cases();
         $paymentMethods = PaymentMethod::where('is_active', true)->get();
-        
+
         if ($paymentMethods->isEmpty()) {
             $this->command->warn('No active payment methods found. Please seed payment methods first.');
+
             return;
         }
 
@@ -110,7 +113,7 @@ class OrderSeeder extends Seeder
             $order = Order::create([
                 'user_id' => $user->id,
                 'coupon_id' => $coupon ? $coupon->id : null,
-                'order_number' => 'ORD-' . str_pad($i, 6, '0', STR_PAD_LEFT) . '-' . strtoupper(substr(uniqid(), -6)),
+                'order_number' => 'ORD-'.str_pad($i, 6, '0', STR_PAD_LEFT).'-'.strtoupper(substr(uniqid(), -6)),
                 'subtotal' => $subtotal,
                 'vat_amount' => $vatAmount,
                 'discount' => $discount,

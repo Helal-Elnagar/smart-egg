@@ -1,12 +1,13 @@
 <?php
+
 namespace Modules\Organiztion\App\Services;
 
 use App\Facades\Responder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
+use Modules\Order\App\Services\OrderNotificationService;
 use Modules\Organiztion\App\Http\Resources\OrganizationResource;
 use Modules\Organiztion\App\Repositories\OrganizationRepository;
-use Modules\Order\App\Services\OrderNotificationService;
 
 class OrganizationService
 {
@@ -25,7 +26,7 @@ class OrganizationService
             unset($data[$mediaField]);
         }
 
-        $data['password']       = Hash::make($data['password']);
+        $data['password'] = Hash::make($data['password']);
         $data['account_status'] = 'pending';
 
         $organization = $this->repository->store($data);
@@ -126,12 +127,11 @@ class OrganizationService
             return Responder::error(__('Your account is pending approval.'), [], 403);
         }
 
-        
-            if ($org->account_status == 'rejected') {
+        if ($org->account_status == 'rejected') {
             return Responder::error(__('Your account Has Been Rejected.'), [], 403);
         }
 
-          if (!$org->is_active) {
+        if (! $org->is_active) {
             return Responder::error(__('Your account has been suspended by the administration.'), [], 403);
         }
 
@@ -142,7 +142,7 @@ class OrganizationService
         $token = $org->createToken('device');
 
         return Responder::success([
-            'token'        => $token->plainTextToken,
+            'token' => $token->plainTextToken,
             'organization' => new OrganizationResource($org),
         ]);
     }

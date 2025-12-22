@@ -4,10 +4,6 @@ namespace Modules\User\Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
-use Modules\Setting\Models\City;
-use Modules\Setting\Models\District;
-use Modules\Setting\Models\Region;
 
 class UserSeeder extends Seeder
 {

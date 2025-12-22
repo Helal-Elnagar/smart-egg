@@ -8,14 +8,14 @@ class CountryStoreRequest extends BasicAdminRequest
 {
     public function rules(): array
     {
-        return array (
-  'name' => 'nullable|string|max:255',
-  'key' => 'nullable|string|max:255',
-  'currency' => 'nullable|string|max:255',
-  'currency_code' => 'nullable|string|max:255',
-  'iso2' => 'nullable|string|max:255',
-  'iso3' => 'nullable|string|max:255',
-  'flag' => 'nullable|string|max:255',
-);
+        return [
+            'name' => 'nullable|string|max:255',
+            'key' => 'nullable|string|max:255',
+            'currency' => 'nullable|string|max:255',
+            'currency_code' => 'nullable|string|max:255',
+            'iso2' => 'nullable|string|max:255',
+            'iso3' => 'nullable|string|max:255',
+            'flag' => 'nullable|string|max:255',
+        ];
     }
 }

@@ -1,9 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\Order\App\Http\Controllers\admin\OrderController;
 use Modules\Dashboard\App\Http\Middleware\CheckRoutePermission;
-
+use Modules\Order\App\Http\Controllers\admin\OrderController;
 
 Route::prefix('tasawk')
     ->middleware(['auth:dashboard', CheckRoutePermission::class])

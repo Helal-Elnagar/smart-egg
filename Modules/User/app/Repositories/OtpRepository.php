@@ -42,8 +42,6 @@ class OtpRepository extends ModelRepositories
         return $this->existsForUserByCode($userId, $otpCode);
     }
 
-  
-
     /**
      * Backward-compatible method; prefer hasAttemptsRemaining
      */

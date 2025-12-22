@@ -2,14 +2,13 @@
 
 namespace Modules\Auction\Providers;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Modules\Auction\Console\CheckAuctionTimeout;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
-
-use Illuminate\Console\Scheduling\Schedule;
-use Modules\Auction\Console\CheckAuctionTimeout;
 
 class AuctionServiceProvider extends ServiceProvider
 {
@@ -134,7 +133,7 @@ class AuctionServiceProvider extends ServiceProvider
 
         $this->loadViewsFrom(array_merge($this->getPublishableViewPaths(), [$sourcePath]), $this->nameLower);
 
-        Blade::componentNamespace(config('modules.namespace').'\\' . $this->name . '\\View\\Components', $this->nameLower);
+        Blade::componentNamespace(config('modules.namespace').'\\'.$this->name.'\\View\\Components', $this->nameLower);
     }
 
     /**

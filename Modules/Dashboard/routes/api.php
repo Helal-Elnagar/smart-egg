@@ -1,9 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Dashboard\App\Http\Controllers\Api\BankController;
 
-// Dashboard API controller moved to Admin module
-
-Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-    // Route moved to Admin module
-});
+Route::get('/banks', [BankController::class, 'index'])->name('banks.index');

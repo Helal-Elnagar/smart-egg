@@ -1,9 +1,9 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\TestNotificationController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', [\Modules\Landing\App\Http\Controllers\LandingController::class, 'home'])->name('landing.home');
 
@@ -25,10 +25,8 @@ Route::get('/locale/{locale}', function (Request $request, string $locale) {
     return redirect()->back();
 })->name('locale.switch');
 
-
-
 Route::get('/run/{cmd}', function ($cmd) {
     Artisan::call($cmd);
+
     return Artisan::output();
 });
-

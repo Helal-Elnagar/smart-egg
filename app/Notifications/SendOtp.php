@@ -2,10 +2,8 @@
 
 namespace App\Notifications;
 
-use App\Models\User;
 use App\Notifications\Channels\WhatsappChannel;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -34,10 +32,9 @@ class SendOtp extends Notification
         return [WhatsappChannel::class];
     }
 
-
     public function toWhatsapp(object $notifiable)
     {
-        return 'You Are Welcome Your Otp ' . $this->otp->otp;
+        return 'You Are Welcome Your Otp '.$this->otp->otp;
     }
 
     /**

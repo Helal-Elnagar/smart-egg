@@ -5,28 +5,28 @@ namespace Modules\Product\App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Modules\Product\Models\Product;
-use Modules\Product\Models\Variant;
 use Modules\Product\Models\ProductVariant;
+use Modules\Product\Models\Variant;
 
 class MarketPriceController extends Controller
 {
     public function index(Request $request)
     {
         $type = $request->query('product_type', 'egg');
-        
+
         // Get all variants (columns) for this type
         $variants = Variant::where('type', $type)
             ->where('is_active', true)
             ->get();
-            
+
         // Get all products (rows) for this type
         $products = Product::where('product_type', $type)
             ->where('is_active', true)
-            ->with(['variants' => function($q) {
+            ->with(['variants' => function ($q) {
                 $q->whereNull('supplier_id');
             }]) // Eager load pivot
             ->get();
-            
+
         return view('product::market.index', compact('products', 'variants', 'type'));
     }
 
@@ -54,14 +54,14 @@ class MarketPriceController extends Controller
                     // Update price
                     if ($price !== null && $price !== '') {
                         $updateData = ['price' => $price];
-                        
+
                         // Recalculate total_price if needed
                         if ($type === 'meat' || $type === 'organics') {
                             $updateData['total_price'] = $price;
                         } elseif ($type === 'egg') {
-                             $updateData['total_price'] = $price;
+                            $updateData['total_price'] = $price;
                         }
-                        
+
                         $pv->update($updateData);
                         $count++;
                     }

@@ -2,22 +2,23 @@
 
 namespace Modules\Auction\Console;
 
-use Illuminate\Console\Command;
-use Modules\Auction\Models\Auction;
-use Modules\Auction\Enums\AuctionStatus;
-use Modules\Setting\Models\Setting;
 use Carbon\Carbon;
+use Illuminate\Console\Command;
+use Modules\Auction\Enums\AuctionStatus;
+use Modules\Auction\Models\Auction;
+use Modules\Setting\Models\Setting;
 
 class CheckAuctionTimeout extends Command
 {
     protected $signature = 'auction:check-timeout';
+
     protected $description = 'Check for auctions that have timed out';
 
     public function handle()
     {
         $offerTimeoutHours = Setting::where('key', 'auction_offer_timeout_hours')->value('value') ?? 24;
-        
-        $timeoutDate = Carbon::now()->subHours((int)$offerTimeoutHours);
+
+        $timeoutDate = Carbon::now()->subHours((int) $offerTimeoutHours);
 
         // Find auctions waiting for offers that have exceeded the timeout
         $auctions = Auction::where('status', AuctionStatus::WAITING_FOR_OFFERS)

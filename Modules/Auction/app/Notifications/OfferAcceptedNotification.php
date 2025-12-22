@@ -3,9 +3,8 @@
 namespace Modules\Auction\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
 use Modules\Auction\Models\AuctionOffer;
 
 class OfferAcceptedNotification extends Notification implements ShouldQueue
@@ -31,7 +30,7 @@ class OfferAcceptedNotification extends Notification implements ShouldQueue
             'body' => "تم قبول عرض السعر الخاص بك للمزاد رقم #{$this->offer->auction_id}",
             'auction_id' => $this->offer->auction_id,
             'offer_id' => $this->offer->id,
-            'type' => 'offer_accepted'
+            'type' => 'offer_accepted',
         ];
     }
 }

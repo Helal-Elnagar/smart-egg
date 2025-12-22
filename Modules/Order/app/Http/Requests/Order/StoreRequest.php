@@ -4,7 +4,6 @@ namespace Modules\Order\App\Http\Requests\Order;
 
 use App\Http\Requests\BasicAdminRequest;
 use Modules\Order\Enums\OrderStatus;
-use Modules\Order\Enums\PaymentMethod;
 
 class StoreRequest extends BasicAdminRequest
 {
@@ -28,7 +27,7 @@ class StoreRequest extends BasicAdminRequest
             'delivery_id' => ['nullable', 'exists:users,id'],
             'coupon_id' => ['nullable', 'exists:coupons,id'],
             'order_number' => ['nullable', 'string', 'max:255', 'unique:orders,order_number'],
-            'status' => ['required', 'string', 'in:' . implode(',', OrderStatus::values())],
+            'status' => ['required', 'string', 'in:'.implode(',', OrderStatus::values())],
             'payment_method_id' => ['nullable', 'exists:payment_methods,id'],
             'subtotal' => ['nullable', 'numeric', 'min:0'],
             'vat_amount' => ['nullable', 'numeric', 'min:0'],
@@ -43,6 +42,3 @@ class StoreRequest extends BasicAdminRequest
         ];
     }
 }
-
-
-

@@ -3,13 +3,12 @@
 namespace Modules\Notification\App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Modules\Notification\App\Http\Requests\PushNotification\StoreRequest;
 use Modules\Notification\Notifications\PushNotificationMessage;
-use Modules\Stores\App\Models\Store;
 use Modules\Organiztion\App\Models\Organization;
+use Modules\Stores\App\Models\Store;
 use Modules\Supplier\App\Models\Supplier;
 
 class PushNotificationController extends Controller

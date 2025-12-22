@@ -7,13 +7,13 @@ use App\Traits\LogsLocalizedActivity;
 use App\Traits\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Coupon\Models\Coupon;
 use Modules\Dashboard\Models\PaymentMethod;
 use Modules\Dashboard\Models\Reason;
 use Modules\Order\Enums\OrderStatus;
 use Modules\User\Models\Address;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
@@ -27,6 +27,11 @@ class Order extends Model
         'subtotal',
         'vat_amount',
         'discount',
+        'shipping_price',
+        'purchase_fee',
+        'financial_operations_fee',
+        'platform_commission',
+        'minimum_order_adjustment',
         'wallet_deduction',
         'total',
         'status',
@@ -36,13 +41,18 @@ class Order extends Model
         'reason_id',
         'reason_notes',
         'paid_at',
-        'address_id'
+        'address_id',
     ];
 
     protected $casts = [
         'subtotal' => 'decimal:2',
         'vat_amount' => 'decimal:2',
         'discount' => 'decimal:2',
+        'shipping_price' => 'decimal:2',
+        'purchase_fee' => 'decimal:2',
+        'financial_operations_fee' => 'decimal:2',
+        'platform_commission' => 'decimal:2',
+        'minimum_order_adjustment' => 'decimal:2',
         'wallet_deduction' => 'decimal:2',
         'total' => 'decimal:2',
         'paid_at' => 'datetime',
@@ -117,22 +127,21 @@ class Order extends Model
             });
         }
 
-     // Handle status filter ONLY if status not already forced
-if (
-    isset($searchArray['status']) &&
-    $searchArray['status'] !== '' &&
-    ! collect($query->getQuery()->wheres ?? [])
-        ->contains(fn ($where) =>
-            ($where['type'] ?? null) === 'Basic'
-            && ($where['column'] ?? null) === 'status'
-        )
-) {
-    $status = $searchArray['status'];
+        // Handle status filter ONLY if status not already forced
+        if (
+            isset($searchArray['status']) &&
+            $searchArray['status'] !== '' &&
+            ! collect($query->getQuery()->wheres ?? [])
+                ->contains(fn ($where) => ($where['type'] ?? null) === 'Basic'
+                    && ($where['column'] ?? null) === 'status'
+                )
+        ) {
+            $status = $searchArray['status'];
 
-    if (OrderStatus::isValid($status)) {
-        $query->where('status', $status);
-    }
-}
+            if (OrderStatus::isValid($status)) {
+                $query->where('status', $status);
+            }
+        }
 
         // Handle date filters
         if (! empty($searchArray['date_from']) || ! empty($searchArray['created_at_min'])) {

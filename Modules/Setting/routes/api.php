@@ -11,13 +11,14 @@ Route::group(['middleware' => ['OptionalSanctumMiddleware']], function () {
 
     Route::resource('settings', SettingController::class)
         ->only('show');
+    Route::get('fees', [SettingController::class, 'fees'])->name('settings.fees');
 
-    Route::get('notifications' ,action: [SettingController::class,       'getNotifications']);
-    Route::get('notitications/read/{notification_id}' ,[SettingController::class,       'markNotificationAsRead']);
-    Route::get('notifications/mark-as-read'                  ,[SettingController::class,       'MarkAsReadNotifications']);
-    Route::delete('notifications'                         ,[SettingController::class,       'deleteNotifications']);
+    Route::get('notifications', action: [SettingController::class,       'getNotifications']);
+    Route::get('notitications/read/{notification_id}', [SettingController::class,       'markNotificationAsRead']);
+    Route::get('notifications/mark-as-read', [SettingController::class,       'MarkAsReadNotifications']);
+    Route::delete('notifications', [SettingController::class,       'deleteNotifications']);
     Route::delete('notification/{notification_id}', [SettingController::class, 'deleteNotificationById']);
-        Route::get('banners', [SettingController::class, 'banners']);
+    Route::get('banners', [SettingController::class, 'banners']);
 
 });
 

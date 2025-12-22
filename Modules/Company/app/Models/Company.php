@@ -4,13 +4,13 @@ namespace Modules\Company\App\Models;
 
 use App\Traits\HasAutoMedia;
 use App\Traits\Searchable;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
 
 class Company extends Model implements HasMedia
 {
-    use HasFactory, HasAutoMedia, Searchable;
+    use HasAutoMedia, HasFactory, Searchable;
 
     protected $table = 'companies';
 
@@ -41,8 +41,10 @@ class Company extends Model implements HasMedia
     /**
      * Company types
      */
-    public const TYPE_SHIPPING  = 'shipping';
-    public const TYPE_FINANCE   = 'finance';
+    public const TYPE_SHIPPING = 'shipping';
+
+    public const TYPE_FINANCE = 'finance';
+
     public const TYPE_INSURANCE = 'insurance';
 
     public static function types(): array
@@ -66,8 +68,4 @@ class Company extends Model implements HasMedia
     {
         return $this->getFirstMediaUrl('company_logo') ?: asset('storage/images/default.png');
     }
-
-
-
-
 }

@@ -22,7 +22,7 @@ class OrderNotificationServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new OrderNotificationService();
+        $this->service = new OrderNotificationService;
     }
 
     protected function createAdmin()
@@ -40,7 +40,7 @@ class OrderNotificationServiceTest extends TestCase
         Notification::fake();
         $this->createAdmin();
 
-        $order = new Order();
+        $order = new Order;
         $order->id = 123;
         $order->order_number = '#12345';
 
@@ -61,7 +61,7 @@ class OrderNotificationServiceTest extends TestCase
         Notification::fake();
         $this->createAdmin();
 
-        $order = new Order();
+        $order = new Order;
         $order->id = 456;
 
         $this->service->notifyOrderCancellation($order);
@@ -81,7 +81,7 @@ class OrderNotificationServiceTest extends TestCase
         Notification::fake();
         $this->createAdmin();
 
-        $order = new Order();
+        $order = new Order;
         $order->id = 789;
 
         $this->service->notifyOrderReport($order);
@@ -101,7 +101,7 @@ class OrderNotificationServiceTest extends TestCase
         Notification::fake();
         $this->createAdmin();
 
-        $supplier = new Supplier();
+        $supplier = new Supplier;
         $supplier->id = 101;
         $supplier->name = 'Test Supplier';
 
@@ -122,7 +122,7 @@ class OrderNotificationServiceTest extends TestCase
         Notification::fake();
         $this->createAdmin();
 
-        $organization = new Organization();
+        $organization = new Organization;
         $organization->id = 202;
         $organization->establishment_name = 'Test Organization';
 
@@ -143,7 +143,7 @@ class OrderNotificationServiceTest extends TestCase
         Notification::fake();
         $this->createAdmin();
 
-        $store = new Store();
+        $store = new Store;
         $store->id = 303;
         $store->full_name = 'Test Store';
 
@@ -164,7 +164,7 @@ class OrderNotificationServiceTest extends TestCase
         Notification::fake();
         // No admin created
 
-        $order = new Order();
+        $order = new Order;
         $order->id = 123;
 
         $this->service->notifyNewOrder($order);

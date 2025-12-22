@@ -12,8 +12,8 @@ enum TransactionType: string
 
     public function label(): string
     {
-        return match($this) {
-            self::DEPOSIT => __('Deposit'), 
+        return match ($this) {
+            self::DEPOSIT => __('Deposit'),
             self::WITHDRAWAL => __('Withdrawal'),
             self::TRANSFER => __('Transfer'),
             self::PAYMENT => __('Payment'),

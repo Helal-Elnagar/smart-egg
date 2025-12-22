@@ -143,7 +143,7 @@ class OrganizationController extends Controller
             unset($data[$mediaField]);
         }
 
-         if (! empty($data['password'])) {
+        if (! empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
         } else {
             unset($data['password']);

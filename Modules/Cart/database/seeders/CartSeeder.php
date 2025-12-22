@@ -20,13 +20,14 @@ class CartSeeder extends Seeder
 
         if ($products->isEmpty() || $users->isEmpty()) {
             $this->command->warn('No products or users found. Please seed products and users first.');
+
             return;
         }
 
         // Create carts for some users
         for ($i = 0; $i < 20; $i++) {
             $user = $users->random();
-            
+
             // Get or create cart for user
             $cart = Cart::firstOrCreate(
                 ['user_id' => $user->id],

@@ -2,32 +2,40 @@
 
 namespace Modules\Auction\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Traits\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Modules\Dashboard\Models\PaymentMethod;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Address\Models\Address;
 use Modules\Auction\Enums\AuctionStatus;
+use Modules\Dashboard\Models\PaymentMethod;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
 class Auction extends Model implements HasMedia
 {
-    use HasFactory, SoftDeletes, InteractsWithMedia;
+    use HasFactory, InteractsWithMedia, Searchable, SoftDeletes;
 
     protected $fillable = [
         'organization_id',
         'organization_type',
         'product_type',
+        'supplier_id',
         'payment_method_id',
         'bank_id',
         'company_id',
         'address_id',
         'delivery_duration',
         'notes',
+        'fees_shipping',
+        'fees_purchase',
+        'fees_financial_operations',
+        'fees_platform_commission',
+        'fees_minimum_adjustment',
+        'total_amount',
         'status',
         'closed_at',
         'payment_driver',
@@ -40,7 +48,19 @@ class Auction extends Model implements HasMedia
         'status' => AuctionStatus::class,
         'closed_at' => 'datetime',
         'delivery_duration' => 'integer',
+        'fees_shipping' => 'decimal:2',
+        'fees_purchase' => 'decimal:2',
+        'fees_financial_operations' => 'decimal:2',
+        'fees_platform_commission' => 'decimal:2',
+        'fees_minimum_adjustment' => 'decimal:2',
+        'total_amount' => 'decimal:2',
     ];
+
+    protected array $searchableFields = ['product_type', 'notes', 'status'];
+
+    protected array $sortableColumns = ['id', 'status', 'total_amount', 'created_at'];
+
+    protected string $searchDateField = 'created_at';
 
     public function organization(): MorphTo
     {
@@ -65,6 +85,11 @@ class Auction extends Model implements HasMedia
     public function offers(): HasMany
     {
         return $this->hasMany(AuctionOffer::class);
+    }
+
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(\Modules\Supplier\App\Models\Supplier::class);
     }
 
     public function registerMediaCollections(): void

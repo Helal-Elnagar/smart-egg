@@ -23,4 +23,3 @@ class TranslationServiceProvider extends ServiceProvider
         $this->loadJsonTranslationsFrom(base_path('lang'));
     }
 }
-

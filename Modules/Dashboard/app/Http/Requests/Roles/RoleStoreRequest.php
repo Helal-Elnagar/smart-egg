@@ -3,11 +3,9 @@
 namespace Modules\Dashboard\App\Http\Requests\Roles;
 
 use App\Http\Requests\BasicAdminRequest;
-use Illuminate\Foundation\Http\FormRequest;
 
 class RoleStoreRequest extends BasicAdminRequest
 {
-
     public function rules(): array
     {
         return [
@@ -17,4 +15,3 @@ class RoleStoreRequest extends BasicAdminRequest
         ];
     }
 }
-

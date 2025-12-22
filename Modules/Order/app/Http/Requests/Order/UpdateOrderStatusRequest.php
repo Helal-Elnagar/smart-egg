@@ -1,9 +1,9 @@
 <?php
 
 namespace Modules\Order\App\Http\Requests\Order;
-use Illuminate\Validation\Rules\Enum;
+
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Validation\Rules\Enum;
 use Modules\Order\Enums\OrderStatus;
 
 /**
@@ -16,8 +16,6 @@ class UpdateOrderStatusRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
-     *
-     * @return bool
      */
     public function authorize(): bool
     {
@@ -25,16 +23,10 @@ class UpdateOrderStatusRequest extends FormRequest
         return auth()->check();
     }
 
-  
-    
-   public function rules(): array
-{
-    return [
-        'status' => ['required', new Enum(OrderStatus::class)],
-    ];  
+    public function rules(): array
+    {
+        return [
+            'status' => ['required', new Enum(OrderStatus::class)],
+        ];
+    }
 }
-
-}
-
-
-

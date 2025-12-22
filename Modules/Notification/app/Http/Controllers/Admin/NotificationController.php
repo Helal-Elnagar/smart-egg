@@ -9,15 +9,15 @@ use Illuminate\View\View;
 
 class NotificationController extends Controller
 {
-  public function index(): View
-{
-    $notifications = \DB::table('notifications')
-        ->where('notifiable_id', auth()->id())
-        ->orderBy('created_at', 'desc')
-        ->paginate(20);
+    public function index(): View
+    {
+        $notifications = \DB::table('notifications')
+            ->where('notifiable_id', auth()->id())
+            ->orderBy('created_at', 'desc')
+            ->paginate(20);
 
-    return view('notification::notifications.index', compact('notifications'));
-}
+        return view('notification::notifications.index', compact('notifications'));
+    }
 
     public function markAsRead(Request $request, string $id): JsonResponse
     {

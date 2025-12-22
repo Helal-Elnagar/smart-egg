@@ -4,7 +4,6 @@ namespace Modules\Order\App\Http\Requests\Order;
 
 use App\Http\Requests\BasicAdminRequest;
 use Modules\Order\Enums\OrderStatus;
-use Modules\Order\Enums\PaymentMethod;
 
 class UpdateRequest extends BasicAdminRequest
 {
@@ -24,13 +23,13 @@ class UpdateRequest extends BasicAdminRequest
     public function rules(): array
     {
         $orderId = $this->route('order');
-        
+
         return [
             'user_id' => ['required', 'exists:users,id'],
             'delivery_id' => ['nullable', 'exists:users,id'],
             'coupon_id' => ['nullable', 'exists:coupons,id'],
-            'order_number' => ['nullable', 'string', 'max:255', 'unique:orders,order_number,' . $orderId],
-            'status' => ['required', 'string', 'in:' . implode(',', OrderStatus::values())],
+            'order_number' => ['nullable', 'string', 'max:255', 'unique:orders,order_number,'.$orderId],
+            'status' => ['required', 'string', 'in:'.implode(',', OrderStatus::values())],
             'payment_method_id' => ['nullable', 'exists:payment_methods,id'],
             'subtotal' => ['nullable', 'numeric', 'min:0'],
             'vat_amount' => ['nullable', 'numeric', 'min:0'],
@@ -45,6 +44,3 @@ class UpdateRequest extends BasicAdminRequest
         ];
     }
 }
-
-
-

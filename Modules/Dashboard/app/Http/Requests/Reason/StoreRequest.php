@@ -24,7 +24,7 @@ class StoreRequest extends BasicAdminRequest
             'name' => ['required', 'array'],
             'name.ar' => ['required', 'string', 'max:255'],
             'name.en' => ['required', 'string', 'max:255'],
-            'type' => ['required', 'string', 'in:' . implode(',', ReasonType::values())],
+            'type' => ['required', 'string', 'in:'.implode(',', ReasonType::values())],
         ];
     }
 }

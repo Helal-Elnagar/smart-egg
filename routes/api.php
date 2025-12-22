@@ -1,11 +1,5 @@
 <?php
 
-use App\Http\Controllers\Api\AddressController;
-use App\Http\Controllers\Api\Auth\AuthController;
-use App\Http\Controllers\Api\Auth\RegisterController;
-use App\Http\Controllers\Api\Auth\ResetPasswordController;
-use App\Http\Controllers\Api\CountryController;
-use App\Http\Controllers\Api\ProfileController;
 use App\Models\DeviceToken;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -21,7 +15,7 @@ Route::post('/device-tokens', function (Request $request) {
     // For testing, we'll use the first user or create a test user
     $user = User::first();
 
-    if (!$user) {
+    if (! $user) {
         $user = User::create([
             'name' => 'Test User',
             'email' => 'test@example.com',
@@ -42,7 +36,7 @@ Route::post('/device-tokens', function (Request $request) {
         return response()->json([
             'success' => true,
             'message' => 'Token updated successfully',
-            'token' => $existingToken
+            'token' => $existingToken,
         ]);
     }
 
@@ -56,6 +50,6 @@ Route::post('/device-tokens', function (Request $request) {
     return response()->json([
         'success' => true,
         'message' => 'Token saved successfully',
-        'token' => $deviceToken
+        'token' => $deviceToken,
     ]);
 });

@@ -2,13 +2,12 @@
 
 namespace Modules\Product\App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Services\Responder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Modules\Product\Models\Unit;
 use Modules\Product\Models\Product;
+use Modules\Product\Models\Unit;
 use Modules\Product\Models\Variant;
-use App\Http\Controllers\Controller;
 use Modules\Supplier\App\Models\Supplier;
 
 class MarketController extends Controller
@@ -176,30 +175,30 @@ class MarketController extends Controller
         // Let's check if 'prices' relation exists on Product model.
         // Based on previous Read, Product model has 'variants' (ProductVariant) but not 'prices'.
         // Wait, line 33 in original file used 'prices'. Let me re-read Product.php to be sure.
-        
+
         // Actually, looking at previous context, Product model has 'variants' (ProductVariant).
         // The `pricesTable` method in the Read output (lines 184) uses `prices`.
         // If `prices` is not defined in Product.php, that code would fail.
         // Let me double check Product.php content I read earlier.
-        
+
         // Re-reading Product.php content from history...
         // Product.php has `variants()` (HasMany ProductVariant::class).
         // It DOES NOT have `prices()`.
-        
+
         // This suggests `pricesTable` in `MarketController.php` might be broken or relying on a relation added via macro or trait not seen.
         // OR, I missed it.
         // However, the user asked to filter where supplier_id is null.
-        
+
         // If `prices` relation is actually `variants` or similar, I should apply the filter there.
         // But the code I read in `MarketController.php` (lines 184) is:
         // ->with(['prices' => function ($q) use ($unitIds) { ... }])
-        
+
         // If I assume `prices` is actually `variants` (maybe I should check if I can fix this too, but let's stick to the request).
         // Wait, if the user says "pricesTable", they mean the method I read.
         // If that method is using `prices`, I should add `whereNull('supplier_id')` to that query closure.
-        
+
         // Let's look at `pricesTable` again.
-        
+
         $unitType = $data['product_type'] === 'egg' ? 'egg' : ($data['product_type'] ? 'other' : null);
         $units = Unit::query()
             ->when($unitType, fn ($q) => $q->where('type', $unitType))
@@ -213,7 +212,7 @@ class MarketController extends Controller
             ->orderBy('name')
             ->with(['prices' => function ($q) use ($unitIds) {
                 $q->whereNull('supplier_id') // Filter for admin prices
-                  ->whereNull('packaging_id')->whereIn('unit_id', $unitIds);
+                    ->whereNull('packaging_id')->whereIn('unit_id', $unitIds);
             }])
             ->get(['id', 'name', 'product_type']);
 
@@ -266,11 +265,11 @@ class MarketController extends Controller
             ->where('is_active', true)
             ->with(['variants' => function ($q) {
                 $q->whereNull('supplier_id') // Only admin variants
-                  ->where('is_active', true)
-                  ->where('is_available', true)
-                  ->with(['variant', 'priceHistory' => function ($h) {
-                      $h->orderByDesc('created_at')->limit(2);
-                  }]);
+                    ->where('is_active', true)
+                    ->where('is_available', true)
+                    ->with(['variant', 'priceHistory' => function ($h) {
+                        $h->orderByDesc('created_at')->limit(2);
+                    }]);
             }])
             ->orderBy('name')
             ->get(['id', 'name']);

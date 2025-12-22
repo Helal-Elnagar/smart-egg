@@ -10,15 +10,15 @@ class BannerResource extends JsonResource
     {
         $locale = app()->getLocale();
 
-        $image = $locale === 'ar' 
-            ? $this->banner_ar_url  
+        $image = $locale === 'ar'
+            ? $this->banner_ar_url
             : $this->banner_en_url;
 
         return [
-            'id'         => $this->id,
-            'link'       => $this->link,
-            'image'      => $image,
-            'is_active'  => (bool) $this->is_active,
+            'id' => $this->id,
+            'link' => $this->link,
+            'image' => $image,
+            'is_active' => (bool) $this->is_active,
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
         ];
     }

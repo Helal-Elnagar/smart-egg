@@ -6,7 +6,6 @@ use App\Http\Requests\BasicRequest;
 
 class WithdrawRequest extends BasicRequest
 {
-
     public function rules(): array
     {
         return [

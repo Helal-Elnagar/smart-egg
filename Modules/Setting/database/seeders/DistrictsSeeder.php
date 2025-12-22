@@ -2,7 +2,6 @@
 
 namespace Modules\Setting\Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -17,7 +16,7 @@ class DistrictsSeeder extends Seeder
     {
         // Get Saudi Arabian cities (country_id = 2)
         $saudiCities = DB::table('cities')->where('country_id', 2)->get();
-        
+
         // Saudi districts data organized by major cities with translations
         $districtsData = [
             // Riyadh Districts
@@ -41,9 +40,9 @@ class DistrictsSeeder extends Seeder
                 ['ar' => 'الدوادمي', 'en' => 'Al Dawadmi'],
                 ['ar' => 'المزاحمية', 'en' => 'Al Muzahimiyah'],
                 ['ar' => 'الخرج', 'en' => 'Al Kharj'],
-                ['ar' => 'الأفلاج', 'en' => 'Al Aflaj']
+                ['ar' => 'الأفلاج', 'en' => 'Al Aflaj'],
             ],
-            
+
             // Jeddah Districts
             'جدة' => [
                 ['ar' => 'البلد', 'en' => 'Al Balad'],
@@ -63,9 +62,9 @@ class DistrictsSeeder extends Seeder
                 ['ar' => 'أبحر الجنوبية', 'en' => 'Abhur South'],
                 ['ar' => 'ذهبان', 'en' => 'Dhahban'],
                 ['ar' => 'الليث', 'en' => 'Al Lith'],
-                ['ar' => 'رابغ', 'en' => 'Rabigh']
+                ['ar' => 'رابغ', 'en' => 'Rabigh'],
             ],
-            
+
             // Makkah Districts
             'مكة المكرمة' => [
                 ['ar' => 'الحرم', 'en' => 'Al Haram'],
@@ -83,9 +82,9 @@ class DistrictsSeeder extends Seeder
                 ['ar' => 'منى', 'en' => 'Mina'],
                 ['ar' => 'عرفات', 'en' => 'Arafat'],
                 ['ar' => 'مزدلفة', 'en' => 'Muzdalifah'],
-                ['ar' => 'التنعيم', 'en' => 'Al Tanim']
+                ['ar' => 'التنعيم', 'en' => 'Al Tanim'],
             ],
-            
+
             // Medina Districts
             'المدينة المنورة' => [
                 ['ar' => 'الحرم النبوي', 'en' => 'Al Haram Al Nabawi'],
@@ -103,9 +102,9 @@ class DistrictsSeeder extends Seeder
                 ['ar' => 'ينبع', 'en' => 'Yanbu'],
                 ['ar' => 'المهد', 'en' => 'Al Mahd'],
                 ['ar' => 'الحناكية', 'en' => 'Al Hanakiyah'],
-                ['ar' => 'وادي الفرع', 'en' => 'Wadi Al Far']
+                ['ar' => 'وادي الفرع', 'en' => 'Wadi Al Far'],
             ],
-            
+
             // Dammam Districts
             'الدمام' => [
                 ['ar' => 'الفردوس', 'en' => 'Al Firdaws'],
@@ -123,9 +122,9 @@ class DistrictsSeeder extends Seeder
                 ['ar' => 'الجوهرة', 'en' => 'Al Jawharah'],
                 ['ar' => 'الصفا', 'en' => 'Al Safa'],
                 ['ar' => 'المنار', 'en' => 'Al Manar'],
-                ['ar' => 'الضباب', 'en' => 'Al Dabab']
+                ['ar' => 'الضباب', 'en' => 'Al Dabab'],
             ],
-            
+
             // Khobar Districts
             'الخبر' => [
                 ['ar' => 'الكورنيش', 'en' => 'Corniche'],
@@ -139,9 +138,9 @@ class DistrictsSeeder extends Seeder
                 ['ar' => 'الصواري', 'en' => 'Al Sawari'],
                 ['ar' => 'الدانة', 'en' => 'Al Dana'],
                 ['ar' => 'العليا', 'en' => 'Al Olaya'],
-                ['ar' => 'الشاطئ الشرقي', 'en' => 'Eastern Beach']
+                ['ar' => 'الشاطئ الشرقي', 'en' => 'Eastern Beach'],
             ],
-            
+
             // Abha Districts
             'ابها' => [
                 ['ar' => 'المنهل', 'en' => 'Al Manhal'],
@@ -158,9 +157,9 @@ class DistrictsSeeder extends Seeder
                 ['ar' => 'بيشة', 'en' => 'Bisha'],
                 ['ar' => 'النماص', 'en' => 'Al Namas'],
                 ['ar' => 'تنومة', 'en' => 'Tanomah'],
-                ['ar' => 'محايل عسير', 'en' => 'Muhayil Asir']
+                ['ar' => 'محايل عسير', 'en' => 'Muhayil Asir'],
             ],
-            
+
             // Tabuk Districts
             'تبوك' => [
                 ['ar' => 'الفيصلية', 'en' => 'Al Faisaliyah'],
@@ -176,9 +175,9 @@ class DistrictsSeeder extends Seeder
                 ['ar' => 'أملج', 'en' => 'Umluj'],
                 ['ar' => 'تيماء', 'en' => 'Tayma'],
                 ['ar' => 'البدع', 'en' => 'Al Bada'],
-                ['ar' => 'الخريبة', 'en' => 'Al Khuraybah']
+                ['ar' => 'الخريبة', 'en' => 'Al Khuraybah'],
             ],
-            
+
             // Hail Districts
             'حائل' => [
                 ['ar' => 'الصناعية', 'en' => 'Industrial Area'],
@@ -194,9 +193,9 @@ class DistrictsSeeder extends Seeder
                 ['ar' => 'موقق', 'en' => 'Mawqaq'],
                 ['ar' => 'الحائط', 'en' => 'Al Hait'],
                 ['ar' => 'الشملي', 'en' => 'Al Shamli'],
-                ['ar' => 'سميراء', 'en' => 'Sumayra']
+                ['ar' => 'سميراء', 'en' => 'Sumayra'],
             ],
-            
+
             // Buraydah Districts
             'بريدة' => [
                 ['ar' => 'الصفراء', 'en' => 'Al Safra'],
@@ -212,9 +211,9 @@ class DistrictsSeeder extends Seeder
                 ['ar' => 'المذنب', 'en' => 'Al Mithnab'],
                 ['ar' => 'البكيرية', 'en' => 'Al Bukayriyah'],
                 ['ar' => 'عيون الجواء', 'en' => 'Uyun Al Jawa'],
-                ['ar' => 'الأسياح', 'en' => 'Al Asyah']
+                ['ar' => 'الأسياح', 'en' => 'Al Asyah'],
             ],
-            
+
             // Jazan Districts
             'جازان' => [
                 ['ar' => 'الروضة', 'en' => 'Al Rawdah'],
@@ -230,9 +229,9 @@ class DistrictsSeeder extends Seeder
                 ['ar' => 'الحرث', 'en' => 'Al Harth'],
                 ['ar' => 'الطوال', 'en' => 'Al Tuwal'],
                 ['ar' => 'العيدابي', 'en' => 'Al Edabi'],
-                ['ar' => 'فرسان', 'en' => 'Farasan']
+                ['ar' => 'فرسان', 'en' => 'Farasan'],
             ],
-            
+
             // Taif Districts
             'الطائف' => [
                 ['ar' => 'الحوية', 'en' => 'Al Huwaya'],
@@ -248,12 +247,12 @@ class DistrictsSeeder extends Seeder
                 ['ar' => 'الخرمة', 'en' => 'Al Khurmah'],
                 ['ar' => 'الموية', 'en' => 'Al Muwayh'],
                 ['ar' => 'ميسان', 'en' => 'Misan'],
-                ['ar' => 'بني سعد', 'en' => 'Bani Saad']
-            ]
+                ['ar' => 'بني سعد', 'en' => 'Bani Saad'],
+            ],
         ];
-        
+
         $districts = [];
-        
+
         foreach ($saudiCities as $city) {
             // Check if we have specific districts for this city
             if (isset($districtsData[$city->name])) {
@@ -262,7 +261,7 @@ class DistrictsSeeder extends Seeder
                         'name' => json_encode(['ar' => $districtData['ar'], 'en' => $districtData['en']]),
                         'city_id' => $city->id,
                         'created_at' => now(),
-                        'updated_at' => now()
+                        'updated_at' => now(),
                     ];
                 }
             } else {
@@ -274,26 +273,26 @@ class DistrictsSeeder extends Seeder
                     ['ar' => 'الشرق', 'en' => 'East'],
                     ['ar' => 'الغرب', 'en' => 'West'],
                     ['ar' => 'الصناعية', 'en' => 'Industrial Area'],
-                    ['ar' => 'السكني', 'en' => 'Residential']
+                    ['ar' => 'السكني', 'en' => 'Residential'],
                 ];
-                
+
                 foreach ($genericDistricts as $districtData) {
                     $districts[] = [
                         'name' => json_encode(['ar' => $districtData['ar'], 'en' => $districtData['en']]),
                         'city_id' => $city->id,
                         'created_at' => now(),
-                        'updated_at' => now()
+                        'updated_at' => now(),
                     ];
                 }
             }
         }
-        
+
         // Insert districts in batches to avoid memory issues
         $chunks = array_chunk($districts, 100);
         foreach ($chunks as $chunk) {
             DB::table('districts')->insert($chunk);
         }
-        
+
         $this->command->info('Districts seeded successfully for Saudi Arabian cities!');
     }
 }

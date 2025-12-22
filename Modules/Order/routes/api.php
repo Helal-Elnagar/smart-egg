@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Order\App\Http\Controllers\api\Client\OrderController;
-use Modules\Order\App\Http\Controllers\api\Delivery\OrderController as DeliveryOrderController;
 
 Route::middleware(['auth:sanctum'])->group(function () {
 
@@ -16,6 +15,3 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('{id}/invoice', [OrderController::class, 'downloadInvoice'])->where('id', '[0-9]+')->name('orders.invoice');
     });
 });
-
-
-

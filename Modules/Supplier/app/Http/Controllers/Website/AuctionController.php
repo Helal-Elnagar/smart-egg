@@ -4,9 +4,9 @@ namespace Modules\Supplier\App\Http\Controllers\Website;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Modules\Auction\Enums\AuctionStatus;
 use Modules\Auction\Models\Auction;
 use Modules\Auction\Models\AuctionOffer;
-use Modules\Auction\Enums\AuctionStatus;
 use Modules\Auction\Notifications\NewOfferReceivedNotification;
 
 class AuctionController extends Controller
@@ -15,11 +15,11 @@ class AuctionController extends Controller
     {
         // Show all auctions where status is WAITING_FOR_OFFERS or where this supplier has made an offer
         $user = auth()->user();
-        
+
         $auctions = Auction::where('status', AuctionStatus::WAITING_FOR_OFFERS)
-            ->orWhereHas('offers', function($q) use ($user) {
+            ->orWhereHas('offers', function ($q) use ($user) {
                 $q->where('supplier_id', $user->id)
-                  ->where('supplier_type', get_class($user));
+                    ->where('supplier_type', get_class($user));
             })
             ->with(['organization', 'items.product', 'items.variant'])
             ->latest()
@@ -32,7 +32,7 @@ class AuctionController extends Controller
     {
         $auction = Auction::with(['organization', 'items.product', 'items.variant', 'paymentMethod', 'address', 'media'])
             ->findOrFail($id);
-            
+
         $user = auth()->user();
         $myOffer = $auction->offers()
             ->where('supplier_id', $user->id)
@@ -57,7 +57,7 @@ class AuctionController extends Controller
         }
 
         if ($price === null) {
-             return back()->withErrors(['price' => 'السعر مطلوب']);
+            return back()->withErrors(['price' => 'السعر مطلوب']);
         }
 
         $auction = Auction::with('organization')->findOrFail($id);
@@ -77,9 +77,9 @@ class AuctionController extends Controller
             $existingOffer->update([
                 'price' => $price,
                 'notes' => $request->notes,
-                'status' => 'pending'
+                'status' => 'pending',
             ]);
-            
+
             if ($auction->organization) {
                 $auction->organization->notify(new NewOfferReceivedNotification($existingOffer));
             }
@@ -101,5 +101,49 @@ class AuctionController extends Controller
         }
 
         return back()->with('success', 'تم إرسال عرض السعر بنجاح');
+    }
+
+    public function updateStatus(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|string',
+        ]);
+
+        $auction = Auction::with('offers')->findOrFail($id);
+
+        $user = auth()->user();
+
+        $accepted = $auction->offers()
+            ->where('supplier_id', $user->id)
+            ->where('supplier_type', get_class($user))
+            ->where('status', 'accepted')
+            ->exists();
+
+        if (! $accepted) {
+            return back()->with('error', 'لا يمكنك تحديث حالة هذا المزاد');
+        }
+
+        $current = $auction->status->value;
+        $targetVal = $request->input('status');
+        $target = AuctionStatus::tryFrom($targetVal);
+        if (! $target) {
+            return back()->withErrors(['status' => 'حالة غير صحيحة']);
+        }
+
+        $allowed = [
+            AuctionStatus::WAITING_FOR_CONFIRMATION_AND_PAYMENT->value => [AuctionStatus::PAID_AND_PROCESSING->value],
+            AuctionStatus::PAID_AND_PROCESSING->value => [AuctionStatus::PROCESSED->value],
+            AuctionStatus::PROCESSED->value => [AuctionStatus::SHIPPING->value],
+            AuctionStatus::SHIPPING->value => [AuctionStatus::SHIPPED_AND_WAITING_DELIVERY->value],
+            AuctionStatus::SHIPPED_AND_WAITING_DELIVERY->value => [AuctionStatus::RECEIVED->value],
+        ];
+
+        if (! isset($allowed[$current]) || ! in_array($targetVal, $allowed[$current], true)) {
+            return back()->with('error', 'لا يمكن الانتقال لهذه الحالة من الحالة الحالية');
+        }
+
+        $auction->update(['status' => AuctionStatus::from($targetVal)]);
+
+        return back()->with('success', 'تم تحديث حالة المزاد');
     }
 }

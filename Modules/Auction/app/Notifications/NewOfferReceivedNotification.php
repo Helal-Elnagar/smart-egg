@@ -3,9 +3,8 @@
 namespace Modules\Auction\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
 use Modules\Auction\Models\AuctionOffer;
 
 class NewOfferReceivedNotification extends Notification implements ShouldQueue
@@ -31,7 +30,7 @@ class NewOfferReceivedNotification extends Notification implements ShouldQueue
             'body' => "تم استلام عرض سعر جديد للمزاد رقم #{$this->offer->auction_id} بقيمة {$this->offer->price}",
             'auction_id' => $this->offer->auction_id,
             'offer_id' => $this->offer->id,
-            'type' => 'new_offer_received'
+            'type' => 'new_offer_received',
         ];
     }
 }

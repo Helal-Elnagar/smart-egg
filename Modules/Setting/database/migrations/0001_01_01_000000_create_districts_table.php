@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->text('name');
             $table->foreignId('city_id')->constrained('cities')->cascadeOnDelete();
-            $table->boolean('status')->default(1); 
+            $table->boolean('status')->default(1);
             $table->timestamps();
         });
     }

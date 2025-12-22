@@ -4,9 +4,8 @@ namespace Modules\Order\Repositories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
-use Modules\Order\Models\Order;
-
 use Modules\Order\Enums\OrderStatus;
+use Modules\Order\Models\Order;
 
 /**
  * OrderRepository
@@ -132,8 +131,8 @@ class OrderRepository
     public function getDeliveryOrders(int $deliveryUserId, ?string $status, ?string $search): Collection
     {
         // TODO: Re-implement delivery assignment logic since delivery_id column was removed
-        return new Collection();
-        
+        return new Collection;
+
         /*
         $query = Order::with([
             'user',

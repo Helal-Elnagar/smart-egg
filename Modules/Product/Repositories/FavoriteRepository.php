@@ -13,9 +13,9 @@ class FavoriteRepository
             ->where('user_type', get_class($user))
             ->whereHas('productVariant', function ($q) {
                 $q->where('is_active', true)
-                  ->whereHas('product', function ($pq) {
-                      $pq->where('is_active', true);
-                  });
+                    ->whereHas('product', function ($pq) {
+                        $pq->where('is_active', true);
+                    });
             })
             ->latest()
             ->get();

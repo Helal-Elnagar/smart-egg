@@ -9,6 +9,3 @@ Route::prefix('tasawk')->middleware(['auth:dashboard', \Modules\Dashboard\App\Ht
 
     Route::delete('/deliveries', [DeliveryController::class, 'bulkDestroy'])->name('deliveries.bulkDestroy');
 });
-
-
-

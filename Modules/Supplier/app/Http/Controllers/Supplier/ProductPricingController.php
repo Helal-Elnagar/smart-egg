@@ -16,11 +16,11 @@ class ProductPricingController extends Controller
     public function index(Request $request)
     {
         $productType = $request->input('product_type', 'egg');
-        
+
         $products = Product::where('product_type', $productType)
             ->where('is_active', true)
             ->paginate(10);
-            
+
         return view('supplier::website.products.index', compact('products', 'productType'));
     }
 
@@ -30,22 +30,22 @@ class ProductPricingController extends Controller
     public function variants(Product $product)
     {
         $supplier = auth('supplier')->user();
-        
+
         // 1. Get ONLY Supplier Variants (ignore Admin variants)
         $variants = ProductVariant::where('product_id', $product->id)
             ->where('supplier_id', $supplier->id)
             ->with('variant')
             ->latest()
             ->get();
-            
+
         // 2. Get Available Variants (Catalog) that Supplier hasn't added yet
         $usedVariantIds = $variants->pluck('variant_id');
-        
+
         $availableVariants = \Modules\Product\Models\Variant::where('type', $product->product_type)
             ->where('is_active', true)
             ->whereNotIn('id', $usedVariantIds)
             ->get();
-            
+
         return view('supplier::website.products.partials.variants-list', compact('product', 'variants', 'availableVariants'));
     }
 
@@ -75,9 +75,9 @@ class ProductPricingController extends Controller
 
         // Check uniqueness for this supplier
         if (ProductVariant::where('product_id', $product->id)
-                ->where('supplier_id', $supplier->id)
-                ->where('variant_id', $validated['variant_id'])
-                ->exists()) {
+            ->where('supplier_id', $supplier->id)
+            ->where('variant_id', $validated['variant_id'])
+            ->exists()) {
             return response()->json(['errors' => ['variant_id' => [__('You have already added this variant.')]]], 422);
         }
 
@@ -105,48 +105,48 @@ class ProductPricingController extends Controller
 
         return response()->json([
             'message' => __('Variant added successfully'),
-            'html' => $this->variants($product)->render() // Reuse the variants method to return the view
+            'html' => $this->variants($product)->render(), // Reuse the variants method to return the view
         ]);
     }
-    
+
     /**
      * Delete a supplier variant.
      */
     public function destroy(ProductVariant $variant)
     {
         $supplier = auth('supplier')->user();
-        
+
         // Security check: Ensure this variant belongs to the supplier
         if ($variant->supplier_id !== $supplier->id) {
             abort(403);
         }
-        
+
         $product = $variant->product;
         $variant->delete();
-        
+
         activity()
             ->performedOn($variant)
             ->causedBy($supplier)
             ->log('Supplier deleted product variant');
-            
+
         return response()->json([
             'message' => __('Variant deleted successfully'),
-            'html' => $this->variants($product)->render()
+            'html' => $this->variants($product)->render(),
         ]);
     }
-    
+
     /**
      * Update an existing supplier variant.
      */
     public function update(Request $request, ProductVariant $variant)
     {
         $supplier = auth('supplier')->user();
-        
+
         // Security check
         if ($variant->supplier_id !== $supplier->id) {
             abort(403);
         }
-        
+
         $product = $variant->product;
 
         // Validation logic
@@ -165,7 +165,7 @@ class ProductPricingController extends Controller
         }
 
         $validated = $request->validate($rules);
-        
+
         $variant->update([
             'price' => $validated['price'],
             'total_price' => $validated['price'],
@@ -173,16 +173,16 @@ class ProductPricingController extends Controller
             'units_per_package' => $validated['units_per_package'] ?? null,
             'items_per_unit' => $validated['items_per_unit'] ?? null,
         ]);
-        
+
         activity()
             ->performedOn($variant)
             ->causedBy($supplier)
             ->withProperties($validated)
             ->log('Supplier updated product variant');
-            
+
         return response()->json([
             'message' => __('Variant updated successfully'),
-            'html' => $this->variants($product)->render()
+            'html' => $this->variants($product)->render(),
         ]);
     }
 }

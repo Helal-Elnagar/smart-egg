@@ -3,17 +3,17 @@
 namespace Modules\Auction\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Modules\Address\Models\Address;
+use Modules\Auction\Enums\AuctionStatus;
 use Modules\Auction\Models\Auction;
 use Modules\Auction\Models\AuctionItem;
 use Modules\Auction\Models\AuctionOffer;
-use Modules\Auction\Enums\AuctionStatus;
+use Modules\Dashboard\Models\PaymentMethod;
 use Modules\Organiztion\App\Models\Organization;
-use Modules\Supplier\App\Models\Supplier;
 use Modules\Product\Models\Product;
 use Modules\Product\Models\Variant;
-use Modules\Dashboard\Models\PaymentMethod;
-use Modules\Address\Models\Address;
-use Illuminate\Support\Facades\Hash;
+use Modules\Supplier\App\Models\Supplier;
 
 class AuctionDemoSeeder extends Seeder
 {
@@ -24,7 +24,7 @@ class AuctionDemoSeeder extends Seeder
     {
         // 1. Ensure Organization
         $organization = Organization::first();
-        if (!$organization) {
+        if (! $organization) {
             $organization = Organization::create([
                 'full_name' => 'Demo Organization',
                 'email' => 'org@demo.com',
@@ -39,7 +39,7 @@ class AuctionDemoSeeder extends Seeder
 
         // 2. Ensure Supplier
         $supplier = Supplier::first();
-        if (!$supplier) {
+        if (! $supplier) {
             $supplier = Supplier::create([
                 'name' => 'Demo Supplier',
                 'email' => 'supplier@demo.com',
@@ -54,7 +54,7 @@ class AuctionDemoSeeder extends Seeder
 
         // 3. Ensure Product & Variant
         $product = Product::first();
-        if (!$product) {
+        if (! $product) {
             $product = Product::create([
                 'name' => 'Fresh Eggs',
                 'description' => 'High quality fresh eggs',
@@ -63,23 +63,23 @@ class AuctionDemoSeeder extends Seeder
             ]);
             $this->command->info('Created Demo Product.');
         }
-        
-        $variant = Variant::first(); 
-        if (!$variant) {
-             $variant = Variant::create([
-                 'name' => 'Large Tray',
-                 'type' => 'tray',
-                 'is_active' => true,
-             ]);
-             $this->command->info('Created Demo Variant.');
+
+        $variant = Variant::first();
+        if (! $variant) {
+            $variant = Variant::create([
+                'name' => 'Large Tray',
+                'type' => 'tray',
+                'is_active' => true,
+            ]);
+            $this->command->info('Created Demo Variant.');
         }
 
         // 4. Ensure Payment Method
         $paymentMethod = PaymentMethod::firstOrCreate(['name' => 'Cash'], ['is_active' => true]);
-        
+
         // 5. Ensure Address
         $address = Address::where('addressable_id', $organization->id)->where('addressable_type', get_class($organization))->first();
-        if (!$address) {
+        if (! $address) {
             $address = Address::create([
                 'addressable_id' => $organization->id,
                 'addressable_type' => get_class($organization),
@@ -95,7 +95,7 @@ class AuctionDemoSeeder extends Seeder
 
         // Create Auctions for each status
         $this->command->info('Creating auctions for all statuses...');
-        
+
         foreach (AuctionStatus::cases() as $index => $status) {
             $auction = Auction::create([
                 'organization_id' => $organization->id,
@@ -104,7 +104,7 @@ class AuctionDemoSeeder extends Seeder
                 'payment_method_id' => $paymentMethod->id,
                 'address_id' => $address->id,
                 'delivery_duration' => 3 + $index,
-                'notes' => 'Demo Auction for status: ' . $status->label(),
+                'notes' => 'Demo Auction for status: '.$status->label(),
                 'status' => $status,
                 'created_at' => now()->subDays($index),
             ]);
@@ -119,29 +119,29 @@ class AuctionDemoSeeder extends Seeder
             // Determine offer status
             // If status is WAITING_FOR_OFFERS, we might have pending offers or no offers.
             // If status is > WAITING_FOR_OFFER_ACCEPTANCE, the offer is likely accepted (conceptually).
-            // But let's simplify: 
+            // But let's simplify:
             // - WAITING_FOR_OFFERS: Pending offer
             // - WAITING_FOR_OFFER_ACCEPTANCE: Pending offer (waiting for org to accept)
             // - Others: Accepted offer (because the process moved forward)
 
             if ($status !== AuctionStatus::WAITING_FOR_OFFERS || $index % 2 == 0) {
-                 $offerStatus = 'pending';
-                 // If the auction has moved past acceptance, the offer should be accepted.
-                 if ($status !== AuctionStatus::WAITING_FOR_OFFERS && $status !== AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE) {
-                     $offerStatus = 'accepted';
-                 }
+                $offerStatus = 'pending';
+                // If the auction has moved past acceptance, the offer should be accepted.
+                if ($status !== AuctionStatus::WAITING_FOR_OFFERS && $status !== AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE) {
+                    $offerStatus = 'accepted';
+                }
 
-                 AuctionOffer::create([
+                AuctionOffer::create([
                     'auction_id' => $auction->id,
                     'supplier_id' => $supplier->id,
                     'supplier_type' => get_class($supplier),
                     'price' => 1000.00 * ($index + 1),
-                    'notes' => 'Offer for ' . $status->value,
+                    'notes' => 'Offer for '.$status->value,
                     'status' => $offerStatus,
                 ]);
             }
         }
-        
+
         // Create one extra WAITING_FOR_OFFERS with NO offers
         $emptyAuction = Auction::create([
             'organization_id' => $organization->id,
@@ -154,7 +154,7 @@ class AuctionDemoSeeder extends Seeder
             'status' => AuctionStatus::WAITING_FOR_OFFERS,
             'created_at' => now(),
         ]);
-        
+
         AuctionItem::create([
             'auction_id' => $emptyAuction->id,
             'product_id' => $product->id,

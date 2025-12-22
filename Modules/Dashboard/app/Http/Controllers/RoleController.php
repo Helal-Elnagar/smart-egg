@@ -42,7 +42,7 @@ class RoleController extends Controller
             $sortBy = $request->get('sort_by', 'id');
             $sortDir = $request->get('sort_dir', 'desc') === 'asc' ? 'asc' : 'desc';
             $allowedSort = ['id', 'name', 'created_at'];
-            if (!in_array($sortBy, $allowedSort, true)) {
+            if (! in_array($sortBy, $allowedSort, true)) {
                 $sortBy = 'id';
             }
             $query->orderBy($sortBy, $sortDir);
@@ -52,6 +52,7 @@ class RoleController extends Controller
             $roles = $query->paginate($perPage)->appends($request->query());
 
             $html = view('dashboard::roles.partials.table', compact('roles'))->render();
+
             return response()->json(['html' => $html]);
         }
 
@@ -69,6 +70,7 @@ class RoleController extends Controller
     {
         $permissions = Permission::where('guard_name', 'dashboard')->pluck('name')->toArray();
         $groupedPermissions = $this->groupPermissions($permissions);
+
         return view('dashboard::roles.create', compact('groupedPermissions'));
     }
 
@@ -81,6 +83,7 @@ class RoleController extends Controller
         $role = Role::create(['name' => $data['name'], 'guard_name' => 'dashboard']);
         $role->syncPermissions($data['permissions'] ?? []);
         noty()->success('تم إنشاء المجموعه بنجاح');
+
         return to_route('dashboard.roles.index');
     }
 
@@ -93,6 +96,7 @@ class RoleController extends Controller
         $permissions = Permission::where('guard_name', 'dashboard')->pluck('name')->toArray();
         $rolePermissions = $role->permissions->pluck('name')->toArray();
         $groupedPermissions = $this->groupPermissions($permissions);
+
         return view('dashboard::roles.edit', compact('role', 'groupedPermissions', 'rolePermissions'));
     }
 
@@ -108,6 +112,7 @@ class RoleController extends Controller
         $role->syncPermissions($data['permissions'] ?? []);
 
         noty()->success('تم تحديث بيانات المجموعه بنجاح');
+
         return to_route('dashboard.roles.index');
     }
 
@@ -118,11 +123,12 @@ class RoleController extends Controller
     {
         try {
             $role = Role::find($id);
-            if (!$role) {
+            if (! $role) {
                 return response()->json(['ok' => false, 'message' => 'المجموعه غير موجودة'], 404);
             }
             $role->syncPermissions([]);
             $role->delete();
+
             return response()->json(['ok' => true]);
         } catch (\Exception $e) {
             return response()->json(['ok' => false, 'message' => 'فشل الحذف'], 500);
@@ -136,9 +142,6 @@ class RoleController extends Controller
 
     /**
      * Group permissions by resource
-     *
-     * @param array $permissions
-     * @return array
      */
     protected function groupPermissions(array $permissions): array
     {
@@ -152,14 +155,14 @@ class RoleController extends Controller
                 $resource = $parts[0]; // e.g., "users"
                 $action = $parts[1];   // e.g., "view"
 
-                if (!isset($grouped[$resource])) {
+                if (! isset($grouped[$resource])) {
                     $grouped[$resource] = [];
                 }
 
                 $grouped[$resource][$action] = $permission;
             } else {
                 // For permissions without a dot, put them in "other" group
-                if (!isset($grouped['other'])) {
+                if (! isset($grouped['other'])) {
                     $grouped['other'] = [];
                 }
                 $grouped['other'][$permission] = $permission;
@@ -172,6 +175,3 @@ class RoleController extends Controller
         return $grouped;
     }
 }
-
-
-

@@ -15,8 +15,8 @@ return new class extends Migration
         // But first, we need to drop the name column from it as name will come from catalog
         // Actually, it's safer to create new tables and migrate data if needed, but since we are refactoring heavily,
         // let's assume we can clear the current variants or migrate them.
-        
-        // Let's drop the existing variants table from previous step to start clean, 
+
+        // Let's drop the existing variants table from previous step to start clean,
         // as the structure changes significantly (name moves to catalog).
         Schema::dropIfExists('variants');
 
@@ -34,22 +34,20 @@ return new class extends Migration
             $table->id();
             $table->foreignId('product_id')->constrained('products')->cascadeOnDelete();
             $table->foreignId('variant_id')->constrained('variants')->cascadeOnDelete();
-            
+
             // Instance specific fields
             $table->decimal('weight', 10, 3)->nullable(); // Weight in Kg (Meat, Organics)
             $table->integer('units_per_package')->nullable(); // Trays/Carton (Egg) or Trays/Bags (Meat)
             $table->integer('items_per_unit')->nullable(); // Eggs per Tray (Egg)
-            
+
             $table->decimal('price', 10, 2); // Input Price (Per Carton or Per Kg)
             $table->decimal('total_price', 10, 2); // Calculated Total Price
-            
+
             $table->boolean('is_active')->default(true);
             $table->boolean('is_available')->default(true); // Availability status
-            
+
             $table->timestamps();
 
-            
-            
             // Unique constraint: A product cannot have the same variant type twice
             // e.g. Product A cannot have two 'XS' variants (unless we want to allow different prices/configs?)
             // The user story says: "لا يمكن تكرار نفس المقاس لنفس المنتج." (Cannot repeat same size for same product)

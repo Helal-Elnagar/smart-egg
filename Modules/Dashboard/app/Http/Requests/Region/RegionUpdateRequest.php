@@ -8,11 +8,10 @@ class RegionUpdateRequest extends BasicAdminRequest
 {
     public function rules(): array
     {
-        return array (
-              'name' => 'nullable|string',
-              'country_id'   => 'required|exists:countries,id',
+        return [
+            'name' => 'nullable|string',
+            'country_id' => 'required|exists:countries,id',
 
-);
+        ];
     }
 }
-

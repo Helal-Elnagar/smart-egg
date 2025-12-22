@@ -553,10 +553,22 @@
                         </li>
                         @endrouteExists
                         @endcanViewResource
+                        
                     </ul>
                 </div>
             </li>
             @endif
+
+            @canViewResource('banks')
+            @routeExists('dashboard.banks.index')
+            <li class="nav-item">
+                <a href="{{ route('dashboard.banks.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.banks.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                    <i class="bi bi-bank"></i>
+                    <span class="me-2">@lang('Banks')</span>
+                </a>
+            </li>
+            @endrouteExists
+            @endcanViewResource
 
             <!-- Client Reviews -->
             @canViewResource('client-reviews')

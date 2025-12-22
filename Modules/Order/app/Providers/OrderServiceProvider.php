@@ -4,11 +4,11 @@ namespace Modules\Order\Providers;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Modules\Order\Models\Order;
+use Modules\Order\Observers\OrderObserver;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
-use Modules\Order\Models\Order;
-use Modules\Order\Observers\OrderObserver;
 
 class OrderServiceProvider extends ServiceProvider
 {
@@ -133,7 +133,7 @@ class OrderServiceProvider extends ServiceProvider
 
         $this->loadViewsFrom(array_merge($this->getPublishableViewPaths(), [$sourcePath]), $this->nameLower);
 
-        Blade::componentNamespace(config('modules.namespace').'\\' . $this->name . '\\View\\Components', $this->nameLower);
+        Blade::componentNamespace(config('modules.namespace').'\\'.$this->name.'\\View\\Components', $this->nameLower);
     }
 
     /**
@@ -156,4 +156,3 @@ class OrderServiceProvider extends ServiceProvider
         return $paths;
     }
 }
-

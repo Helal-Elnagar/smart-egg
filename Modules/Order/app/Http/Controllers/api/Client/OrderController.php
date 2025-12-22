@@ -2,13 +2,13 @@
 
 namespace Modules\Order\App\Http\Controllers\api\Client;
 
+use App\Http\Controllers\Controller;
 use App\Services\Responder;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use Modules\Order\Services\OrderService;
-use Modules\Order\App\Http\Resources\OrderResource;
-use Modules\Order\App\Http\Resources\OrderDetailsResource;
 use Modules\Order\App\Http\Requests\Order\CreateOrderRequest;
+use Modules\Order\App\Http\Resources\OrderDetailsResource;
+use Modules\Order\App\Http\Resources\OrderResource;
+use Modules\Order\Services\OrderService;
 
 class OrderController extends Controller
 {
@@ -85,12 +85,12 @@ class OrderController extends Controller
         $user = auth()->user();
         $order = $this->orderService->getUserOrder($user, $request->order_id);
 
-        if (!$order) {
+        if (! $order) {
             return Responder::error(__('apis.order_not_found'), [], 404);
         }
 
         if ($order->status === \Modules\Order\Enums\OrderStatus::CANCELLED->value || $order->status === \Modules\Order\Enums\OrderStatus::DELIVERED->value) {
-             return Responder::error(__('Cannot cancel order in current status'), [], 400);
+            return Responder::error(__('Cannot cancel order in current status'), [], 400);
         }
 
         $order = $this->orderService->requestCancelOrder($order, $request->reason_id, $request->reason_notes);
@@ -112,7 +112,7 @@ class OrderController extends Controller
         $user = auth()->user();
         $order = $this->orderService->getUserOrder($user, $request->order_id);
 
-        if (!$order) {
+        if (! $order) {
             return Responder::error(__('apis.order_not_found'), [], 404);
         }
 
@@ -147,15 +147,16 @@ class OrderController extends Controller
         $user = auth()->user();
         $order = $this->orderService->getUserOrder($user, $id);
 
-        if (!$order) {
+        if (! $order) {
             return Responder::error(__('apis.order_not_found'), [], 404);
         }
 
         try {
             $url = $this->orderService->generateInvoicePdf($order);
+
             return Responder::success(['invoice_url' => $url]);
         } catch (\Exception $e) {
-            return Responder::error(__('Failed to generate invoice: ') . $e->getMessage(), [], 500);
+            return Responder::error(__('Failed to generate invoice: ').$e->getMessage(), [], 500);
         }
     }
 }

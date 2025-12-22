@@ -68,6 +68,12 @@
                         إعدادات النظام
                     </button>
                 </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="fees-tab" data-bs-toggle="tab" data-bs-target="#fees" type="button" role="tab">
+                        <i class="bi bi-cash-stack me-2"></i>
+                        الرسوم والمزادات
+                    </button>
+                </li>
             </ul>
         </div>
     </div>
@@ -454,6 +460,51 @@
         </div>
             </div>
             <!-- End Business Tab -->
+
+            <!-- Fees & Auctions Tab -->
+            <div class="tab-pane fade" id="fees" role="tabpanel">
+                <div class="card mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-cash-stack me-2"></i>
+                            إعدادات الرسوم وأزمنة المزادات
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="auction_offer_timeout_hours" class="form-label">مدة انتهاء عرض المزاد (ساعات)</label>
+                                <input type="number" min="1" class="form-control" id="auction_offer_timeout_hours" name="auction_offer_timeout_hours" value="{{ $settingsData['auction_offer_timeout_hours'] ?? 24 }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="auction_acceptance_timeout_hours" class="form-label">مدة قبول العرض (ساعات)</label>
+                                <input type="number" min="1" class="form-control" id="auction_acceptance_timeout_hours" name="auction_acceptance_timeout_hours" value="{{ $settingsData['auction_acceptance_timeout_hours'] ?? 48 }}">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="fees_supplier_commission_percent" class="form-label">نسبة عمولة المنصة من المورد (%)</label>
+                                <input type="number" step="0.1" min="0" class="form-control" id="fees_supplier_commission_percent" name="fees_supplier_commission_percent" value="{{ $settingsData['fees_supplier_commission_percent'] ?? 0 }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="fees_purchase_fee" class="form-label">رسوم الشراء (ثابت)</label>
+                                <input type="number" step="0.01" min="0" class="form-control" id="fees_purchase_fee" name="fees_purchase_fee" value="{{ $settingsData['fees_purchase_fee'] ?? 0 }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="fees_fixed_shipping_fee" class="form-label">رسوم الشحن الثابتة</label>
+                                <input type="number" step="0.01" min="0" class="form-control" id="fees_fixed_shipping_fee" name="fees_fixed_shipping_fee" value="{{ $settingsData['fees_fixed_shipping_fee'] ?? 0 }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="fees_financial_operations_fee" class="form-label">رسوم العمليات المالية</label>
+                                <input type="number" step="0.01" min="0" class="form-control" id="fees_financial_operations_fee" name="fees_financial_operations_fee" value="{{ $settingsData['fees_financial_operations_fee'] ?? 0 }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="fees_minimum_order" class="form-label">الحد الأدنى للطلب</label>
+                                <input type="number" step="0.01" min="0" class="form-control" id="fees_minimum_order" name="fees_minimum_order" value="{{ $settingsData['fees_minimum_order'] ?? 0 }}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <!-- Firebase Tab -->
             @if(config('firebase.show_settings_in_dashboard'))

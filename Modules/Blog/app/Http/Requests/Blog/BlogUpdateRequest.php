@@ -27,4 +27,3 @@ class BlogUpdateRequest extends FormRequest
         ];
     }
 }
-

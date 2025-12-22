@@ -50,7 +50,7 @@ class PushNotificationMessage extends Notification implements ShouldQueue
         } else {
             // Auto-discover tokens from notifiable
             $tokens = [];
-            
+
             if (method_exists($notifiable, 'deviceTokens')) {
                 $tokens = $notifiable->deviceTokens()->pluck('token')->toArray();
             } elseif (class_exists(\App\Models\DeviceToken::class)) {
@@ -60,7 +60,7 @@ class PushNotificationMessage extends Notification implements ShouldQueue
                     ->toArray();
             }
 
-            if (!empty($tokens)) {
+            if (! empty($tokens)) {
                 $payload['tokens'] = $tokens;
             }
         }

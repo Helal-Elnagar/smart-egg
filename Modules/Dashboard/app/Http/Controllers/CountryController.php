@@ -65,5 +65,3 @@ class CountryController extends Controller
         return $this->handleBulkDelete($request, Country::class);
     }
 }
-
-

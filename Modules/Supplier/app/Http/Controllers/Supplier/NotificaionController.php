@@ -19,10 +19,11 @@ class NotificaionController extends Controller
 
         if ($request->ajax()) {
             $html = view('supplier::website.pages.partials.notification_items', compact('notifications'))->render();
+
             return response()->json([
                 'html' => $html,
                 'has_more' => $notifications->hasMorePages(),
-                'next_page_url' => $notifications->nextPageUrl()
+                'next_page_url' => $notifications->nextPageUrl(),
             ]);
         }
 
@@ -32,6 +33,7 @@ class NotificaionController extends Controller
     public function deleteAll()
     {
         auth()->user()->notifications()->delete();
+
         return back()->with('success', __('All notifications deleted successfully'));
     }
 

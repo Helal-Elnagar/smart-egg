@@ -6,7 +6,6 @@ use App\Models\Otp;
 use App\Notifications\SendOtp;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Validation\ValidationException;
 
 trait HasOtp
 {
@@ -467,7 +466,7 @@ trait HasOtp
      */
     protected function checkDailyLimit(): void
     {
-        $key = 'otp_daily_limit:' . get_class($this) . ':' . $this->getKey();
+        $key = 'otp_daily_limit:'.get_class($this).':'.$this->getKey();
 
         if (RateLimiter::tooManyAttempts($key, 3)) {
             $this->throwOtpError(__('Daily Limit Exceeded'));
@@ -493,7 +492,7 @@ trait HasOtp
      */
     protected function incrementDailyLimit(): void
     {
-        $key = 'otp_daily_limit:' . get_class($this) . ':' . $this->getKey();
+        $key = 'otp_daily_limit:'.get_class($this).':'.$this->getKey();
         RateLimiter::hit($key, 60 * 60 * 24);
     }
 }

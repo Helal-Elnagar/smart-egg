@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->morphs('organization'); // organization_id, organization_type (User, Organization, etc.)
             $table->string('product_type')->default('egg'); // egg, meat, etc.
-            $table->foreignId('payment_method_id')->constrained('payment_methods');
+            $table->foreignId('payment_method_id')->nullable()->constrained('payment_methods');
             $table->foreignId('address_id')->nullable()->constrained('addresses');
             $table->integer('delivery_duration')->nullable(); // in days
             $table->text('notes')->nullable();

@@ -22,6 +22,21 @@ class SettingController extends Controller
         return Responder::success(['key' => $seeting->key, 'value' => $seeting->value]);
     }
 
+    public function fees()
+    {
+        $data = [
+            'fees_fixed_shipping_fee' => (float) setting('fees_fixed_shipping_fee', 0),
+            'fees_purchase_fee' => (float) setting('fees_purchase_fee', 0),
+            'fees_financial_operations_fee' => (float) setting('fees_financial_operations_fee', 0),
+            'fees_supplier_commission_percent' => (float) setting('fees_supplier_commission_percent', 0),
+            'fees_minimum_order' => (float) setting('fees_minimum_order', 0),
+            'auction_offer_timeout_hours' => (int) setting('auction_offer_timeout_hours', 24),
+            'auction_acceptance_timeout_hours' => (int) setting('auction_acceptance_timeout_hours', 48),
+        ];
+
+        return Responder::success($data, __('apis.success'));
+    }
+
     public function getNotifications()
     {
         $notifications = new NotificationsCollection(auth()->user()->notifications()->get());
@@ -84,8 +99,8 @@ class SettingController extends Controller
     public function deleteAccount()
     {
         $user = auth()->user();
-        
-        if (!$user) {
+
+        if (! $user) {
             return Responder::error(__('User not found'));
         }
 
@@ -93,17 +108,17 @@ class SettingController extends Controller
 
         // Rename unique fields to allow reuse
         if (isset($user->email)) {
-            $user->email = "deleted_{$timestamp}_" . $user->email;
+            $user->email = "deleted_{$timestamp}_".$user->email;
         }
 
         // Organization and Store use mobile_number
         if (isset($user->mobile_number)) {
-            $user->mobile_number = "deleted_{$timestamp}_" . $user->mobile_number;
+            $user->mobile_number = "deleted_{$timestamp}_".$user->mobile_number;
         }
 
         // Supplier uses phone
         if (isset($user->phone)) {
-            $user->phone = "deleted_{$timestamp}_" . $user->phone;
+            $user->phone = "deleted_{$timestamp}_".$user->phone;
         }
 
         $user->save();
