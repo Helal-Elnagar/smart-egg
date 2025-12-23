@@ -15,7 +15,7 @@ Route::prefix('organization')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [OrganizationAuthController::class, 'logout'])->name('api.organization.logout');
         Route::get('/profile', [OrganizationAuthController::class, 'profile'])->name('api.organization.profile');
-        Route::put('/profile', [OrganizationAuthController::class, 'updateProfile'])->name('api.organization.profile.update');
+        Route::post('/update-profile', [OrganizationAuthController::class, 'updateProfile']);
         Route::put('/update-password', [OrganizationAuthController::class, 'updatePassword'])->name('api.organization.password.update');
 
     });

@@ -183,7 +183,7 @@ class CartService
 
         // Check minimum purchase requirement if exists
         if ($coupon->min_purchase && $cart->subtotal < $coupon->min_purchase) {
-            throw new \Exception('Cart total does not meet minimum purchase requirement for this coupon');
+            throw new \Exception(__('cart.coupon_min_purchase_not_met'));
         }
 
         $cart->coupon_id = $coupon->id;

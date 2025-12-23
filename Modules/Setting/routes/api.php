@@ -21,10 +21,13 @@ Route::group(['middleware' => ['OptionalSanctumMiddleware']], function () {
     Route::get('banners', [SettingController::class, 'banners']);
     Route::get('reasons', [SettingController::class, 'reasons']);
     Route::get('payment-methods',[SettingController::class, 'paymentMethods']);
+     Route::get('contact-info', [SettingController::class, 'getContactInfo']);
+    Route::get('social-media', [SettingController::class, 'getSocialMedia']);
 
 });
 
 Route::middleware(['auth:sanctum'])->group(function () {
+   
     Route::delete('account/delete', [SettingController::class, 'deleteAccount']);
 });
 

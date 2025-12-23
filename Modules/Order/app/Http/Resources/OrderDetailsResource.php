@@ -23,20 +23,32 @@ class OrderDetailsResource extends JsonResource
                 'email' => $this->user->email,
                 'phone' => $this->user->phone,
             ],
+            'delivery_address' => $this->address ? [
+                'id' => $this->address->id,
+                'name' => $this->address->name,
+                'receiver_name' => $this->address->receiver_name,
+                'phone' => $this->address->phone,
+                'lat' => $this->address->lat,
+                'lang' => $this->address->lang,
+                'description' => $this->address->description,
+            ] : null,
           
             'coupon' => $this->coupon ? [
                 'id' => $this->coupon->id,
                 'code' => $this->coupon->code,
                 // 'value' => $this->coupon->value,
             ] : null,
-            'reason' => $this->reason ? [
-                'id' => $this->reason->id,
-                'label' => $this->reason->getTranslation('name', app()->getLocale()),
-            ] : null,
-            'reason_notes' => $this->reason_notes,
+            'reason' => trim(($this->reason ? $this->reason->getTranslation('name', app()->getLocale()) : '') . 
+                      ($this->reason && $this->reason_notes ? ' - ' : '') . 
+                      ($this->reason_notes ?? '')) ?: null,
             'payment_method' => $this->paymentMethod ? [
                 'id' => $this->paymentMethod->id,
                 'name' => $this->paymentMethod->name,
+            ] : null,
+            'rating' => $this->rate ? [
+                'rate' => (int) $this->rate->rate,
+                'notes' => $this->rate->notes,
+                'created_at' => $this->rate->created_at->format('Y-m-d H:i:s'),
             ] : null,
             'status' => $this->status,
             'status_label' => OrderStatus::tryFrom($this->status)?->label(),
@@ -64,7 +76,7 @@ class OrderDetailsResource extends JsonResource
                     'product_id' => $item->product->id ?? null,
                     'name' => $item->product->name ?? null,
                     'image' => $item->product?->image,
-                    'variant_name' => $item->productVariant?->variant?->name,
+                    'variant_name' => $item->productVariant?->variant?->name ? __($item->productVariant->variant->name) : null,
                     'units_per_package' => $item->productVariant?->units_per_package,
                     'quantity' => $item->quantity,
                     'price' => (float) $item->price,

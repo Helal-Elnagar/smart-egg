@@ -261,7 +261,13 @@
                     <h5 class="modal-title" id="resolveRequestModalLabel">{{ __('Confirm Action') }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body" id="resolveRequestMessage">
+                <div class="modal-body">
+                    <p id="resolveRequestMessage"></p>
+                    <div id="refund-amount-container" class="d-none mb-3">
+                        <label for="refund-amount" class="form-label">{{ __('Refund Amount') }}</label>
+                        <input type="number" id="refund-amount" class="form-control" min="0" step="0.01" value="{{ $item->total }}">
+                        <small class="text-muted">{{ __('Maximum refund amount: :total', ['total' => number_format($item->total, 2)]) }}</small>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="cancelResolveRequest">{{ __('Cancel') }}</button>
@@ -336,10 +342,26 @@
                     ? "{{ __('Are you sure you want to accept this request? The order will be cancelled.') }}"
                     : "{{ __('Are you sure you want to reject this request? The order will return to its previous status.') }}";
                 resolveMsgEl.textContent = message;
+
+                if (resolveAction === 'accept') {
+                    $('#refund-amount-container').removeClass('d-none');
+                } else {
+                    $('#refund-amount-container').addClass('d-none');
+                }
+
                 resolveModal.show();
             });
 
             $('#confirmResolveRequest').on('click', function() {
+                let refundAmount = null;
+                if (resolveAction === 'accept') {
+                    refundAmount = $('#refund-amount').val();
+                    if (!refundAmount || parseFloat(refundAmount) < 0 || parseFloat(refundAmount) > {{ $item->total }}) {
+                        toastr.error("{{ __('Invalid refund amount') }}");
+                        return;
+                    }
+                }
+
                 resolveModal.hide();
                 if (!resolveAction || !resolveId) return;
                 $.ajax({
@@ -347,7 +369,8 @@
                     type: 'POST',
                     data: {
                         _token: "{{ csrf_token() }}",
-                        action: resolveAction
+                        action: resolveAction,
+                        refund_amount: refundAmount
                     },
                     success: function(response) {
                         toastr.success(response.message || "{{ __('Request resolved successfully') }}");

@@ -76,20 +76,14 @@ class OrganizationAuthController extends Controller
      */
     public function updateProfile(OrganizationUpdateProfileRequest $request): JsonResponse
     {
+
         /** @var \Modules\Organiztion\App\Models\Organization $org */
         $org = request()->user();
         $data = $request->validated();
 
-        foreach ([
-            'establishment_logo',
-            'commercial_registration_image',
-            'agency_document_image',
-            'profile',
-        ] as $mediaField) {
-            unset($data[$mediaField]);
-        }
 
-        $org->update($data);
+        // Refresh the model to get the updated media relationships and URLs
+        $org->refresh();
 
         return \App\Facades\Responder::success(new OrganizationResource($org));
     }

@@ -29,6 +29,9 @@ class StoreResource extends JsonResource
                 'name' => optional($this->region)->name,
             ],
             'commercial_registration_image_url' => $this->getFirstMediaUrl('store_commercial_document'),
+'profile' => $this->getFirstMediaUrl('profile')
+    ?: asset('storage/images/default.png'),
+
         ];
     }
 }
