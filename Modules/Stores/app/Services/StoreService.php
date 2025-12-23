@@ -72,8 +72,9 @@ class StoreService
     public function login(array $credentials): JsonResponse
     {
         $store = $this->repository->getByMobile($credentials['mobile_number']);
-        if (! $store) {
-            return Responder::error(__('Item Not Found'), [], 404);
+        
+        if (!$store || !Hash::check($credentials['password'], $store->password)) {
+            return Responder::error(__('Input data does not match our records'), [], 403);
         }
 
         if (! $store->otp_verified) {
@@ -85,16 +86,12 @@ class StoreService
         }
 
         if ($store->account_status == 'rejected') {
-            return Responder::error(__('Your account Has Been Rejected.'), [], 403);
+            return Responder::error(__('Your account has been rejected by the administration.'), [], 403);
         }
 
         // if (! $store->is_active) {
         //     return Responder::error(__('Your account has been suspended by the administration.'), [], 403);
         // }
-
-        if (! Hash::check($credentials['password'], $store->password)) {
-            return Responder::error(__('Invalid password'), [], 403);
-        }
 
         $token = $store->createToken('device');
 

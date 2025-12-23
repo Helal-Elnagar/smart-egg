@@ -13,8 +13,6 @@ use Modules\Stores\App\Http\Requests\Api\StoreResendOtpRequest;
 use Modules\Stores\App\Http\Requests\Api\StoreVerifyOtpRequest;
 use Modules\Stores\App\Http\Requests\Api\StoreUpdateProfileRequest;
 use Modules\Stores\App\Http\Requests\Api\StoreUpdatePasswordRequest;
-use Modules\Stores\App\Http\Resources\StoreResource;
-use Modules\Stores\App\Services\StoreService;
 use Illuminate\Support\Arr;
 
 class StoreAuthController extends Controller

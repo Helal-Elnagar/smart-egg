@@ -20,8 +20,15 @@ class ContactUsController extends Controller
     {
         $data = $request->validated();
 
-        $this->contactUsService->store($data);
+        $contactUs = $this->contactUsService->store($data);
 
-        return Responder::success('Your message has been received. We will get back to you shortly.');
+        return Responder::success(
+            [
+                'id' => $contactUs->id,
+                'message' => __('Your message has been received. We will get back to you shortly.')
+            ], 
+            __('apis.success'),
+            201
+        );
     }
 }

@@ -376,5 +376,13 @@
     "Only pending withdrawals can be updated": "Only pending withdrawals can be updated",
     "User has insufficient balance": "User has insufficient balance",
     "Transaction is not a withdrawal": "Transaction is not a withdrawal",
-    "Transaction not found": "Transaction not found"
+    "Transaction not found": "Transaction not found",
+    "apis.order": "Order",
+    "apis.administration": "Administration",
+    "notifications.order_cancellation_approved_title": "Order Cancellation Approved",
+    "notifications.order_cancellation_approved_message": "Your cancellation request for order #:order_id has been approved.",
+    "notifications.order_cancellation_rejected_title": "Order Cancellation Rejected",
+    "notifications.order_cancellation_rejected_message": "Your cancellation request for order #:order_id has been rejected.",
+    "notifications.new_coupon_title": "New Coupon Available!",
+    "notifications.new_coupon_message": "Use code :code to get :discount discount."
 }

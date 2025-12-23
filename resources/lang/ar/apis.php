@@ -11,4 +11,6 @@ return [
     'updated' => 'تم التحديث بنجاح',
     'blog_not_found' => 'المقال غير موجود',
     'category_not_found' => 'القسم غير موجود',
+    'order' => 'الطلب',
+    'administration' => 'الإدارة',
 ];

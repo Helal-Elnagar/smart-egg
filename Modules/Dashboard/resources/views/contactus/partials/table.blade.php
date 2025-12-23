@@ -2,7 +2,7 @@
     $headers = [
         ['label' => '', 'key' => 'select', 'sortable' => false],
         ['label' => '#', 'key' => 'id', 'sortable' => true],
-        ['label' =>  __('User'), 'key' => 'user', 'sortable' => false],
+        ['label' => __('Message Type'), 'key' => 'message_type', 'sortable' => true],
         ['label' => __('Name'), 'key' => 'name', 'sortable' => true],
         ['label' => __('Email'), 'key' => 'email', 'sortable' => true],
         ['label' => __('Phone'), 'key' => 'phone', 'sortable' => true],
@@ -42,7 +42,7 @@
                 <tr>
                     <td><input type="checkbox" class="row-select" value="{{ $i->id }}" /></td>
                     <td>{{ $i->id }}</td>
-                    <td>{{ $i->user?->name ?? '-' }}</td>
+                    <td>{{ $i->message_type ?? '-' }}</td>
                     <td>{{ $i->name }}</td>
                     <td>{{ $i->email ?? '-' }}</td>
                     <td>{{ $i->phone ?? '-' }}</td>
@@ -51,10 +51,10 @@
                     <td>{{ $i->created_at->format('Y-m-d') }}</td>
                     <td class="text-center">
                         <div class="btn-group" role="group">
-                            {{-- <a href="{{ route('dashboard.contact-us.show', $i->id) }}"
+                            <a href="{{ route('dashboard.contact-us.show', $i->id) }}"
                                class="btn btn-sm btn-outline-primary" title="{{ __('View') }}">
                                 <i class="bi bi-eye"></i>
-                            </a> --}}
+                            </a>
                             <button type="button" class="btn btn-sm btn-outline-danger delete-one-btn"
                                     data-id="{{ $i->id }}" title="{{ __('Delete') }}">
                                 <i class="bi bi-trash"></i>

@@ -23,4 +23,10 @@ return [
     'status_request_cancel' => 'طلب إلغاء',
     'status_cancelled' => 'ملغي',
     'status_delivered' => 'تم التوصيل',
+    'order_cancellation_approved_title' => 'تم قبول طلب إلغاء الطلب',
+    'order_cancellation_approved_message' => 'تم قبول طلب إلغاء الطلب رقم #:order_id.',
+    'order_cancellation_rejected_title' => 'تم رفض طلب إلغاء الطلب',
+    'order_cancellation_rejected_message' => 'تم رفض طلب إلغاء الطلب رقم #:order_id.',
+    'new_coupon_title' => 'كوبون خصم جديد!',
+    'new_coupon_message' => 'استخدم الكود :code للحصول على خصم :discount.',
 ];

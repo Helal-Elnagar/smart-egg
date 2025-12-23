@@ -22,8 +22,9 @@ class ContactUs extends Model
         'phone',
         'email',
         'message',
+        'message_type',
+        'message_address',
         'city_id',
-
     ];
 
     /**

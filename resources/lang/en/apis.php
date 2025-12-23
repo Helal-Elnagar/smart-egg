@@ -11,4 +11,6 @@ return [
     'updated' => 'Updated successfully',
     'blog_not_found' => 'Blog post not found',
     'category_not_found' => 'Category not found',
+    'order' => 'Order',
+    'administration' => 'Administration',
 ];
