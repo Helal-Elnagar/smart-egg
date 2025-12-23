@@ -16,5 +16,7 @@ Route::prefix('store')->group(function () {
         Route::post('/logout', [StoreAuthController::class, 'logout'])->name('api.store.logout');
         Route::get('/profile', [StoreAuthController::class, 'profile'])->name('api.store.profile');
         Route::put('/profile', [StoreAuthController::class, 'updateProfile'])->name('api.store.profile.update');
+        Route::put('/update-password', [StoreAuthController::class, 'updatePassword'])->name('api.store.password.update');
+
     });
 });

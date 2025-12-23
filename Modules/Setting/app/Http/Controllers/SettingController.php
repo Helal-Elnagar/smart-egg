@@ -5,8 +5,15 @@ namespace Modules\Setting\App\Http\Controllers;
 use App\Facades\Responder;
 use App\Http\Controllers\Controller;
 use Modules\Content\Models\Banner;
-use Modules\Setting\App\Http\Requests\Resource\BannerResource;
-use Modules\Setting\App\Http\Requests\Resource\NotificationsCollection;
+use Illuminate\Http\Request; 
+use Modules\Dashboard\Models\Reason;
+use Modules\Dashboard\Models\PaymentMethod;
+use Modules\Dashboard\Enums\ReasonType;
+use Modules\Setting\App\Http\Resource\ReasonResource;
+use Modules\Setting\App\Http\Resource\PaymentMethodResource;
+
+use Modules\Setting\App\Http\Resource\BannerResource;
+use Modules\Setting\App\Http\Resource\NotificationsCollection;
 use Modules\Setting\Models\Setting;
 
 class SettingController extends Controller
@@ -126,4 +133,41 @@ class SettingController extends Controller
 
         return Responder::success([], __('Account deleted successfully'));
     }
+ public function reasons(Request $request)
+    {
+        $type = $request->query('type');
+
+        if ($type && !ReasonType::isValid($type)) {
+            return Responder::error(__('Invalid reason type'));
+        }
+
+        $reasons = Reason::query()
+            ->when($type, fn($q) => $q->where('type', $type))
+            ->latest()
+            ->get();
+
+        return Responder::success(
+            ReasonResource::collection($reasons)
+        );
+    }
+
+      public function paymentMethods()
+    {
+        $paymentMethods = PaymentMethodResource::collection(PaymentMethod::where('is_active' , 1)->get());
+        return Responder::success($paymentMethods);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

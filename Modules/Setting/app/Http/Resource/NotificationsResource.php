@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Setting\App\Http\Requests\Resource;
+namespace Modules\Setting\App\Http\Resource;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Order\Models\Order;
@@ -9,7 +9,7 @@ class NotificationsResource extends JsonResource
 {
     public function toArray($request)
     {
-        $locale = app()->getLocale(); // this reads Accept-Language correctly
+        $locale = app()->getLocale();
 
         $title = $this->localizedValue('title', $locale);
         $body = $this->localizedValue('message', $locale);
@@ -32,24 +32,20 @@ class NotificationsResource extends JsonResource
 
     private function localizedValue($key, $locale)
     {
-        // 1) Case: stored as title_en / title_ar inside data
         if (! empty($this->data[$key.'_'.$locale])) {
             return $this->data[$key.'_'.$locale];
         }
 
-        // 2) Case: stored directly as $this->title_ar / $this->message_ar
         if (! empty($this->{$key.'_'.$locale})) {
             return $this->{$key.'_'.$locale};
         }
 
-        // 3) Case: stored as array ['ar' => ..., 'en' => ...]
         if (! empty($this->data[$key]) && is_array($this->data[$key])) {
             return $this->data[$key][$locale]
                 ?? $this->data[$key]['ar']
                 ?? reset($this->data[$key]);
         }
 
-        // 4) fallback: return raw value
         return $this->data[$key] ?? $this->{$key} ?? null;
     }
 

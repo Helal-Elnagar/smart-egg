@@ -8,5 +8,7 @@
   "Hello :name": "مرحباً :name"
   ,
   "Your account has been activated": "تم تنشيط حسابك",
-  "Your account has been deactivated": "تم إلغاء تنشيط حسابك"
+  "Your account has been deactivated": "تم إلغاء تنشيط حسابك",
+  "incorrect_old_pass": "كلمة المرور الحالية غير صحيحة",
+  "same_password": "كلمة المرور الجديدة يجب أن تكون مختلفة عن كلمة المرور الحالية"
 }
