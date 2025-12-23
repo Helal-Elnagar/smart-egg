@@ -69,13 +69,20 @@ class AdminService
         auth()->guard('dashboard')->login($admin);
 
         if (isset($credentials['device_token']) && $credentials['device_token']) {
-            $admin->deviceTokens()->updateOrCreate(
-                ['token' => $credentials['device_token']],
-                [
+            $token = $credentials['device_token'];
+            $existing = \App\Models\DeviceToken::where('token', $token)->first();
+            if ($existing) {
+                $existing->tokenable()->associate($admin);
+                $existing->platform = 'web';
+                $existing->last_used_at = now();
+                $existing->save();
+            } else {
+                $admin->deviceTokens()->create([
+                    'token' => $token,
                     'platform' => 'web',
                     'last_used_at' => now(),
-                ]
-            );
+                ]);
+            }
         }
 
         noty()->success('تم تسجيل الدخول بنجاح');

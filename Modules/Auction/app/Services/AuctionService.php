@@ -34,7 +34,7 @@ class AuctionService
             return Responder::error(__('Item Not Found'), [], 404);
         }
 
-        return Responder::success($auction, __('Auction retrieved successfully'));
+        return Responder::success(new \Modules\Auction\App\Http\Resources\AuctionResource($auction), __('Auction retrieved successfully'));
     }
 
     public function storeForOrganization(object $org, array $data): JsonResponse
@@ -46,6 +46,7 @@ class AuctionService
                 'organization_id' => $org->id,
                 'organization_type' => get_class($org),
                 'product_type' => $data['product_type'],
+                'payment_type' => $data['payment_type'] ?? null,
                 'address_id' => $data['address_id'],
                 'delivery_duration' => $data['delivery_duration'],
                 'notes' => $data['notes'] ?? null,
@@ -126,8 +127,15 @@ class AuctionService
             }
             $totalAmount = $subtotalForOrg + $minAdjust;
 
+            $newStatus = AuctionStatus::WAITING_FOR_CONFIRMATION_AND_PAYMENT;
+            if (! empty($data['payment_method_id'])) {
+                $newStatus = AuctionStatus::PAID_AND_PROCESSING;
+            } elseif (! empty($data['bank_id']) || ! empty($data['company_id'])) {
+                $newStatus = AuctionStatus::WAITING_FOR_PAYMENT_CONFIRMATION_FROM_FINANCE;
+            }
+
             $auction->update([
-                'status' => AuctionStatus::WAITING_FOR_CONFIRMATION_AND_PAYMENT,
+                'status' => $newStatus,
                 'supplier_id' => $offer->supplier_id,
                 'payment_method_id' => $data['payment_method_id'] ?? null,
                 'bank_id' => $data['bank_id'] ?? null,
@@ -184,6 +192,44 @@ class AuctionService
         return Responder::success($auction->refresh(), __('Auction marked as received'));
     }
 
+    public function confirmPayment(object $org, int $auctionId, array $data): JsonResponse
+    {
+        $auction = Auction::where('id', $auctionId)
+            ->where('organization_id', $org->id)
+            ->where('organization_type', get_class($org))
+            ->first();
+
+        if (! $auction) {
+            return Responder::error(__('Item Not Found'), [], 404);
+        }
+
+        if ($auction->status !== AuctionStatus::WAITING_FOR_PAYMENT_CONFIRMATION_FROM_FINANCE) {
+            return Responder::error(__('Invalid Status Transition'), [], 400);
+        }
+
+        try {
+            DB::beginTransaction();
+
+            if (! empty($data['attachments'])) {
+                foreach ($data['attachments'] as $file) {
+                    $auction->addMedia($file)->toMediaCollection('attachments');
+                }
+            }
+
+            $auction->update([
+                'status' => AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL,
+            ]);
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return Responder::error($e->getMessage(), [], 500);
+        }
+
+        return Responder::success($auction->refresh(), __('Payment confirmed'));
+    }
+
     public function showForSupplier(int $id): JsonResponse
     {
         $auction = Auction::with(['items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'address', 'media'])
@@ -192,7 +238,7 @@ class AuctionService
             return Responder::error(__('Item Not Found'), [], 404);
         }
 
-        return Responder::success($auction, __('Auction retrieved successfully'));
+        return Responder::success(new \Modules\Auction\App\Http\Resources\AuctionResource($auction), __('Auction retrieved successfully'));
     }
 
     public function submitOffer(object $supplier, int $auctionId, array $data): JsonResponse
@@ -237,4 +283,29 @@ class AuctionService
 
         return Responder::success($offer, __('Offer submitted successfully'));
     }
+
+    public function markPaidAndProcessing(object $supplier, int $auctionId): JsonResponse
+    {
+        $auction = Auction::where('id', $auctionId)
+            ->where('supplier_id', $supplier->id)
+            ->first();
+
+        if (! $auction) {
+            return Responder::error(__('Item Not Found'), [], 404);
+        }
+
+        if (! in_array($auction->status, [
+            AuctionStatus::WAITING_FOR_SUPPLIER_ACCEPTANCE,
+            AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL,
+        ], true)) {
+            return Responder::error(__('Invalid Status Transition'), [], 400);
+        }
+
+        $auction->update(['status' => AuctionStatus::PAID_AND_PROCESSING]);
+
+        return Responder::success($auction->refresh(), __('Status updated to paid and processing'));
+    }
+
+    // Helper methods removed as they are now in AuctionResource
+
 }

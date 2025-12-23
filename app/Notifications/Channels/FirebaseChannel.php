@@ -6,6 +6,8 @@ use Illuminate\Notifications\Notification;
 use Kreait\Firebase\Factory;
 use Kreait\Firebase\Messaging\CloudMessage;
 use Kreait\Firebase\Messaging\Notification as FirebaseNotification;
+use Kreait\Firebase\Messaging\SendReport;
+use App\Models\DeviceToken;
 
 class FirebaseChannel
 {
@@ -69,7 +71,27 @@ class FirebaseChannel
                 ]);
 
                 if ($result->failures()->count() > 0) {
-                    \Log::warning('Firebase multicast failures', ['failures' => $result->failures()->getItems()]);
+                    $details = [];
+                    foreach ($result->failures()->getItems() as $failure) {
+                        if ($failure instanceof SendReport) {
+                            $token = $failure->target()->value();
+                            $error = $failure->error();
+                            $msg = $error ? $error->getMessage() : 'unknown error';
+                            $details[] = [
+                                'token' => substr($token, 0, 64).'...',
+                                'message' => $msg,
+                            ];
+
+                            if (is_string($msg) && (str_contains($msg, 'invalid-registration-token') || str_contains($msg, 'registration-token-not-registered'))) {
+                                try {
+                                    DeviceToken::where('token', $token)->delete();
+                                } catch (\Throwable $e) {
+                                }
+                            }
+                        }
+                    }
+
+                    \Log::warning('Firebase multicast failures', ['details' => $details]);
                 }
 
                 return;

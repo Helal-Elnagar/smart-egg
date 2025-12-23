@@ -23,6 +23,7 @@ class Auction extends Model implements HasMedia
         'organization_id',
         'organization_type',
         'product_type',
+        'payment_type',
         'supplier_id',
         'payment_method_id',
         'bank_id',

@@ -132,6 +132,7 @@ class AuctionController extends Controller
 
         $allowed = [
             AuctionStatus::WAITING_FOR_CONFIRMATION_AND_PAYMENT->value => [AuctionStatus::PAID_AND_PROCESSING->value],
+            AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL->value => [AuctionStatus::PAID_AND_PROCESSING->value],
             AuctionStatus::PAID_AND_PROCESSING->value => [AuctionStatus::PROCESSED->value],
             AuctionStatus::PROCESSED->value => [AuctionStatus::SHIPPING->value],
             AuctionStatus::SHIPPING->value => [AuctionStatus::SHIPPED_AND_WAITING_DELIVERY->value],

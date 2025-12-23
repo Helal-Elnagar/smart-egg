@@ -26,4 +26,11 @@ class SupplierAuctionController extends Controller
 
         return $this->service->submitOffer($supplier, (int) $id, $request->validated());
     }
+
+    public function markPaidAndProcessing($id): \Illuminate\Http\JsonResponse
+    {
+        $supplier = auth()->user();
+
+        return $this->service->markPaidAndProcessing($supplier, (int) $id);
+    }
 }

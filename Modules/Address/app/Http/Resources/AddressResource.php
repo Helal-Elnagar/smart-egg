@@ -17,8 +17,6 @@ class AddressResource extends JsonResource
             'lang' => $this->lang,
             'description' => $this->description,
             'is_default' => (bool) $this->is_default,
-            'addressable_type' => $this->addressable_type,
-            'addressable_id' => $this->addressable_id,
             'created_at' => optional($this->created_at)->toDateTimeString(),
         ];
     }

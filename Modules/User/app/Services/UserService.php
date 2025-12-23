@@ -69,13 +69,20 @@ class UserService
         $token = $user->createToken('device');
 
         if (! empty($credentials['device_token'])) {
-            $user->deviceTokens()->updateOrCreate(
-                ['token' => $credentials['device_token']],
-                [
+            $token = $credentials['device_token'];
+            $existing = \App\Models\DeviceToken::where('token', $token)->first();
+            if ($existing) {
+                $existing->tokenable()->associate($user);
+                $existing->platform = $credentials['device_platform'] ?? null;
+                $existing->last_used_at = now();
+                $existing->save();
+            } else {
+                $user->deviceTokens()->create([
+                    'token' => $token,
                     'platform' => $credentials['device_platform'] ?? null,
                     'last_used_at' => now(),
-                ]
-            );
+                ]);
+            }
         }
 
         return Responder::success([

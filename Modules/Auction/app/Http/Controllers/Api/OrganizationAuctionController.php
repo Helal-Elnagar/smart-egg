@@ -5,6 +5,7 @@ namespace Modules\Auction\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Modules\Auction\App\Http\Requests\Api\OrganizationAcceptOfferRequest;
 use Modules\Auction\App\Http\Requests\Api\OrganizationAuctionStoreRequest;
+use Modules\Auction\App\Http\Requests\Api\OrganizationConfirmPaymentRequest;
 use Modules\Auction\App\Services\AuctionService;
 
 class OrganizationAuctionController extends Controller
@@ -44,6 +45,13 @@ class OrganizationAuctionController extends Controller
         $user = auth()->user();
 
         return $this->service->markReceived($user, (int) $id);
+    }
+
+    public function confirmPayment(OrganizationConfirmPaymentRequest $request, $id): \Illuminate\Http\JsonResponse
+    {
+        $user = auth()->user();
+
+        return $this->service->confirmPayment($user, (int) $id, $request->validated());
     }
 
     // Payment init is handled in service layer when needed.

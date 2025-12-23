@@ -31,7 +31,7 @@ class AuctionRepository extends ModelRepositories
         return $this->auction->where('id', $id)
             ->where('organization_id', $org->getKey())
             ->where('organization_type', get_class($org))
-            ->with(['items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'address', 'offers.supplier', 'media'])
+            ->with(['items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'address', 'offers.supplier'])
             ->first();
     }
 

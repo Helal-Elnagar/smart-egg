@@ -10,6 +10,7 @@ class OrganizationAuctionStoreRequest extends BasicRequest
     {
         return [
             'product_type' => ['required', 'string'],
+            'payment_type' => ['required', 'in:gateway,bank,company'],
             'payment_method_id' => ['prohibited'],
             'address_id' => ['required', 'exists:addresses,id'],
             'delivery_duration' => ['required', 'integer', 'min:1'],
