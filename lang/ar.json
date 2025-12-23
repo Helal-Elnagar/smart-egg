@@ -97,6 +97,8 @@
     "Role Management": "إدارة الأدوار",
     "Permission Management": "إدارة الصلاحيات",
     "Content Management": "إدارة المحتوى",
+    "cart.coupon_min_purchase_not_met": "إجمالي سلة التسوق لا يفي بالحد الأدنى المطلوب للشراء لهذا الكوبون",
+    "apis.order_rated_successfully": "تم تقييم الطلب بنجاح",
     "OTP contains 5 digits": "يجب أن يحتوي كود التفعيل علي 5 أرقام",
     "No OTP found. Please request a new OTP.": "لا يوجد رمز تحقق. يرجى طلب رمز جديد.",
     "OTP attempts exhausted. Please request a new OTP.": "لقد استنفدت محاولات التحقق. يرجى طلب رمز جديد.",
@@ -340,7 +342,8 @@
     "Model Not Found": "النموذج غير موجود",
     "Please Wait": "الرجاء الانتظار...",
     "Loading": "جاري التحميل...",
-    "Processing": "جاري المعالجة...",
+    "validation.reason_required": "حقل السبب مطلوب",
+    "Processing": "جاري التجهيز",
     "Success": "نجح",
     "Error": "خطأ",
     "Warning": "تحذير",
@@ -878,5 +881,6 @@
     "Liquid Feed": "علف سائل",
     "Meat": "لحوم",
     "Organics": "عضوي",
-    "Eggs": "بيض"
+    "Eggs": "بيض",
+    "Rating": "التقييم"
 }

@@ -10,6 +10,9 @@ use Modules\Order\App\Http\Resources\OrderDetailsResource;
 use Modules\Order\App\Http\Resources\OrderResource;
 use Modules\Order\Services\OrderService;
 
+use Modules\Dashboard\Enums\ReasonType;
+use Illuminate\Validation\Rule;
+
 class OrderController extends Controller
 {
     protected $orderService;
@@ -78,8 +81,19 @@ class OrderController extends Controller
     {
         $request->validate([
             'order_id' => 'required|exists:orders,id',
-            'reason_id' => 'nullable|exists:reasons,id',
-            'reason_notes' => 'nullable|string',
+            'reason_id' => [
+                'nullable',
+                'exists:reasons,id',
+                'required_without:reason_notes',
+                Rule::exists('reasons', 'id')->where(function ($query) {
+                    return $query->where('type', ReasonType::CANCEL->value);
+                }),
+            ],
+            'reason_notes' => 'nullable|string|required_without:reason_id',
+        ], [
+            'reason_id.required_without' => __('validation.reason_required'),
+            'reason_notes.required_without' => __('validation.reason_required'),
+            'reason_id.exists' => __('Invalid reason selected'),
         ]);
 
         $user = auth()->user();
@@ -105,8 +119,19 @@ class OrderController extends Controller
     {
         $request->validate([
             'order_id' => 'required|exists:orders,id',
-            'reason_id' => 'nullable|exists:reasons,id',
-            'reason_notes' => 'nullable|string',
+            'reason_id' => [
+                'nullable',
+                'exists:reasons,id',
+                'required_without:reason_notes',
+                Rule::exists('reasons', 'id')->where(function ($query) {
+                    return $query->where('type', ReasonType::PROBLEM->value);
+                }),
+            ],
+            'reason_notes' => 'nullable|string|required_without:reason_id',
+        ], [
+            'reason_id.required_without' => __('validation.reason_required'),
+            'reason_notes.required_without' => __('validation.reason_required'),
+            'reason_id.exists' => __('Invalid reason selected'),
         ]);
 
         $user = auth()->user();
@@ -130,13 +155,19 @@ class OrderController extends Controller
             'order_id' => 'required|exists:orders,id',
             'rate' => 'required|integer|min:1|max:5',
             'notes' => 'nullable|string',
+        ], [], [
+            'order_id' => __('Order Number'),
+            'rate' => __('Rating'),
         ]);
 
         try {
             $user = auth()->user();
             $this->orderService->rateOrder($user, $request->order_id, $request->rate, $request->notes);
+            
+            $order = $this->orderService->getUserOrder($user, $request->order_id);
+            $order->load('rate');
 
-            return Responder::success([], __('Order rated successfully'));
+            return Responder::success(new OrderDetailsResource($order), __('apis.order_rated_successfully'));
         } catch (\Exception $e) {
             return Responder::error($e->getMessage(), [], 400);
         }

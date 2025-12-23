@@ -12,6 +12,7 @@ use Modules\Stores\App\Http\Requests\Api\StoreUpdateProfileRequest;
 use Modules\Stores\App\Http\Requests\Api\StoreUpdatePasswordRequest;
 use Modules\Stores\App\Http\Resources\StoreResource;
 use Modules\Stores\App\Services\StoreService;
+use Illuminate\Support\Arr;
 
 class StoreAuthController extends Controller
 {
@@ -39,6 +40,11 @@ class StoreAuthController extends Controller
         return $this->service->login($request->validated());
     }
 
+    /**
+     * Logout store.
+     *
+     * @return JsonResponse
+     */
     public function logout(): JsonResponse
     {
         return $this->service->logout();
@@ -53,16 +59,16 @@ class StoreAuthController extends Controller
 
     public function updateProfile(StoreUpdateProfileRequest $request): JsonResponse
     {
+        $data = $request->validated();
+
         /** @var \Modules\Stores\App\Models\Store $store */
         $store = request()->user();
         $data = $request->validated();
 
-        foreach ([
-            'commercial_registration_image',
-        ] as $mediaField) {
-            unset($data[$mediaField]);
-        }
-
+      $data = Arr::except(
+        $request->validated(),
+        ['commercial_registration_image', 'profile']
+    );
         $store->update($data);
 
         return \App\Facades\Responder::success(new StoreResource($store));

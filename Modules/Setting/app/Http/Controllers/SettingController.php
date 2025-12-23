@@ -157,17 +157,107 @@ class SettingController extends Controller
         return Responder::success($paymentMethods);
     }
 
+    /**
+     * @OA\Get(
+     *      path="/api/settings/contact-info",
+     *      operationId="getContactInfo",
+     *      tags={"Settings"},
+     *      summary="Get contact information",
+     *      description="Returns contact information settings",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful operation",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="integer", example=200),
+     *              @OA\Property(property="message", type="string", example="Success"),
+     *              @OA\Property(property="data", type="object",
+     *                  @OA\Property(property="phone", type="string", example="+966 50 000 0000"),
+     *                  @OA\Property(property="whatsapp", type="string", example="+966 50 000 0000"),
+     *                  @OA\Property(property="email", type="string", example="info@example.com"),
+     *                  @OA\Property(property="support_email", type="string", example="support@example.com"),
+     *                  @OA\Property(property="address", type="string", example="Riyadh, Saudi Arabia"),
+     *                  @OA\Property(property="location", type="string", example="https://maps.google.com/?q=..."),
+     *                  @OA\Property(property="working_hours", type="string", example="9 AM - 5 PM")
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthenticated",
+     *      )
+     * )
+     */
+    public function getContactInfo()
+    {
+        $keys = [
+            'phone',
+            'whatsapp',
+            'email',
+            'support_email',
+            'address',
+            'location',
+            'working_hours',
+        ];
 
+        $data = [];
+        foreach ($keys as $key) {
+            $data[$key] = setting($key, '');
+        }
 
+        return Responder::success($data, __('apis.success'));
+    }
 
+    /**
+     * @OA\Get(
+     *      path="/api/settings/social-media",
+     *      operationId="getSocialMedia",
+     *      tags={"Settings"},
+     *      summary="Get social media links",
+     *      description="Returns social media links settings",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful operation",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="integer", example=200),
+     *              @OA\Property(property="message", type="string", example="Success"),
+     *              @OA\Property(property="data", type="object",
+     *                  @OA\Property(property="facebook", type="string", example="https://facebook.com/..."),
+     *                  @OA\Property(property="twitter", type="string", example="https://twitter.com/..."),
+     *                  @OA\Property(property="instagram", type="string", example="https://instagram.com/..."),
+     *                  @OA\Property(property="linkedin", type="string", example="https://linkedin.com/..."),
+     *                  @OA\Property(property="youtube", type="string", example="https://youtube.com/..."),
+     *                  @OA\Property(property="tiktok", type="string", example="https://tiktok.com/..."),
+     *                  @OA\Property(property="snapchat", type="string", example="https://snapchat.com/..."),
+     *                  @OA\Property(property="telegram", type="string", example="https://t.me/...")
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthenticated",
+     *      )
+     * )
+     */
+    public function getSocialMedia()
+    {
+        $keys = [
+            'facebook',
+            'twitter',
+            'instagram',
+            'linkedin',
+            'youtube',
+            'tiktok',
+            'snapchat',
+            'telegram',
+        ];
 
+        $data = [];
+        foreach ($keys as $key) {
+            $data[$key] = setting($key, '');
+        }
 
-
-
-
-
-
-
-
-
+        return Responder::success($data, __('apis.success'));
+    }
 }

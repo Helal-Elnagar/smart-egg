@@ -105,6 +105,7 @@ class OrderService
                 $shippingFee = $cart->delivery_fee ?? (float) setting('fees_fixed_shipping_fee', 0);
 
                 // Calculate commission on subtotal
+                $commissionAmount = round(($subtotal * $commissionPercent) / 100, 2);
 
                 // Calculate total including extra fees
                 $payableBeforeWallet = $subtotal + $vatAmount - $discount + $shippingFee + $purchaseFee + $financialOpsFee + $commissionAmount;
@@ -265,16 +266,84 @@ class OrderService
         return $order;
     }
 
-    public function resolveOrderRequest(Order $order, string $action): Order
+    public function resolveOrderRequest(Order $order, string $action, ?float $refundAmount = null): Order
     {
         if ($action === 'accept') {
-            $order->update([
-                'status' => OrderStatus::CANCELLED->value,
-            ]);
+            if ($refundAmount === null) {
+                throw new \Exception(__('Refund amount is required'));
+            }
+
+            \Illuminate\Support\Facades\DB::transaction(function () use ($order, $refundAmount) {
+                $order->update([
+                    'status' => OrderStatus::CANCELLED->value,
+                ]);
+
+                $walletService = app(WalletService::class);
+
+                // Credit User
+                $walletService->deposit(
+                    $order->user,
+                    $refundAmount,
+                    __('Refund for order #:number', ['number' => $order->order_number])
+                );
+
+                // Debit Supplier (if exists)
+                $supplier = null;
+                // Check items for supplier
+                foreach ($order->orderItems as $item) {
+                    // Need to load relationship if not loaded?
+                    // productVariant is likely loaded or lazy loaded.
+                    $variant = $item->productVariant;
+                    if ($variant && $variant->supplier_id) {
+                        $supplier = \Modules\Supplier\Models\Supplier::find($variant->supplier_id);
+                        if ($supplier) {
+                            break;
+                        }
+                    }
+                }
+
+                if ($supplier) {
+                        $walletService->withdraw(
+                            $supplier,
+                            $refundAmount,
+                            __('Refund deduction for order #:number', ['number' => $order->order_number])
+                        );
+                    }
+
+                    // Log Custom Activity for Audit Trail
+                    activity()
+                        ->performedOn($order)
+                        ->causedBy(auth()->user() ?? auth('dashboard')->user())
+                        ->withProperties([
+                            'action' => 'accept_cancel_request',
+                            'refund_amount' => $refundAmount,
+                            'order_number' => $order->order_number,
+                            'currency' => 'SAR' // Assuming default currency
+                        ])
+                        ->log('Order cancellation request accepted with refund');
+                });
+
+                // Notify User
+            $this->notificationService->notifyOrderStatusChange($order, OrderStatus::CANCELLED->value);
+
         } elseif ($action === 'reject') {
+            $newStatus = $order->previous_status ?? OrderStatus::PENDING->value;
             $order->update([
-                'status' => $order->previous_status ?? OrderStatus::PENDING->value,
+                'status' => $newStatus,
             ]);
+
+            // Log Custom Activity for Audit Trail
+            activity()
+                ->performedOn($order)
+                ->causedBy(auth()->user() ?? auth('dashboard')->user())
+                ->withProperties([
+                    'action' => 'reject_cancel_request',
+                    'order_number' => $order->order_number
+                ])
+                ->log('Order cancellation request rejected');
+
+            // Notify User
+            $this->notificationService->notifyOrderStatusChange($order, $newStatus);
         }
 
         return $order;
