@@ -2,16 +2,17 @@
 
 namespace Modules\Stores\App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
+use Modules\Stores\App\Services\StoreService;
+use Modules\Stores\App\Http\Resources\StoreResource;
 use Modules\Stores\App\Http\Requests\Api\StoreLoginRequest;
 use Modules\Stores\App\Http\Requests\Api\StoreRegisterRequest;
 use Modules\Stores\App\Http\Requests\Api\StoreResendOtpRequest;
+use Modules\Stores\App\Http\Requests\Api\StoreVerifyOtpRequest;
 use Modules\Stores\App\Http\Requests\Api\StoreUpdateProfileRequest;
 use Modules\Stores\App\Http\Requests\Api\StoreUpdatePasswordRequest;
-use Modules\Stores\App\Http\Resources\StoreResource;
-use Modules\Stores\App\Services\StoreService;
 
 class StoreAuthController extends Controller
 {
