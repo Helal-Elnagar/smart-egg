@@ -100,7 +100,7 @@ class DashboardController extends Controller
                 foreach ($submittedFirebaseKeys as $key) {
                     unset($data[$key]);
                 }
-                noty()->warning(__('You do not have permission to modify Firebase settings'));
+                // noty()->warning(__('You do not have permission to modify Firebase settings'));
             }
         // }
 
