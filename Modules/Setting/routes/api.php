@@ -19,6 +19,8 @@ Route::group(['middleware' => ['OptionalSanctumMiddleware']], function () {
     Route::delete('notifications', [SettingController::class,       'deleteNotifications']);
     Route::delete('notification/{notification_id}', [SettingController::class, 'deleteNotificationById']);
     Route::get('banners', [SettingController::class, 'banners']);
+    Route::get('reasons', [SettingController::class, 'reasons']);
+    Route::get('payment-methods',[SettingController::class, 'paymentMethods']);
 
 });
 
@@ -29,3 +31,4 @@ Route::middleware(['auth:sanctum'])->group(function () {
 Route::get('region', [CitiesController::class, 'Region']);
 Route::get('cities', [CitiesController::class, 'Cities']);
 Route::get('district', [CitiesController::class, 'District']);
+

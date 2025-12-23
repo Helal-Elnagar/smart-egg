@@ -87,15 +87,41 @@ class OrderService
                 $data['order_number'] = $this->generateOrderNumber();
             }
 
+            // Define fees settings
+            $purchaseFee = (float) setting('fees_purchase_fee', 0);
+            $financialOpsFee = (float) setting('fees_financial_operations_fee', 0);
+            $commissionPercent = (float) setting('fees_supplier_commission_percent', 0);
+            $minOrder = (float) setting('fees_minimum_order', 0);
+            $minAdjust = 0.0;
+
             if ($useCartTotals) {
                 $subtotal = $cart->subtotal;
                 $vatAmount = $cart->vat_amount;
                 $discount = $cart->discount;
                 $walletDeduction = $cart->wallet_deduction;
-                $total = $cart->total;
                 $data['coupon_id'] = $cart->coupon_id;
+
+                // Use cart delivery fee
+                $shippingFee = $cart->delivery_fee ?? (float) setting('fees_fixed_shipping_fee', 0);
+
+                // Calculate commission on subtotal
+
+                // Calculate total including extra fees
+                $payableBeforeWallet = $subtotal + $vatAmount - $discount + $shippingFee + $purchaseFee + $financialOpsFee + $commissionAmount;
+
+                // Re-validate wallet deduction if total increased
+                if ($walletDeduction > $payableBeforeWallet) {
+                    $walletDeduction = $payableBeforeWallet;
+                }
+
+                $total = $payableBeforeWallet - $walletDeduction;
+
+                if ($minOrder > 0 && $total < $minOrder) {
+                    $minAdjust = round($minOrder - $total, 2);
+                    $total = $minOrder;
+                }
             } else {
-                // Calculate order totals
+                // Calculate order totals manually
                 $subtotal = $this->calculateSubtotal($orderItems);
                 $vatAmount = $this->calculateVAT($subtotal);
                 $discount = $this->calculateDiscount($subtotal, $data['coupon_id'] ?? null);
@@ -104,9 +130,6 @@ class OrderService
                 $walletDeduction = (float) ($data['wallet_deduction'] ?? 0);
 
                 $shippingFee = (float) setting('fees_fixed_shipping_fee', 0);
-                $purchaseFee = (float) setting('fees_purchase_fee', 0);
-                $financialOpsFee = (float) setting('fees_financial_operations_fee', 0);
-                $commissionPercent = (float) setting('fees_supplier_commission_percent', 0);
                 $commissionAmount = round(($subtotal * $commissionPercent) / 100, 2);
 
                 $payableBeforeWallet = $subtotal + $vatAmount - $discount + $shippingFee + $purchaseFee + $financialOpsFee + $commissionAmount;
@@ -115,8 +138,7 @@ class OrderService
                 }
 
                 $total = $payableBeforeWallet - $walletDeduction;
-                $minOrder = (float) setting('fees_minimum_order', 0);
-                $minAdjust = 0.0;
+
                 if ($minOrder > 0 && $total < $minOrder) {
                     $minAdjust = round($minOrder - $total, 2);
                     $total = $minOrder;
@@ -129,11 +151,10 @@ class OrderService
             $data['discount'] = $discount;
             $data['total'] = $total;
             $data['wallet_deduction'] = $walletDeduction;
-            $data['shipping_price'] = $shippingFee ?? (float) ($data['shipping_price'] ?? 0);
-            $data['purchase_fee'] = $purchaseFee ?? (float) ($data['purchase_fee'] ?? 0);
-            $data['financial_operations_fee'] = $financialOpsFee ?? (float) ($data['financial_operations_fee'] ?? 0);
-            $data['platform_commission'] = $commissionAmount ?? (float) ($data['platform_commission'] ?? 0);
-            $data['minimum_order_adjustment'] = $minAdjust ?? 0.0;
+            $data['shipping_price'] = $shippingFee;
+            $data['purchase_fee'] = $purchaseFee;
+            $data['financial_operations_fee'] = $financialOpsFee;
+            $data['minimum_order_adjustment'] = $minAdjust;
 
             // Set default status if not provided
             if (empty($data['status'])) {

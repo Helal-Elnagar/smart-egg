@@ -8,5 +8,7 @@
   "Hello :name": "Hello :name"
   ,
   "Your account has been activated": "Your account has been activated",
-  "Your account has been deactivated": "Your account has been deactivated"
+  "Your account has been deactivated": "Your account has been deactivated",
+  "incorrect_old_pass": "The current password is incorrect",
+  "same_password": "The new password must be different from the current password"
 }

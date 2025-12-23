@@ -20,6 +20,7 @@ class Cart extends Model
         'subtotal',
         'discount',
         'wallet_deduction',
+        'delivery_fee',
         'total',
     ];
 
@@ -28,6 +29,7 @@ class Cart extends Model
         'subtotal' => 'decimal:2',
         'discount' => 'decimal:2',
         'wallet_deduction' => 'decimal:2',
+        'delivery_fee' => 'decimal:2',
         'total' => 'decimal:2',
     ];
 
@@ -65,9 +67,12 @@ class Cart extends Model
         $vatAmount = $subtotal * 0.15;
         $this->vat_amount = $vatAmount;
 
+        // Delivery fee from settings
+        $this->delivery_fee = (float) setting('fees_fixed_shipping_fee', 0);
+
         // Calculate total with wallet deduction
         $walletDeduction = (float) ($this->wallet_deduction ?? 0);
-        $payable = $subtotal - $discount + $vatAmount;
+        $payable = $subtotal - $discount + $vatAmount + (float) ($this->delivery_fee ?? 0);
         if ($walletDeduction > $payable) {
             $walletDeduction = $payable;
         }

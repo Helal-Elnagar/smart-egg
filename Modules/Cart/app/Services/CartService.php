@@ -26,6 +26,7 @@ class CartService
                 'subtotal' => 0,
                 'discount' => 0,
                 'vat_amount' => 0,
+                'delivery_fee' => (float) setting('fees_fixed_shipping_fee', 0),
                 'total' => 0,
             ]
         );
@@ -48,6 +49,9 @@ class CartService
         if (! $cart) {
             return null;
         }
+
+        // Keep delivery fee and totals in sync with settings
+        $this->recalculateCartTotals($cart);
 
         return $cart->load(['cartItems.product', 'cartItems.productVariant.variant', 'cartItems.productVariant.product', 'coupon', 'user.addresses']);
     }
@@ -272,8 +276,12 @@ class CartService
         $vatAmount = $this->calculateVAT($subtotal); // VAT on subtotal before discount
         $cart->vat_amount = $vatAmount;
 
+        // Delivery fee from settings
+        $deliveryFee = (float) setting('fees_fixed_shipping_fee', 0);
+        $cart->delivery_fee = $deliveryFee;
+
         // Calculate final total minus wallet deduction
-        $payable = $subtotal - $discount + $vatAmount;
+        $payable = $subtotal - $discount + $vatAmount + $deliveryFee;
 
         // Re-validate wallet deduction
         $walletDeduction = (float) ($cart->wallet_deduction ?? 0);
@@ -393,7 +401,7 @@ class CartService
         }
 
         $this->recalculateCartTotals($cart);
-        $payable = (float) ($cart->subtotal - $cart->discount + $cart->vat_amount);
+        $payable = (float) ($cart->subtotal - $cart->discount + $cart->vat_amount + ($cart->delivery_fee ?? 0));
 
         $maxDeductible = max(0.0, min($available, $payable));
         $deduction = min($amount, $maxDeductible);
