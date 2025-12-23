@@ -4,11 +4,14 @@ namespace Modules\Organiztion\App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Hash;
+
 use Modules\Organiztion\App\Http\Requests\Api\OrganizationLoginRequest;
 use Modules\Organiztion\App\Http\Requests\Api\OrganizationRegisterRequest;
 use Modules\Organiztion\App\Http\Requests\Api\OrganizationResendOtpRequest;
 use Modules\Organiztion\App\Http\Requests\Api\OrganizationUpdateProfileRequest;
 use Modules\Organiztion\App\Http\Requests\Api\OrganizationVerifyOtpRequest;
+use Modules\Organiztion\App\Http\Requests\Api\UpdatePasswordRequest;
 use Modules\Organiztion\App\Http\Resources\OrganizationResource;
 use Modules\Organiztion\App\Services\OrganizationService;
 
@@ -90,4 +93,16 @@ class OrganizationAuthController extends Controller
 
         return \App\Facades\Responder::success(new OrganizationResource($org));
     }
+
+public function updatePassword(UpdatePasswordRequest $request)
+{
+    $user = auth()->user();
+
+    $user->update([
+        'password' => Hash::make($request->password),
+    ]);
+
+     return \App\Facades\Responder::success([], ['message' => __('apis.updated')]);
+
+}
 }

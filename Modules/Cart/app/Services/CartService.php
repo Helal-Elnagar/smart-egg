@@ -26,6 +26,7 @@ class CartService
                 'subtotal' => 0,
                 'discount' => 0,
                 'vat_amount' => 0,
+                'delivery_fee' => (float) setting('fees_fixed_shipping_fee', 0),
                 'total' => 0,
             ]
         );
@@ -48,6 +49,9 @@ class CartService
         if (! $cart) {
             return null;
         }
+
+        // Keep delivery fee and totals in sync with settings
+        $this->recalculateCartTotals($cart);
 
         return $cart->load(['cartItems.product', 'cartItems.productVariant.variant', 'cartItems.productVariant.product', 'coupon', 'user.addresses']);
     }
@@ -95,6 +99,29 @@ class CartService
             // Create new cart item
             $this->createCartItem($cart, $product, $variant, $quantity);
         }
+
+        return $cart->fresh(['cartItems.product', 'cartItems.productVariant', 'coupon']);
+    }
+
+    /**
+     * Update item in cart by variant ID
+     */
+    public function updateItemInCart($user, int $cartId, int $productVariantId, int $quantity): Cart
+    {
+        $cart = Cart::where('id', $cartId)
+            ->where('user_id', $user->id)
+            ->where('user_type', get_class($user))
+            ->firstOrFail();
+
+        $cartItem = CartItem::where('cart_id', $cart->id)
+            ->where('product_variant_id', $productVariantId)
+            ->first();
+
+        if (! $cartItem) {
+            throw new \Exception(__('cart.item_not_found'));
+        }
+
+        $this->updateCartItemQuantity($cartItem, $quantity, $cartItem->price);
 
         return $cart->fresh(['cartItems.product', 'cartItems.productVariant', 'coupon']);
     }
@@ -249,8 +276,12 @@ class CartService
         $vatAmount = $this->calculateVAT($subtotal); // VAT on subtotal before discount
         $cart->vat_amount = $vatAmount;
 
+        // Delivery fee from settings
+        $deliveryFee = (float) setting('fees_fixed_shipping_fee', 0);
+        $cart->delivery_fee = $deliveryFee;
+
         // Calculate final total minus wallet deduction
-        $payable = $subtotal - $discount + $vatAmount;
+        $payable = $subtotal - $discount + $vatAmount + $deliveryFee;
 
         // Re-validate wallet deduction
         $walletDeduction = (float) ($cart->wallet_deduction ?? 0);
@@ -370,7 +401,7 @@ class CartService
         }
 
         $this->recalculateCartTotals($cart);
-        $payable = (float) ($cart->subtotal - $cart->discount + $cart->vat_amount);
+        $payable = (float) ($cart->subtotal - $cart->discount + $cart->vat_amount + ($cart->delivery_fee ?? 0));
 
         $maxDeductible = max(0.0, min($available, $payable));
         $deduction = min($amount, $maxDeductible);

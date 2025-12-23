@@ -10,7 +10,7 @@ class Like extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['type', 'likeable_id', 'likeable_type'];
+    protected $fillable = ['type', 'likeable_id', 'likeable_type', 'blog_id'];
 
     public function likeable()
     {

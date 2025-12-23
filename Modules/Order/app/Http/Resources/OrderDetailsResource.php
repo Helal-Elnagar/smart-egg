@@ -23,10 +23,7 @@ class OrderDetailsResource extends JsonResource
                 'email' => $this->user->email,
                 'phone' => $this->user->phone,
             ],
-            // 'delivery'     => $this->delivery ? [
-            //     'id'   => $this->delivery->id,
-            //     'name' => $this->delivery->name,
-            // ] : null,
+          
             'coupon' => $this->coupon ? [
                 'id' => $this->coupon->id,
                 'code' => $this->coupon->code,

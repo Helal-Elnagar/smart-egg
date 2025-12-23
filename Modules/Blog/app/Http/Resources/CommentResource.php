@@ -17,7 +17,7 @@ class CommentResource extends JsonResource
                 return [
                     'id' => $this->commentable->id,
                     'name' => $this->commentable->full_name,
-                    'image' => $this->commentable->getFirstMediaUrl('profile') ?: null,
+                    'image' => $this->commentable->getFirstMediaUrl('profile') ?: asset('dashboard-assets/images/logo.svg'),
 
                 ];
             }),

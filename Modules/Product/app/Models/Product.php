@@ -11,10 +11,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\MediaLibrary\HasMedia;
+use Spatie\Translatable\HasTranslations;
 
 class Product extends Model implements HasMedia
 {
-    use HasAutoMedia, HasFactory, LogsLocalizedActivity, Searchable, SoftDeletes;
+    use HasAutoMedia, HasFactory, LogsLocalizedActivity, Searchable, SoftDeletes, HasTranslations;
+
+    public $translatable = [ 'description'];
 
     /**
      * The attributes that are mass assignable.

@@ -17,6 +17,7 @@ class BlogStoreRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'is_active' => ['nullable', 'boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpg,png,gif', 'max:5120'],
         ];
     }
 
