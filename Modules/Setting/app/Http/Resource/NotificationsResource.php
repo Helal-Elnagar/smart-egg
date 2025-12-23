@@ -17,15 +17,21 @@ class NotificationsResource extends JsonResource
         $notificationType = $this->data['type'] ?? 'unknown';
         $orderType = $this->resolveOrderType($this->data);
 
+        $orderId = $this->data['order_id'] ?? $this->data['data']['order_id'] ?? null;
+
+        // Determine type_label based on order_id presence
+        $hasOrderId = !empty($orderId);
+        $typeLabel = $hasOrderId ? __('apis.order') : __('apis.administration');
+
         return [
             'id' => $this->id,
             'type' => $notificationType,
-            'type_label' => __('apis.'.$notificationType),
+            'type_label' => $typeLabel,
             'title' => $title,
             'body' => $body,
             'is_read' => $this->read_at !== null,
             'created_at' => $this->created_at->diffForHumans(),
-            'order_id' => $this->data['order_id'] ?? null,
+            'order_id' => $orderId,
             'order_type' => $orderType,
         ];
     }

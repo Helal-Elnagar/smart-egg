@@ -24,7 +24,11 @@ class PushNotificationMessage extends Notification
 
     public function via(object $notifiable): array
     {
-        $channels = ['database'];
+        $channels = [];
+
+        if ($notifiable instanceof \Illuminate\Database\Eloquent\Model) {
+            $channels[] = 'database';
+        }
 
         if ($this->shouldSendToFirebase($notifiable)) {
             $channels[] = FirebaseChannel::class;

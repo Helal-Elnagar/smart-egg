@@ -40,10 +40,42 @@ class CouponController extends Controller
      */
     public function store(StoreRequest $request)
     {
-        Coupon::create($request->validated());
-        noty()->success(__('Coupon Created Successfully'));
+        try {
+            $coupon = Coupon::create($request->validated());
 
-        return to_route('coupon.coupons.index');
+            try {
+                app(\Modules\Order\App\Services\OrderNotificationService::class)->notifyNewCoupon($coupon);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('Failed to send new coupon notification: '.$e->getMessage());
+            }
+
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'status' => true,
+                    'message' => __('Coupon Created Successfully'),
+                    'data' => $coupon,
+                    'timestamp' => now()->toIso8601String(),
+                ], 201);
+            }
+
+            noty()->success(__('Coupon Created Successfully'));
+
+            return to_route('coupon.coupons.index');
+
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Coupon creation failed: '.$e->getMessage());
+
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => __('Failed to create coupon'),
+                    'error' => $e->getMessage(),
+                ], 500);
+            }
+
+            noty()->error(__('Failed to create coupon'));
+            return back()->withInput();
+        }
     }
 
     /**

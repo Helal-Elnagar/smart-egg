@@ -156,4 +156,100 @@ class OrderNotificationService
             ]);
         }
     }
+
+
+    protected function notifyStores(
+    string $titleKey,
+    string $messageKey,
+    array $replacements = [],
+    string $type = 'general',
+    array $additionalData = []
+): void {
+    try {
+        $stores = Store::where('is_active', true)->get();
+
+        if ($stores->isEmpty()) {
+            Log::warning('No active stores to notify');
+            return;
+        }
+
+        $titleEn = __($titleKey, $replacements, 'en');
+        $titleAr = __($titleKey, $replacements, 'ar');
+        $messageEn = __($messageKey, $replacements, 'en');
+        $messageAr = __($messageKey, $replacements, 'ar');
+
+        Notification::send($stores, new PushNotificationMessage(
+            titleAr: $titleAr,
+            titleEn: $titleEn,
+            messageAr: $messageAr,
+            messageEn: $messageEn,
+            type: $type,
+            additionalData: $additionalData
+        ));
+
+    } catch (\Throwable $e) {
+        Log::error('Failed to notify stores', [
+            'error' => $e->getMessage(),
+            'type' => $type,
+        ]);
+    }
+}
+    public function notifyOrderRequestResolution(Order $order, string $action): void
+    {
+        $user = $order->user;
+        if (! $user) {
+            return;
+        }
+
+        $isApproved = $action === 'accept';
+        $titleKey = $isApproved ? 'notifications.order_cancellation_approved_title' : 'notifications.order_cancellation_rejected_title';
+        $messageKey = $isApproved ? 'notifications.order_cancellation_approved_message' : 'notifications.order_cancellation_rejected_message';
+        $type = $isApproved ? 'order_cancellation_approved' : 'order_cancellation_rejected';
+
+        // Resolve title
+        $titleEn = __($titleKey, [], 'en');
+        $titleAr = __($titleKey, [], 'ar');
+
+        // Resolve message with replacement
+        $messageEn = __($messageKey, ['order_id' => $order->id], 'en');
+        $messageAr = __($messageKey, ['order_id' => $order->id], 'ar');
+
+        try {
+            $tokens = $user->deviceTokens->pluck('token')->filter()->unique()->values()->all();
+
+            $user->notify(new PushNotificationMessage(
+                titleAr: $titleAr,
+                titleEn: $titleEn,
+                messageAr: $messageAr,
+                messageEn: $messageEn,
+                to: null,
+                tokens: $tokens,
+                type: $type,
+                additionalData: ['order_id' => $order->id, 'id' => $order->id]
+            ));
+        } catch (\Exception $e) {
+            Log::error("Failed to send order resolution notification: {$e->getMessage()}");
+        }
+    }
+
+public function notifyNewCoupon(\Modules\Coupon\Models\Coupon $coupon): void
+{
+    $this->notifyStores(
+        'notifications.new_coupon_title',
+        'notifications.new_coupon_message',
+        [
+            'code' => $coupon->code,
+            'discount' => $coupon->discount_value,
+        ],
+        'new_coupon',
+        [
+            'coupon_id' => $coupon->id,
+            'code' => $coupon->code,
+            'discount_value' => $coupon->discount_value,
+        ]
+    );
+}
+
+
+
 }

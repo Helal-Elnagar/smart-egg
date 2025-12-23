@@ -23,4 +23,10 @@ return [
     'status_request_cancel' => 'Cancellation Requested',
     'status_cancelled' => 'Cancelled',
     'status_delivered' => 'Delivered',
+    'order_cancellation_approved_title' => 'Order Cancellation Approved',
+    'order_cancellation_approved_message' => 'Your cancellation request for order #:order_id has been approved.',
+    'order_cancellation_rejected_title' => 'Order Cancellation Rejected',
+    'order_cancellation_rejected_message' => 'Your cancellation request for order #:order_id has been rejected.',
+    'new_coupon_title' => 'New Coupon Available!',
+    'new_coupon_message' => 'Use code :code to get :discount discount.',
 ];

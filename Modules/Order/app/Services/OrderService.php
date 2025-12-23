@@ -324,7 +324,7 @@ class OrderService
                 });
 
                 // Notify User
-            $this->notificationService->notifyOrderStatusChange($order, OrderStatus::CANCELLED->value);
+            $this->notificationService->notifyOrderRequestResolution($order, 'accept');
 
         } elseif ($action === 'reject') {
             $newStatus = $order->previous_status ?? OrderStatus::PENDING->value;
@@ -343,7 +343,7 @@ class OrderService
                 ->log('Order cancellation request rejected');
 
             // Notify User
-            $this->notificationService->notifyOrderStatusChange($order, $newStatus);
+            $this->notificationService->notifyOrderRequestResolution($order, 'reject');
         }
 
         return $order;

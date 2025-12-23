@@ -26,6 +26,15 @@ class ContactUsController extends Controller
     }
 
     /**
+     * Display the specified resource.
+     */
+    public function show($id)
+    {
+        $item = ContactUs::with(['user', 'city'])->findOrFail($id);
+        return view('dashboard::contactus.show', compact('item'));
+    }
+
+    /**
      * Remove the specified resource from storage.
      */
     public function destroy($id)

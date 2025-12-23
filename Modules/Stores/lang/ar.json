@@ -22,6 +22,8 @@
   "Your store account has been rejected": "تم رفض حساب المتجر الخاص بك",
   "We are pleased to inform you that your store account has been approved by the administration.": "يسعدنا إبلاغك بأنه تمت الموافقة على حساب المتجر الخاص بك من قبل الإدارة.",
   "We regret to inform you that your store account has been rejected by the administration.": "نأسف لإبلاغك بأنه تم رفض حساب المتجر الخاص بك من قبل الإدارة.",
+  "Your account has been rejected by the administration.": "الحساب مرفوض من قبل الإدارة",
+  "Input data does not match our records": "البيانات المدخلة غير متطابقة مع البيانات المسجلة لدينا",
   "Rejection Reason: :reason": "سبب الرفض: :reason",
   "If you have any questions, please reply to this email.": "إذا كانت لديك أي أسئلة، يرجى الرد على هذه الرسالة.",
   "Hello :name": "مرحباً :name"
