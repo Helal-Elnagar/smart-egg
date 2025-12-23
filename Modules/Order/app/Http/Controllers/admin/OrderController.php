@@ -147,6 +147,7 @@ class OrderController extends Controller
     {
         $request->validate([
             'action' => 'required|in:accept,reject',
+            'refund_amount' => 'required_if:action,accept|numeric|min:0',
         ]);
 
         $order = Order::findOrFail($id);
@@ -156,7 +157,19 @@ class OrderController extends Controller
             return response()->json(['message' => __('Invalid order status for resolution')], 400);
         }
 
-        app(\Modules\Order\Services\OrderService::class)->resolveOrderRequest($order, $request->action);
+        if ($request->action === 'accept' && $request->refund_amount > $order->total) {
+            return response()->json(['message' => __('Refund amount cannot be greater than order total')], 422);
+        }
+
+        try {
+            app(\Modules\Order\Services\OrderService::class)->resolveOrderRequest(
+                $order,
+                $request->action,
+                $request->refund_amount
+            );
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
 
         return response()->json([
             'message' => __('Request resolved successfully'),

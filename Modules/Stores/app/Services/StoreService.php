@@ -106,9 +106,17 @@ class StoreService
 
     public function logout(): JsonResponse
     {
-        request()->user()->currentAccessToken()->delete();
+        try {
+            /** @var \Laravel\Sanctum\PersonalAccessToken $token */
+            $token = request()->user()->currentAccessToken();
+            if ($token) {
+                $token->delete();
+            }
 
-        return Responder::success(__('Logged out successfully'));
+            return Responder::success(__('Logged out successfully'));
+        } catch (\Exception $e) {
+            return Responder::error(__('Error during logout'), [], 500);
+        }
     }
 
     public function updateStatus(int $id, string $status): bool

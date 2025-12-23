@@ -18,6 +18,8 @@ class StoreUpdateProfileRequest extends BasicRequest
             'account_type' => ['sometimes', 'in:grocery,poultry_shop,supermarket'],
             'commercial_registration_number' => ['sometimes', 'string', 'max:255'],
             'commercial_registration_image' => ['sometimes', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'profile' => ['sometimes', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+
             'registration_issue_date' => ['sometimes', 'date'],
             'registration_expiry_date' => ['sometimes', 'date', 'after:registration_issue_date'],
             'tax_number' => ['sometimes', 'string', 'max:255'],
