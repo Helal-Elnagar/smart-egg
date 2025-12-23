@@ -507,7 +507,7 @@
             </div>
 
             <!-- Firebase Tab -->
-            @if(config('firebase.show_settings_in_dashboard'))
+            {{-- @if(config('firebase.show_settings_in_dashboard')) --}}
             <div class="tab-pane fade" id="firebase" role="tabpanel">
                 <!-- Firebase Settings -->
                 <div class="card mb-4">
@@ -623,7 +623,7 @@
             </div>
                 </div>
         </div>
-            @endif
+            {{-- @endif --}}
             <!-- End Firebase Tab -->
 
             <!-- System Tab -->
