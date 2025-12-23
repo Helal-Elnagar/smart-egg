@@ -7,9 +7,8 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class PushNotificationMessage extends Notification implements ShouldQueue
+class PushNotificationMessage extends Notification
 {
-    use Queueable;
 
     public function __construct(
         public string $titleAr,
@@ -21,12 +20,44 @@ class PushNotificationMessage extends Notification implements ShouldQueue
         public ?string $type = null,
         public array $additionalData = []
     ) {
-        $this->onQueue('notifications');
-    }
+   }
 
     public function via(object $notifiable): array
     {
-        return [FirebaseChannel::class, 'database'];
+        $channels = ['database'];
+
+        if ($this->shouldSendToFirebase($notifiable)) {
+            $channels[] = FirebaseChannel::class;
+        }
+
+        return $channels;
+    }
+
+    protected function shouldSendToFirebase(object $notifiable): bool
+    {
+        if (! empty($this->tokens)) {
+            return true;
+        }
+
+        if (! is_null($this->to)) {
+            return true;
+        }
+
+        if (method_exists($notifiable, 'deviceTokens')) {
+            if ($notifiable instanceof \Illuminate\Database\Eloquent\Model && $notifiable->relationLoaded('deviceTokens')) {
+                return $notifiable->deviceTokens->isNotEmpty();
+            }
+
+            return $notifiable->deviceTokens()->exists();
+        }
+
+        if (class_exists(\App\Models\DeviceToken::class)) {
+            return \App\Models\DeviceToken::where('tokenable_type', get_class($notifiable))
+                ->where('tokenable_id', $notifiable->id)
+                ->exists();
+        }
+
+        return false;
     }
 
     public function toFirebase(object $notifiable): array

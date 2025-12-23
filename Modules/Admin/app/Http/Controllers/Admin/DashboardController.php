@@ -94,15 +94,15 @@ class DashboardController extends Controller
             'firebase_vapid_key',
             'firebase_service_account_json',
         ];
-        if (! config('firebase.show_settings_in_dashboard')) {
+        // if (! config('firebase.show_settings_in_dashboard')) {
             $submittedFirebaseKeys = array_intersect(array_keys($data), $firebaseKeys);
             if (! empty($submittedFirebaseKeys)) {
                 foreach ($submittedFirebaseKeys as $key) {
                     unset($data[$key]);
                 }
-                noty()->warning(__('You do not have permission to modify Firebase settings'));
+                // noty()->warning(__('You do not have permission to modify Firebase settings'));
             }
-        }
+        // }
 
         if (request()->has('logo') || request()->has('favicon') || request()->has('footer_logo') || request()->has('login_background')) {
             $fileFields = ['logo', 'favicon', 'footer_logo', 'login_background'];

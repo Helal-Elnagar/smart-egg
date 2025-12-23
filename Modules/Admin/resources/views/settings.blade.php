@@ -54,14 +54,14 @@
                         معلومات الشركة
                     </button>
                 </li>
-                @if(config('firebase.show_settings_in_dashboard'))
+                {{-- @if(config('firebase.show_settings_in_dashboard')) --}}
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="firebase-tab" data-bs-toggle="tab" data-bs-target="#firebase" type="button" role="tab">
                         <i class="bi bi-bell me-2"></i>
                         Firebase
                     </button>
                 </li>
-                @endif
+                {{-- @endif --}}
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="system-tab" data-bs-toggle="tab" data-bs-target="#system" type="button" role="tab">
                         <i class="bi bi-sliders me-2"></i>
@@ -507,7 +507,7 @@
             </div>
 
             <!-- Firebase Tab -->
-            @if(config('firebase.show_settings_in_dashboard'))
+            {{-- @if(config('firebase.show_settings_in_dashboard')) --}}
             <div class="tab-pane fade" id="firebase" role="tabpanel">
                 <!-- Firebase Settings -->
                 <div class="card mb-4">
@@ -623,7 +623,7 @@
             </div>
                 </div>
         </div>
-            @endif
+            {{-- @endif --}}
             <!-- End Firebase Tab -->
 
             <!-- System Tab -->

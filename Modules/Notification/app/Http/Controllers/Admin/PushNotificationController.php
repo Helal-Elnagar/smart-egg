@@ -33,10 +33,8 @@ class PushNotificationController extends Controller
             $users = Supplier::with('deviceTokens')->get();
         }
 
-        $users = $users->filter(fn ($user) => $user->deviceTokens->isNotEmpty());
-
         if ($users->isEmpty()) {
-            noty()->warning(__('No users with FCM tokens found for selected audience'));
+            noty()->warning(__('No users found for selected audience'));
 
             return redirect()->route('dashboard.push.create');
         }
@@ -45,22 +43,20 @@ class PushNotificationController extends Controller
         foreach ($users as $user) {
             $userTokens = $user->deviceTokens->pluck('token')->filter()->unique()->values()->all();
 
-            if (! empty($userTokens)) {
-                $user->notify(new PushNotificationMessage(
-                    titleAr: $data['title_ar'],
-                    titleEn: $data['title_en'],
-                    messageAr: $data['message_ar'],
-                    messageEn: $data['message_en'],
-                    to: null,
-                    tokens: $userTokens,
-                    type: 'push_notification',
-                    additionalData: [
-                        'audience' => $audience,
-                        'sent_from' => 'dashboard',
-                    ]
-                ));
-                $sentCount++;
-            }
+            $user->notify(new PushNotificationMessage(
+                titleAr: $data['title_ar'],
+                titleEn: $data['title_en'],
+                messageAr: $data['message_ar'],
+                messageEn: $data['message_en'],
+                to: null,
+                tokens: $userTokens,
+                type: 'push_notification',
+                additionalData: [
+                    'audience' => $audience,
+                    'sent_from' => 'dashboard',
+                ]
+            ));
+            $sentCount++;
         }
 
         noty()->success(__('Notification sent to :count users', ['count' => $sentCount]));
