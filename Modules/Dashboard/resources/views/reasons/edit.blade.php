@@ -21,7 +21,7 @@
                     <div class="col-md-6">
                         <label class="form-label">{{ __('Name (Arabic)') }} <span class="text-danger">*</span></label>
                         <input type="text" name="name[ar]" class="form-control @error('name.ar') is-invalid @enderror"
-                            placeholder="{{ __('Name (Arabic)') }}" value="{{ old('name.ar', $item->name['ar'] ?? '') }}" required>
+                            placeholder="{{ __('Name (Arabic)') }}" value="{{ old('name.ar', $item->getTranslation('name', 'ar')) }}" required>
                         @error('name.ar')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -29,7 +29,7 @@
                     <div class="col-md-6">
                         <label class="form-label">{{ __('Name (English)') }} <span class="text-danger">*</span></label>
                         <input type="text" name="name[en]" class="form-control @error('name.en') is-invalid @enderror"
-                            placeholder="{{ __('Name (English)') }}" value="{{ old('name.en', $item->name['en'] ?? '') }}" required>
+                            placeholder="{{ __('Name (English)') }}" value="{{ old('name.en', $item->getTranslation('name', 'en')) }}" required>
                         @error('name.en')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
