@@ -59,7 +59,7 @@ class OrderDetailsResource extends JsonResource
             'vat_amount' => (float) $this->vat_amount,
             'total_after_vat' => (float) ($this->subtotal - $this->discount + $this->vat_amount),
             'wallet_deduction' => (float) $this->wallet_deduction,
-            'total_due' => (float) $this->total,
+            'total_due' => (float) (setting('fees_minimum_order', 0)),
             'total' => (float) $this->total, // Keeping original field for backward compatibility
             'paid_at' => $this->paid_at?->format('Y-m-d H:i:s'),
             'status_history' => $this->statusHistory->map(function ($history) {

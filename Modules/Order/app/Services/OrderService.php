@@ -118,8 +118,7 @@ class OrderService
                 $total = $payableBeforeWallet - $walletDeduction;
 
                 if ($minOrder > 0 && $total < $minOrder) {
-                    $minAdjust = round($minOrder - $total, 2);
-                    $total = $minOrder;
+                    throw new \Exception(__('الحد الأدنى للطلب هو :min', ['min' => number_format($minOrder, 2)]));
                 }
             } else {
                 // Calculate order totals manually
@@ -141,8 +140,7 @@ class OrderService
                 $total = $payableBeforeWallet - $walletDeduction;
 
                 if ($minOrder > 0 && $total < $minOrder) {
-                    $minAdjust = round($minOrder - $total, 2);
-                    $total = $minOrder;
+                    throw new \Exception(__('الحد الأدنى للطلب هو :min', ['min' => number_format($minOrder, 2)]));
                 }
             }
 
