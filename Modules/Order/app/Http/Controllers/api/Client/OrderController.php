@@ -184,16 +184,16 @@ class OrderController extends Controller
             return Responder::error(__('apis.order_not_found'), [], 404);
         }
 
-        if ($order->status === \Modules\Order\Enums\OrderStatus::CANCELLED->value || $order->status === \Modules\Order\Enums\OrderStatus::DELIVERED->value) {
+        if ($order->status === \Modules\Order\Enums\OrderStatus::CANCELLED->value || 
+            $order->status === \Modules\Order\Enums\OrderStatus::DELIVERED->value || 
+            $order->status === \Modules\Order\Enums\OrderStatus::PROBLEM->value) {
             return Responder::error(__('Cannot cancel order in current status'), [], 400);
         }
 
         $order = $this->orderService->requestCancelOrder($order, $request->reason_id, $request->reason_notes);
 
-        return Responder::success([
-            'message' => __('Request sent successfully'),
-            'order' => new OrderDetailsResource($order),
-        ]);
+        return Responder::success([], __('Request sent successfully'),
+        );
     }
 
     public function reportProblem(Request $request)
@@ -222,12 +222,14 @@ class OrderController extends Controller
             return Responder::error(__('apis.order_not_found'), [], 404);
         }
 
+        if ($order->status === \Modules\Order\Enums\OrderStatus::CANCELLED->value || 
+            $order->status === \Modules\Order\Enums\OrderStatus::REQUEST_CANCEL->value) {
+            return Responder::error(__('Cannot report problem in current status'), [], 400);
+        }
+
         $order = $this->orderService->reportOrderProblem($order, $request->reason_id, $request->reason_notes);
 
-        return Responder::success([
-            'message' => __('Problem reported successfully'),
-            'order' => new OrderDetailsResource($order),
-        ]);
+        return Responder::success([],__('Problem reported successfully'));
     }
 
     public function rate(Request $request)

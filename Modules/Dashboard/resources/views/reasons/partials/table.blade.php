@@ -43,8 +43,8 @@
                     <td>{{ $i->id }}</td>
                     <td>
                         <div>
-                            <div class="fw-bold">{{ $i->name['ar'] ?? 'N/A' }}</div>
-                            <small class="text-muted">{{ $i->name['en'] ?? 'N/A' }}</small>
+                            <div class="fw-bold">{{ $i->getTranslation('name', 'ar') }}</div>
+                            <small class="text-muted">{{ $i->getTranslation('name', 'en') }}</small>
                         </div>
                     </td>
                     <td>

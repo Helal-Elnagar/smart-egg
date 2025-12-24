@@ -19,7 +19,6 @@ class Reason extends Model
     ];
 
     protected $casts = [
-        'name' => 'array',
         'type' => ReasonType::class,
     ];
 
