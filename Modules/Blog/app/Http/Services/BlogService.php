@@ -10,6 +10,8 @@ class BlogService
     {
         return Blog::query()
             ->where('is_active', true)
+            ->withCount('comments') 
+            ->with(['likes'])       
             ->latest()
             ->paginate(10);
     }
@@ -18,10 +20,11 @@ class BlogService
     {
         return Blog::query()
             ->where('is_active', true)
+            ->withCount('comments') 
             ->with([
-                'comments',
+                'comments',           
                 'comments.commentable',
-                'likes',
+                'likes',              
             ])
             ->find($id);
     }

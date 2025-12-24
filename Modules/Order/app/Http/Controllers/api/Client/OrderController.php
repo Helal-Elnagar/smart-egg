@@ -77,6 +77,87 @@ class OrderController extends Controller
         }
     }
 
+    /**
+     * Reorder previous order items
+     *
+     * POST /api/orders/reorder
+     * Body: { "order_id": int }
+     */
+    public function reorder(Request $request)
+    {
+        $validated = $request->validate([
+            'order_id' => ['required', 'integer', 'exists:orders,id'],
+        ], [], [
+            'order_id' => __('Order Number'),
+        ]);
+        
+        $user = auth()->user();
+        $previousOrder = $this->orderService->getUserOrder($user, (int) $validated['order_id']);
+        if (! $previousOrder) {
+            return Responder::error(__('apis.order_not_found'), [], 404);
+        }
+
+        if ($previousOrder->orderItems->isEmpty()) {
+            return Responder::error(__('Previous order has no items'), [], 422);
+        }
+
+        // Build order items from previous order
+        $items = [];
+        $unavailable = [];
+        $priceChanges = [];
+
+        foreach ($previousOrder->orderItems as $item) {
+            $variant = $item->productVariant()->with('product')->first();
+            if (! $variant || ! $variant->is_active || ! $variant->is_available || ! $variant->product?->is_active) {
+                $unavailable[] = [
+                    'product_variant_id' => $item->product_variant_id,
+                    'product_id' => $item->product_id,
+                    'reason' => 'unavailable_or_inactive',
+                ];
+                continue;
+            }
+
+            if ((float) $variant->price !== (float) $item->price) {
+                $priceChanges[] = [
+                    'product_variant_id' => $item->product_variant_id,
+                    'old_price' => (float) $item->price,
+                    'new_price' => (float) $variant->price,
+                ];
+            }
+
+            $items[] = [
+                'product_variant_id' => $item->product_variant_id,
+                'quantity' => $item->quantity,
+            ];
+        }
+
+        if (! empty($unavailable)) {
+            return Responder::error(__('Some products are unavailable'), [
+                'unavailable_items' => $unavailable,
+            ], 422);
+        }
+
+        // Prepare data using previous payment method and address
+        $data = [
+            'payment_method_id' => $previousOrder->payment_method_id ?? 1,
+            'address_id' => $previousOrder->address_id,
+            'order_items' => $items,
+            'status' => \Modules\Order\Enums\OrderStatus::PENDING->value,
+        ];
+
+        try {
+            $newOrder = $this->orderService->createOrder($user, $data);
+        } catch (\Exception $e) {
+            return Responder::error($e->getMessage(), [], 422);
+        }
+
+        return Responder::success([
+            'message' => __('apis.order_created'),
+            'order' => new OrderDetailsResource($newOrder),
+            'warnings' => empty($priceChanges) ? [] : ['price_changes' => $priceChanges],
+        ]);
+    }
+
     public function requestCancel(Request $request)
     {
         $request->validate([

@@ -13,4 +13,11 @@ class StoreVerifyOtpRequest extends BasicRequest
             'otp' => ['required', 'digits_between:4,6'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'otp.digits_between' => 'يجب أن يكون حقل OTP بين 4 و6 أرقام.',
+        ];
+    }
 }

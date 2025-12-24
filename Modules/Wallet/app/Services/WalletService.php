@@ -39,12 +39,12 @@ class WalletService
         return $this->transactionRepository->getByOwner(get_class($user), $user->id, $perPage);
     }
 
-    public function deposit($user, $amount, $description = null)
+    public function deposit($user, $amount, $description = null, $channel = 'card', $paymentMethodId = null, $gatewayReference = null)
     {
         // Helper to extract ID/Type
         [$type, $id] = $this->extractWalletable($user);
 
-        return DB::transaction(function () use ($type, $id, $amount, $description, $user) {
+        return DB::transaction(function () use ($type, $id, $amount, $description, $user, $channel, $paymentMethodId, $gatewayReference) {
             $wallet = Wallet::query()
                 ->lockForUpdate()
                 ->where('walletable_type', $type)
@@ -60,11 +60,57 @@ class WalletService
             }
 
             $balanceBefore = $wallet->balance;
-            $balanceAfter = $balanceBefore + $amount;
+            $meta = [
+                'channel' => $channel,
+                'payment_method_id' => $paymentMethodId,
+                'gateway_reference' => $gatewayReference,
+                'payment_date' => now()->toDateTimeString(),
+            ];
 
-            $transaction = $this->generateTransaction($user, $amount, TransactionType::DEPOSIT, TransactionStatus::COMPLETED, $balanceBefore, $balanceAfter, $description);
+            if ($channel === 'bank_transfer') {
+                // Pending until manual verification; do not update balance
+                $transaction = $this->transactionRepository->store([
+                    'user_id' => ($type === User::class) ? $id : null,
+                    'payment_method_id' => $paymentMethodId,
+                    'transactionable_type' => $type,
+                    'transactionable_id' => $id,
+                    'type' => TransactionType::DEPOSIT,
+                    'status' => TransactionStatus::PENDING,
+                    'amount' => $amount,
+                    'balance_before' => $balanceBefore,
+                    'balance_after' => $balanceBefore,
+                    'description' => $description ?? 'Bank transfer deposit pending',
+                    'meta' => $meta,
+                ]);
+            } else {
+                if (! empty($gatewayReference)) {
+                    $duplicate = Transaction::query()
+                        ->where('type', TransactionType::DEPOSIT)
+                        ->where('status', TransactionStatus::COMPLETED)
+                        ->where('meta->gateway_reference', $gatewayReference)
+                        ->exists();
+                    if ($duplicate) {
+                        throw new \Exception('Duplicate gateway reference');
+                    }
+                }
+                // Instant methods (card, digital_wallet)
+                $balanceAfter = $balanceBefore + $amount;
+                $transaction = $this->transactionRepository->store([
+                    'user_id' => ($type === User::class) ? $id : null,
+                    'payment_method_id' => $paymentMethodId,
+                    'transactionable_type' => $type,
+                    'transactionable_id' => $id,
+                    'type' => TransactionType::DEPOSIT,
+                    'status' => TransactionStatus::COMPLETED,
+                    'amount' => $amount,
+                    'balance_before' => $balanceBefore,
+                    'balance_after' => $balanceAfter,
+                    'description' => $description ?? 'Deposit to wallet',
+                    'meta' => $meta,
+                ]);
 
-            $wallet->update(['balance' => $balanceAfter]);
+                $wallet->update(['balance' => $balanceAfter]);
+            }
 
             return $transaction;
         });
