@@ -22,10 +22,13 @@ class TransactionResource extends JsonResource
             'balance_before' => number_format($this->balance_before, 2),
             'balance_after' => number_format($this->balance_after, 2),
             'description' => $this->description,
-            'payment_method_name' => data_get($this->meta, 'payment_method_name'),
+            'payment_method_id' => $this->payment_method_id,
+            'payment_method_name' => $this->paymentMethod?->name ?? data_get($this->meta, 'payment_method_name'),
+            'payment_method_image_url' => $this->paymentMethod?->image_url,
             'order_number' => data_get($this->meta, 'order_number'),
             'order_id' => data_get($this->meta, 'order_id'),
             'payment_date' => data_get($this->meta, 'payment_date'),
+            'receipt_count' => method_exists($this, 'getMedia') ? $this->getMedia('receipts')->count() : 0,
             'created_at' => $this->created_at->toDateTimeString(),
         ];
     }

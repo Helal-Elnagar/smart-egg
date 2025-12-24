@@ -27,7 +27,9 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
         ]);
 
-        $middleware->api(append: [
+        $middleware->api(prepend: [
+            ForceHttps::class,
+        ], append: [
             SetLocale::class,
         ]);
 

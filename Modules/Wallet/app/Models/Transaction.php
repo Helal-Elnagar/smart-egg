@@ -5,17 +5,21 @@ namespace Modules\Wallet\Models;
 use App\Models\User;
 use App\Traits\LogsLocalizedActivity;
 use App\Traits\Searchable;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Wallet\Enums\TransactionStatus;
 use Modules\Wallet\Enums\TransactionType;
+use Modules\Dashboard\Models\PaymentMethod;
 
-class Transaction extends Model
+class Transaction extends Model implements HasMedia
 {
-    use HasFactory, LogsLocalizedActivity, Searchable;
+    use HasFactory, LogsLocalizedActivity, Searchable, InteractsWithMedia;
 
     protected $fillable = [
         'user_id',
+        'payment_method_id',
         'transactionable_id',
         'transactionable_type',
         'reference',
@@ -56,6 +60,11 @@ class Transaction extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function paymentMethod()
+    {
+        return $this->belongsTo(PaymentMethod::class);
+    }
+
     public function transactionable(): \Illuminate\Database\Eloquent\Relations\MorphTo
     {
         return $this->morphTo();
@@ -86,5 +95,13 @@ class Transaction extends Model
         static::creating(function ($transaction) {
             $transaction->reference = 'TXN-'.strtoupper(uniqid());
         });
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('receipts')
+            ->useDisk('media')
+            ->useFallbackUrl(null)
+            ->useFallbackPath(null);
     }
 }

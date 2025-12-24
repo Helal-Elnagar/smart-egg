@@ -14,12 +14,12 @@ class TransactionRepository extends ModelRepositories
 
     public function paginate($perPage = 15)
     {
-        return $this->model->with(['user', 'transactionable'])->latest()->paginate($perPage);
+        return $this->model->with(['user', 'transactionable', 'paymentMethod'])->latest()->paginate($perPage);
     }
 
     public function findWithUser($id)
     {
-        return $this->model->with(['user', 'transactionable'])->findOrFail($id);
+        return $this->model->with(['user', 'transactionable', 'paymentMethod'])->findOrFail($id);
     }
 
     public function findByUser($id, $userId)
@@ -29,14 +29,15 @@ class TransactionRepository extends ModelRepositories
 
     public function getByUser($userId, $perPage = 15)
     {
-        return $this->model->where('user_id', $userId)
+        return $this->model->with(['paymentMethod'])
+            ->where('user_id', $userId)
             ->latest()
             ->paginate($perPage);
     }
 
     public function findByOwner($id, string $ownerType, int $ownerId)
     {
-        return $this->model->with(['user', 'transactionable'])
+        return $this->model->with(['user', 'transactionable', 'paymentMethod'])
             ->where('transactionable_type', $ownerType)
             ->where('transactionable_id', $ownerId)
             ->find($id);
@@ -44,7 +45,7 @@ class TransactionRepository extends ModelRepositories
 
     public function getByOwner(string $ownerType, int $ownerId, $perPage = 15)
     {
-        return $this->model->with(['user', 'transactionable'])
+        return $this->model->with(['user', 'transactionable', 'paymentMethod'])
             ->where('transactionable_type', $ownerType)
             ->where('transactionable_id', $ownerId)
             ->latest()
@@ -53,7 +54,7 @@ class TransactionRepository extends ModelRepositories
 
     public function filterTransactions(array $filters, $perPage = 15)
     {
-        $query = $this->model->with(['user', 'transactionable']);
+        $query = $this->model->with(['user', 'transactionable', 'paymentMethod']);
 
         if (! empty($filters['user_id'])) {
             $query->where('user_id', $filters['user_id']);
