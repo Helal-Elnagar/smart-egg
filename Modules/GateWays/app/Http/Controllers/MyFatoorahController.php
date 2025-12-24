@@ -61,6 +61,24 @@ class MyFatoorahController extends Controller
                 $order = \Modules\Order\Models\Order::query()->where('gateway_order_id', $gatewayOrderId)->first();
                 if ($order && ! $order->paid_at) {
                     $order->update(['paid_at' => now()]);
+                } elseif (! $order) {
+                     $transaction = \Modules\Wallet\Models\Transaction::query()
+                        ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
+                        ->where('status', \Modules\Wallet\Enums\TransactionStatus::PENDING)
+                        ->where('meta->gateway_reference', $gatewayOrderId)
+                        ->first();
+                    
+                    if ($transaction) {
+                        \Illuminate\Support\Facades\DB::transaction(function() use ($transaction) {
+                             $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
+                             $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
+                                ->where('walletable_id', $transaction->transactionable_id)
+                                ->first();
+                             if ($wallet) {
+                                 $wallet->increment('balance', $transaction->amount);
+                             }
+                        });
+                    }
                 }
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::error('MyFatoorah webhook order update failed', ['message' => $e->getMessage()]);
@@ -123,6 +141,24 @@ class MyFatoorahController extends Controller
                     $order = \Modules\Order\Models\Order::query()->where('gateway_order_id', $invoiceId)->first();
                     if ($order && ! $order->paid_at) {
                         $order->update(['paid_at' => now()]);
+                    } elseif (! $order) {
+                         $transaction = \Modules\Wallet\Models\Transaction::query()
+                            ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
+                            ->where('status', \Modules\Wallet\Enums\TransactionStatus::PENDING)
+                            ->where('meta->gateway_reference', $invoiceId)
+                            ->first();
+                        
+                        if ($transaction) {
+                            \Illuminate\Support\Facades\DB::transaction(function() use ($transaction) {
+                                 $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
+                                 $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
+                                    ->where('walletable_id', $transaction->transactionable_id)
+                                    ->first();
+                                 if ($wallet) {
+                                     $wallet->increment('balance', $transaction->amount);
+                                 }
+                            });
+                        }
                     }
 
                     $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
@@ -147,6 +183,24 @@ class MyFatoorahController extends Controller
                 $order = \Modules\Order\Models\Order::query()->where('gateway_order_id', $invoiceId)->first();
                 if ($order && ! $order->paid_at) {
                     $order->update(['paid_at' => now()]);
+                } elseif (! $order) {
+                     $transaction = \Modules\Wallet\Models\Transaction::query()
+                        ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
+                        ->where('status', \Modules\Wallet\Enums\TransactionStatus::PENDING)
+                        ->where('meta->gateway_reference', $invoiceId)
+                        ->first();
+                    
+                    if ($transaction) {
+                        \Illuminate\Support\Facades\DB::transaction(function() use ($transaction) {
+                             $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
+                             $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
+                                ->where('walletable_id', $transaction->transactionable_id)
+                                ->first();
+                             if ($wallet) {
+                                 $wallet->increment('balance', $transaction->amount);
+                             }
+                        });
+                    }
                 }
 
                 $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);

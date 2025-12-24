@@ -42,12 +42,12 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
 
 
 
-    public function deposit($user, $amount, $description = null, $channel = 'card', $paymentMethodId = null, $gatewayReference = null)
+    public function deposit($user, $amount, $description = null, $channel = 'card', $paymentMethodId = null, $gatewayReference = null, $status = null)
     {
         // Helper to extract ID/Type
         [$type, $id] = $this->extractWalletable($user);
 
-        return DB::transaction(function () use ($type, $id, $amount, $description, $user, $channel, $paymentMethodId, $gatewayReference) {
+        return DB::transaction(function () use ($type, $id, $amount, $description, $user, $channel, $paymentMethodId, $gatewayReference, $status) {
             $wallet = Wallet::query()
                 ->lockForUpdate()
                 ->where('walletable_type', $type)
@@ -70,22 +70,13 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
                 'payment_date' => now()->toDateTimeString(),
             ];
 
-            if ($channel === 'bank_transfer') {
-                // Pending until manual verification; do not update balance
-                $transaction = $this->transactionRepository->store([
-                    'user_id' => ($type === User::class) ? $id : null,
-                    'payment_method_id' => $paymentMethodId,
-                    'transactionable_type' => $type,
-                    'transactionable_id' => $id,
-                    'type' => TransactionType::DEPOSIT,
-                    'status' => TransactionStatus::PENDING,
-                    'amount' => $amount,
-                    'balance_before' => $balanceBefore,
-                    'balance_after' => $balanceBefore,
-                    'description' => $description ?? 'Bank transfer deposit pending',
-                    'meta' => $meta,
-                ]);
-            } else {
+            // Determine status if not provided
+            if (is_null($status)) {
+                $status = ($channel === 'bank_transfer') ? TransactionStatus::PENDING : TransactionStatus::COMPLETED;
+            }
+
+            $balanceAfter = $balanceBefore;
+            if ($status === TransactionStatus::COMPLETED) {
                 if (! empty($gatewayReference)) {
                     $duplicate = Transaction::query()
                         ->where('type', TransactionType::DEPOSIT)
@@ -96,22 +87,24 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
                         throw new \Exception('Duplicate gateway reference');
                     }
                 }
-                // Instant methods (card, digital_wallet)
                 $balanceAfter = $balanceBefore + $amount;
-                $transaction = $this->transactionRepository->store([
-                    'user_id' => ($type === User::class) ? $id : null,
-                    'payment_method_id' => $paymentMethodId,
-                    'transactionable_type' => $type,
-                    'transactionable_id' => $id,
-                    'type' => TransactionType::DEPOSIT,
-                    'status' => TransactionStatus::COMPLETED,
-                    'amount' => $amount,
-                    'balance_before' => $balanceBefore,
-                    'balance_after' => $balanceAfter,
-                    'description' => $description ?? 'Deposit to wallet',
-                    'meta' => $meta,
-                ]);
+            }
 
+            $transaction = $this->transactionRepository->store([
+                'user_id' => ($type === User::class) ? $id : null,
+                'payment_method_id' => $paymentMethodId,
+                'transactionable_type' => $type,
+                'transactionable_id' => $id,
+                'type' => TransactionType::DEPOSIT,
+                'status' => $status,
+                'amount' => $amount,
+                'balance_before' => $balanceBefore,
+                'balance_after' => $balanceAfter,
+                'description' => $description ?? 'Deposit to wallet',
+                'meta' => $meta,
+            ]);
+
+            if ($status === TransactionStatus::COMPLETED) {
                 $wallet->update(['balance' => $balanceAfter]);
             }
 

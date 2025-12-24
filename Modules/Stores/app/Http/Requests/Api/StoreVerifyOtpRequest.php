@@ -17,7 +17,7 @@ class StoreVerifyOtpRequest extends BasicRequest
     public function messages(): array
     {
         return [
-            'otp.digits_between' => 'يجب أن يكون حقل OTP بين 4 و6 أرقام.',
+            'otp.digits_between' =>'يجب أن يحتوي كود التفعيل علي 5 أرقام',
         ];
     }
 }
