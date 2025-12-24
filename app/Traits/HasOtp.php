@@ -216,6 +216,7 @@ trait HasOtp
     {
         $resendWaitMinutes = $resendWaitMinutes ?? $this->otpResendWaitMinutes;
 
+        $this->checkDailyLimit();
         // Decrement attempts
         $otp->decrement('attempts');
 
@@ -226,6 +227,7 @@ trait HasOtp
 
         // Resend the existing old OTP
         $this->sendOtpNotification($otp);
+        $this->incrementDailyLimit();
 
         return $otp->fresh();
     }
@@ -469,7 +471,12 @@ trait HasOtp
         $key = 'otp_daily_limit:'.get_class($this).':'.$this->getKey();
 
         if (RateLimiter::tooManyAttempts($key, 3)) {
-            $this->throwOtpError(__('Daily Limit Exceeded'));
+            \Illuminate\Support\Facades\Log::warning('OTP daily resend limit exceeded', [
+                'model' => get_class($this),
+                'id' => $this->getKey(),
+                'key' => $key,
+            ]);
+            $this->throwOtpError('تعديت الحد الأقصى اليومي لمحاولات إعادة الإرسال');
         }
     }
 

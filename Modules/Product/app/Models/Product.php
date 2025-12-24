@@ -80,4 +80,14 @@ class Product extends Model implements HasMedia
     {
         return $this->hasMany(ProductVariant::class);
     }
+    public function packaging()
+{
+    return $this->belongsToMany(Packaging::class);
+}
+
+public function units()
+{
+    return $this->belongsToMany(Unit::class);
+}
+
 }
