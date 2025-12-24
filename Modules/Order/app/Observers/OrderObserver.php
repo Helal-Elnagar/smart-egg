@@ -31,6 +31,12 @@ class OrderObserver
      */
     protected function logStatus(Order $order): void
     {
+        // Prevent duplicate logs for the same status
+        $latest = OrderStatusHistory::where('order_id', $order->id)->latest('id')->first();
+        if ($latest && $latest->status === $order->status) {
+            return;
+        }
+
         $userId = null;
         $userType = null;
 

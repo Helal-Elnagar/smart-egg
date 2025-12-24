@@ -29,15 +29,18 @@ class WalletService
         return $wallet?->balance ?? 0;
     }
 
-    public function getUserTransactions($user, $perPage = 15)
-    {
-        // For backward compatibility, if $user is int, assume User::class
-        if (is_numeric($user)) {
-            return $this->transactionRepository->getByUser($user, $perPage);
-        }
-
-        return $this->transactionRepository->getByOwner(get_class($user), $user->id, $perPage);
+public function getUserTransactions($user, $perPage = 15, ?string $type = null)
+{
+    if (is_numeric($user)) {
+        return $this->transactionRepository
+            ->getByUser($user, $perPage, $type);
     }
+
+    return $this->transactionRepository
+        ->getByOwner(get_class($user), $user->id, $perPage, $type);
+}
+
+
 
     public function deposit($user, $amount, $description = null, $channel = 'card', $paymentMethodId = null, $gatewayReference = null)
     {

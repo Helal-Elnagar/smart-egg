@@ -233,22 +233,31 @@ class OrderNotificationService
     }
 
 public function notifyNewCoupon(\Modules\Coupon\Models\Coupon $coupon): void
-{
-    $this->notifyStores(
-        'notifications.new_coupon_title',
-        'notifications.new_coupon_message',
-        [
-            'code' => $coupon->code,
-            'discount' => $coupon->discount_value,
-        ],
-        'new_coupon',
-        [
-            'coupon_id' => $coupon->id,
-            'code' => $coupon->code,
-            'discount_value' => $coupon->discount_value,
-        ]
-    );
-}
+    {
+        $discount = $coupon->discount_percent 
+            ? $coupon->discount_percent . '%' 
+            : $coupon->discount_amount;
+
+        $this->notifyStores(
+            'notifications.new_coupon_title',
+            'notifications.new_coupon_message',
+            [
+                'code' => $coupon->code,
+                'discount' => $discount,
+                'discount_amount' => $coupon->discount_amount ?? 0,  
+                'discount_percent' => $coupon->discount_percent ?? 0,
+            ],
+            'new_coupon',
+            [
+                'coupon_id' => $coupon->id,
+                'code' => $coupon->code,
+                'discount_value' => $discount,
+                'discount_amount' => $coupon->discount_amount ?? 0,
+                'discount_percent' => $coupon->discount_percent ?? 0,
+            ]
+        );
+    }
+
 
 
 

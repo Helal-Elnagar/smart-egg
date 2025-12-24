@@ -10,7 +10,6 @@ use Modules\Wallet\Http\Requests\API\TransferRequest;
 use Modules\Wallet\Http\Requests\API\WithdrawRequest;
 use Modules\Wallet\Services\WalletService;
 use Modules\Wallet\Transformers\TransactionResource;
-use Illuminate\Support\Facades\Log;
 
 class WalletController extends Controller
 {
@@ -32,16 +31,22 @@ class WalletController extends Controller
         ]);
     }
 
-    public function transactions(Request $request)
-    {
-        $perPage = $request->input('per_page', 15);
+public function transactions(Request $request)
+{
+    $perPage = $request->input('per_page', 15);
+    $type = $request->input('type'); // deposit / withdraw / ...
 
-        $transactions = $this->walletService->getUserTransactions($this->getUser(), $perPage);
+    $transactions = $this->walletService->getUserTransactions(
+        $this->getUser(),
+        $perPage,
+        $type
+    );
 
-        return Responder::success(
-            TransactionResource::collection($transactions)
-        );
-    }
+    return Responder::success(
+        TransactionResource::collection($transactions)
+    );
+}
+
 
     public function show($id)
     {
@@ -66,13 +71,6 @@ class WalletController extends Controller
                 new TransactionResource($transaction)
             );
         } catch (\Exception $e) {
-            Log::channel('stack')->error('Wallet deposit failed', [
-                'user_id' => optional($this->getUser())->id,
-                'amount' => $request->amount,
-                'channel' => $request->input('channel'),
-                'payment_method_id' => $request->input('payment_method_id'),
-                'error' => $e->getMessage(),
-            ]);
             return Responder::error($e->getMessage());
         }
     }
@@ -83,25 +81,8 @@ class WalletController extends Controller
             $transaction = $this->walletService->deposit(
                 $this->getUser(),
                 $request->amount,
-                $request->description,
-                $request->input('channel'),
-                $request->input('payment_method_id'),
-                $request->input('gateway_reference')
+                $request->description
             );
-
-            if ($request->hasFile('receipt')) {
-                try {
-                    $transaction
-                        ->addMediaFromRequest('receipt')
-                        ->usingName('wallet-deposit-receipt-'.$transaction->reference)
-                        ->toMediaCollection('receipts');
-                } catch (\Throwable $e) {
-                    Log::channel('stack')->warning('Failed to attach receipt to transaction', [
-                        'transaction_id' => $transaction->id,
-                        'error' => $e->getMessage(),
-                    ]);
-                }
-            }
 
             return Responder::success(
                 new TransactionResource($transaction),

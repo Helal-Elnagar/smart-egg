@@ -147,7 +147,7 @@ class OrderController extends Controller
     {
         $request->validate([
             'action' => 'required|in:accept,reject',
-            'refund_amount' => 'required_if:action,accept|numeric|min:0',
+            'refund_amount' => 'nullable|required_if:action,accept|numeric|min:0',
         ]);
 
         $order = Order::findOrFail($id);
