@@ -33,6 +33,7 @@ class AuctionResource extends JsonResource
             'address_id' => $this->address_id,
             'delivery_duration' => $this->delivery_duration,
             'notes' => $this->notes,
+          
             'status' => $this->status,
             'supplier_id' => $this->supplier_id,
             'fees_shipping' => $this->fees_shipping,
@@ -47,7 +48,9 @@ class AuctionResource extends JsonResource
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'closed_at' => $this->closed_at,
-            
+                'reason' => trim(($this->reason ? $this->reason->getTranslation('name', app()->getLocale()) : '') . 
+                      ($this->reason && $this->reason_notes ? ' - ' : '') . 
+                      ($this->reason_notes ?? '')) ?: null,
             // Relationships
             'items' => AuctionItemResource::collection($this->whenLoaded('items')),
            
@@ -88,6 +91,7 @@ class AuctionResource extends JsonResource
     {
         $order = [
             AuctionStatus::WAITING_FOR_OFFERS,
+            AuctionStatus::PROPSAL_SENT,
             AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE,
             AuctionStatus::WAITING_FOR_CONFIRMATION_AND_PAYMENT,
             AuctionStatus::WAITING_FOR_PAYMENT_CONFIRMATION_FROM_FINANCE,
@@ -99,6 +103,7 @@ class AuctionResource extends JsonResource
             AuctionStatus::SHIPPED_AND_WAITING_DELIVERY,
             AuctionStatus::RECEIVED,
             AuctionStatus::CLOSED,
+            AuctionStatus::CANCELLED,
         ];
 
         return array_map(function (AuctionStatus $st) {

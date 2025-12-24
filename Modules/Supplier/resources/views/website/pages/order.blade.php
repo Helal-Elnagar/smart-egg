@@ -1,5 +1,5 @@
 @extends('supplier::website.partials.master')
-@section('title','البيضة الذكية / تفاصيل المزاد')
+@section('title','البيضة الذكية / تفاصيل الطلب')
 @section('header')
   @include('supplier::website.partials.top-header')
 @endsection
@@ -11,73 +11,27 @@
         <div class="dashboard-content">
           <div class="dashboard-title-bar">
             <h2 class="dashboard-title">
-              <i class="las la-arrow-right dashboard-title-icon"></i> تفاصيل المزاد #{{ $auction->id }}
+              <i class="las la-arrow-right dashboard-title-icon"></i> تفاصيل الطلب #{{ $auction->id }}
             </h2>
             <!-- send-proposal modal -->
-            @if($auction->status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS && ! $myOffer)
-            <button type="button" class="send-proposal-btn" data-toggle="modal" data-target="#sendProposalModal"> 
-                {{ 'إرسال عرض سعر' }}
-            </button>
+            @if($auction->status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS)
+              @if(! $myOffer)
+              <button type="button" class="send-proposal-btn" data-toggle="modal" data-target="#sendProposalModal" @if(isset($offerWindowExpired) && $offerWindowExpired) disabled @endif>
+                  {{ 'إرسال عرض سعر' }}
+              </button>
+              @endif
             @endif
 
-            <!-- Modal -->
-            <div class="modal fade" id="sendProposalModal" tabindex="-1" aria-labelledby="sendProposalModalLabel" aria-hidden="true">
-              <div class="modal-dialog modal-lg">
-                <div class="modal-content" style="border-radius: 10px; background: transparent linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%) 0% 0% no-repeat padding-box; opacity: 1;">
-                  <form action="{{ route('supplier.website.auctions.offer', $auction->id) }}" method="POST">
-                  @csrf
-                  <div class="modal-header border-0">
-                    <h5 class="modal-title font-weight-bold" id="sendProposalModalLabel">{{ 'ارسال عرض سعر' }} </h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                      <span aria-hidden="true">&times;</span>
-                    </button>
-                  </div>
-                  <div class="modal-body">
-                    @foreach($auction->items as $item)
-                    <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
-                       <!-- Left Side: Inputs -->
-                       <div class="d-flex align-items-center" style="gap: 15px; width: 60%;">
-                           <div style="flex: 1;">
-                               <label class="form-label small text-muted">السعر</label>
-                               <div class="input-group">
-                                   <input type="number" step="0.01" name="prices[{{ $item->id }}]" class="form-control" style="background: #F1F1F1; border-radius: 50px; border: none; height: 44px;" placeholder="ر.س" required>
-                               </div>
-                           </div>
-                       </div>
-                       
-                       <!-- Right Side: Product Info -->
-                       <div class="d-flex align-items-center text-right" style="gap: 15px; width: 40%; justify-content: flex-end;">
-                           <div>
-                               <h6 class="mb-1 font-weight-bold" style="font-size: 14px;">{{ $item->product->name ?? '' }} - {{ $item->variant->name ?? '' }}</h6>
-                               <div class="d-flex align-items-center justify-content-end text-muted small mb-1">
-                                   <span class="ml-2"><i class="las la-box"></i> {{ $item->variant->name ?? '' }}</span>
-                                   <span><i class="las la-th-large"></i> {{ $item->product->product_type ?? '' }}</span>
-                               </div>
-                               <div class="font-weight-bold" style="font-size: 14px;">
-                                   الكمية المطلوبة <span class="text-dark">{{ $item->quantity }}</span>
-                               </div>
-                           </div>
-                           <img src="{{ $item->product->image_url ?? asset('storage/images/default.png') }}" alt="Product" class="rounded" style="width: 84px; height: 84px; object-fit: cover;">
-                       </div>
-                    </div>
-                    @endforeach
-                  </div>
-                  <div class="modal-footer border-0 justify-content-center">
-                    <button type="submit" class="btn btn-warning text-white font-weight-bold px-5" style="border-radius: 50px; height: 44px; width: 226px; background-color: #FFC107; border: none;"> ارسال </button>
-                  </div>
-                  </form>
-                </div>
-              </div>
-            </div>
+            @include('supplier::website.pages.partials.price_offer_modal')
           </div>
           <ul class="order-list order-list-block">
             <li>
               <label class="order-label">
-                <i class="las la-hashtag order-list-icon"></i> رقم المزاد </label> #{{ $auction->id }}
+                <i class="las la-hashtag order-list-icon"></i> رقم الجولة </label> #{{ $auction->id }}
             </li>
             <li>
               <label class="order-label">
-                <i class="las la-calendar order-list-icon"></i> تاريخ الإنشاء </label> {{ $auction->created_at->format('Y/m/d') }}
+                <i class="las la-calendar order-list-icon"></i> تاريخ ووقت إنشاء الجولة </label> {{ $auction->created_at->format('Y/m/d') }}
             </li>
             <li>
               <label class="order-label">
@@ -96,21 +50,29 @@
             @endif
           </ul>
           <div class="order-status-block">
-            <label class="order-label">
-              <i class="las la-tag order-list-icon"></i> حالة المزاد </label>
+              <label class="order-label">
+              <i class="las la-tag order-list-icon"></i> حالة الطلب </label>
             <ul class="linked-list">
               @php
                  $status = $auction->status;
                  $isMyOfferSent = $myOffer ? true : false;
               @endphp
               <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS && !$isMyOfferSent ? 'active' : '' }}">
-                <i class="las la-check linked-list-icon"></i> في انتظار عروض الأسعار
+                <i class="las la-check linked-list-icon"></i> في انتظار عروض الأسعار @if($status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS && !$isMyOfferSent && isset($offerRemaining)) <span class="price-note"> باقي {{ $offerRemaining }} على انتهاء الجولة </span> @endif
               </li>
-              <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS && $isMyOfferSent ? 'active' : '' }}">
+              <li class="{{ ($status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS && $isMyOfferSent) || $status === \Modules\Auction\Enums\AuctionStatus::PROPSAL_SENT || $status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE ? 'active' : '' }}">
                 <i class="las la-check linked-list-icon"></i> تم إرسال عرض سعر
+                @if($status === \Modules\Auction\Enums\AuctionStatus::PROPSAL_SENT)
+                  @isset($offerCreatedText)
+                    <span> {{ $offerCreatedText }} </span>
+                  @endisset
+                @endif
               </li>
               <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE ? 'active' : '' }}">
                 <i class="las la-check linked-list-icon"></i> في انتظار قبول عرض السعر
+                @if($status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE && isset($acceptanceRemaining))
+                    <span class="price-note"> باقي {{ $acceptanceRemaining }} على الإلغاء </span>
+                @endif
               </li>
               <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_CONFIRMATION_AND_PAYMENT ? 'active' : '' }}">
                 <i class="las la-check linked-list-icon"></i> في انتظار التأكيد والدفع
@@ -138,6 +100,9 @@
               </li>
               <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::CLOSED ? 'active' : '' }}">
                 <i class="las la-check linked-list-icon"></i> مغلق
+              </li>
+              <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::CANCELLED ? 'active' : '' }}">
+                <i class="las la-check linked-list-icon"></i> ملغي
               </li>
             </ul>
           </div>
@@ -188,13 +153,22 @@
             <p class="order-text"> {{ $auction->address->phone ?? '' }} </p>
             @else
             <p class="order-text"> غير محدد </p>
-            @endif
-          </div>
+          @endif
           <div class="order-status-block">
             <label class="order-label">
               <i class="las la-comment order-list-icon"></i> الملاحظات والشروط </label>
             <p class="order-text"> {{ $auction->notes ?? 'لا توجد ملاحظات' }} </p>
           </div>
+          @if($auction->status === \Modules\Auction\Enums\AuctionStatus::CANCELLED && ($auction->reason || $auction->reason_notes))
+          @php
+            $reasonText = trim(($auction->reason ? $auction->reason->getTranslation('name', app()->getLocale()) : '') . ($auction->reason && $auction->reason_notes ? ' - ' : '') . ($auction->reason_notes ?? ''));
+          @endphp
+          <div class="order-status-block">
+            <label class="order-label">
+              <i class="las la-ban order-list-icon"></i> سبب الإلغاء </label>
+            <p class="order-text"> {{ $reasonText ?: 'غير محدد' }} </p>
+          </div>
+          @endif
           @if($auction->media->count() > 0)
           <div class="order-status-block">
             <label class="order-label">
@@ -209,7 +183,38 @@
             @endforeach
           </div>
           @endif
+          <div class="order-status-block">
+            <label class="order-label">
+              <i class="las la-boxes order-list-icon"></i> المنتجات </label>
+            @foreach($auction->items as $item)
+            <div class="proposal-block">
+              <div class="product-details">
+                <div class="product-img">
+                  <img class="img-responsive" src="{{ $item->product->image_url ?? asset('images/01.png') }}" alt="product image">
+                </div>
+                <div class="product-text">
+                  <h3 class="product-title"> {{ $item->product->name }} @if($item->variant) - {{ $item->variant->name }} @endif </h3>
+                  <ul class="product-details-list">
+                    <li>
+                      <i class="las la-border-all product-details-list-icon"></i> {{ __($item->product->product_type) }}
+                    </li>
+                    @if($item->variant)
+                    <li>
+                      <i class="las la-weight-hanging product-details-list-icon"></i> {{ $item->variant->name }}
+                    </li>
+                    @endif
+                  </ul>
+                  <ul class="product-details-list">
+                    <li class="product-details-list-label"> الكمية المطلوبة </li>
+                    <li> {{ $item->quantity }} </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            @endforeach
+          </div>
         </div>
+        
       </div>
     </div>
     @include('supplier::website.partials.footer')

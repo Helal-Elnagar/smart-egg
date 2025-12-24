@@ -7,30 +7,42 @@ use Illuminate\Http\Request;
 use Modules\Auction\Enums\AuctionStatus;
 use Modules\Auction\Models\Auction;
 use Modules\Auction\Models\AuctionOffer;
+use Modules\Auction\Models\AuctionOfferItem;
 use Modules\Auction\Notifications\NewOfferReceivedNotification;
+use Modules\Setting\Models\Setting;
+use Carbon\Carbon;
 
 class AuctionController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // Show all auctions where status is WAITING_FOR_OFFERS or where this supplier has made an offer
         $user = auth()->user();
-
-        $auctions = Auction::where('status', AuctionStatus::WAITING_FOR_OFFERS)
-            ->orWhereHas('offers', function ($q) use ($user) {
-                $q->where('supplier_id', $user->id)
-                    ->where('supplier_type', get_class($user));
-            })
-            ->with(['organization', 'items.product', 'items.variant'])
-            ->latest()
-            ->paginate(10);
-
+        $direction = $request->get('direction', 'desc');
+        $direction = in_array($direction, ['asc', 'desc'], true) ? $direction : 'desc';
+        $search = trim((string) $request->get('q'));
+        $query = Auction::where(function ($q) use ($user) {
+            $q->whereIn('status', [AuctionStatus::WAITING_FOR_OFFERS, AuctionStatus::CANCELLED])
+              ->orWhereHas('offers', function ($q2) use ($user) {
+                  $q2->where('supplier_id', $user->id)
+                      ->where('supplier_type', get_class($user));
+              });
+        });
+        if ($search !== '') {
+            $query->where('id', (int) $search);
+        }
+        $auctions = $query->with(['organization', 'items.product', 'items.variant'])
+            ->orderBy('created_at', $direction)
+            ->paginate(10)
+            ->appends(['q' => $search, 'direction' => $direction]);
+        if ($request->ajax()) {
+            return view('supplier::website.pages.orders', compact('auctions'));
+        }
         return view('supplier::website.pages.orders', compact('auctions'));
     }
 
     public function show($id)
     {
-        $auction = Auction::with(['organization', 'items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'address', 'media'])
+        $auction = Auction::with(['organization', 'items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'address', 'media', 'reason'])
             ->findOrFail($id);
 
         $user = auth()->user();
@@ -39,7 +51,40 @@ class AuctionController extends Controller
             ->where('supplier_type', get_class($user))
             ->first();
 
-        return view('supplier::website.pages.order', compact('auction', 'myOffer'));
+        $offerTimeoutMinutes = (int) (Setting::where('key', 'auction_offer_timeout_hours')->value('value') ?? 24);
+        $acceptanceTimeoutMinutes = (int) (Setting::where('key', 'auction_acceptance_timeout_hours')->value('value') ?? 48);
+
+        $offerEndAt = $auction->created_at ? $auction->created_at->copy()->addMinutes($offerTimeoutMinutes) : null;
+        $diffSeconds = $offerEndAt ? Carbon::now()->diffInSeconds($offerEndAt, false) : 0;
+        $remainingSecs = $offerEndAt ? max(0, $diffSeconds) : 0;
+        $offerRemaining = $offerEndAt ? sprintf('%02d:%02d', intdiv($remainingSecs, 60), $remainingSecs % 60) : null;
+
+        $acceptanceEndAt = ($auction->status === AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE) 
+            ? $auction->updated_at->copy()->addMinutes($acceptanceTimeoutMinutes) 
+            : null;
+        $acceptanceDiffSeconds = $acceptanceEndAt ? Carbon::now()->diffInSeconds($acceptanceEndAt, false) : 0;
+        $acceptanceRemainingSecs = $acceptanceEndAt ? max(0, $acceptanceDiffSeconds) : 0;
+        $acceptanceRemaining = $acceptanceEndAt ? sprintf('%02d:%02d', intdiv($acceptanceRemainingSecs, 60), $acceptanceRemainingSecs % 60) : null;
+
+        $offerWindowExpired = $offerEndAt ? Carbon::now()->greaterThan($offerEndAt) : false;
+
+        if ($auction->status === AuctionStatus::WAITING_FOR_OFFERS && $offerWindowExpired) {
+            $hasOffers = $auction->offers()->exists();
+            if ($hasOffers) {
+                $auction->update(['status' => AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE]);
+            } else {
+                $auction->update([
+                    'status' => AuctionStatus::CANCELLED,
+                    'reason_notes' => 'تم الالغاء لعدم وصول عروض اسعار',
+                ]);
+            }
+            $auction->refresh();
+        }
+
+        $offerCreatedText = $myOffer && $myOffer->created_at ? $myOffer->created_at->format('H:i - d-m-Y') : null;
+        $proposalDeadline = $myOffer && $myOffer->created_at ? $myOffer->created_at->copy()->addMinutes($acceptanceTimeoutMinutes) : null;
+
+        return view('supplier::website.pages.order', compact('auction', 'myOffer', 'offerRemaining', 'offerCreatedText', 'proposalDeadline', 'offerWindowExpired', 'acceptanceRemaining'));
     }
 
     public function submitOffer(Request $request, $id)
@@ -80,6 +125,29 @@ class AuctionController extends Controller
                 'status' => 'pending',
             ]);
 
+            // Sync per-item prices
+            $prices = $request->input('prices', []);
+            foreach ($auction->items as $aItem) {
+                if (array_key_exists($aItem->id, $prices)) {
+                    AuctionOfferItem::updateOrCreate(
+                        [
+                            'auction_offer_id' => $existingOffer->id,
+                            'auction_item_id' => $aItem->id,
+                        ],
+                        [
+                            'product_id' => $aItem->product_id,
+                            'variant_id' => $aItem->variant_id,
+                            'quantity' => $aItem->quantity,
+                            'price' => $prices[$aItem->id],
+                        ]
+                    );
+                }
+            }
+
+            if ($auction->status === AuctionStatus::WAITING_FOR_OFFERS) {
+                $auction->update(['status' => AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE]);
+            }
+
             if ($auction->organization) {
                 $auction->organization->notify(new NewOfferReceivedNotification($existingOffer));
             }
@@ -95,6 +163,29 @@ class AuctionController extends Controller
             'notes' => $request->notes,
             'status' => 'pending',
         ]);
+
+        // Save per-item prices
+        $prices = $request->input('prices', []);
+        foreach ($auction->items as $aItem) {
+            if (array_key_exists($aItem->id, $prices)) {
+                AuctionOfferItem::updateOrCreate(
+                    [
+                        'auction_offer_id' => $offer->id,
+                        'auction_item_id' => $aItem->id,
+                    ],
+                    [
+                        'product_id' => $aItem->product_id,
+                        'variant_id' => $aItem->variant_id,
+                        'quantity' => $aItem->quantity,
+                        'price' => $prices[$aItem->id],
+                    ]
+                );
+            }
+        }
+
+        if ($auction->status === AuctionStatus::WAITING_FOR_OFFERS) {
+            $auction->update(['status' => AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE]);
+        }
 
         if ($auction->organization) {
             $auction->organization->notify(new NewOfferReceivedNotification($offer));

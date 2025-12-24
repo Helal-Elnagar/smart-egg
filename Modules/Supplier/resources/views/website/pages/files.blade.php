@@ -12,15 +12,7 @@
           <div class="dashboard-title-bar">
             <h2 class="dashboard-title"> ملفاتي </h2>
           </div>
-          <!-- files Nav tabs -->
-          <ul class="nav nav-tabs files-tabs" role="tablist">
-            <li class="nav-item file-nav-item active">
-              <a class="nav-link file-nav-link " data-toggle="tab" href="#user" role="tab">ملفات المستخدم </a>
-            </li>
-            <li class="nav-item file-nav-item">
-              <a class="nav-link file-nav-link " data-toggle="tab" href="#adminstration" role="tab">ملفات مرسلة من الإدارة </a>
-            </li>
-          </ul>
+       
           <!-- Tab panes -->
           <div class="tab-content">
             <div class="tab-pane active" id="user" role="tabpanel">
@@ -35,145 +27,44 @@
                       <th></th>
                       <th></th>
                     </tr>
+                    @php $files = auth('supplier')->user()->files()->with('media')->latest()->paginate(20); @endphp
+                    @forelse($files as $idx => $file)
                     <tr class="table-record">
-                      <td> 1 </td>
-                      <td> filename.pdf </td>
-                      <td> 10:32 - 15/02/2023 </td>
+                      <td> {{ $files->firstItem() + $idx }} </td>
+                      <td> {{ $file->media->file_name ?? '-' }} </td>
+                      <td> {{ optional($file->created_at)->format('H:i - d/m/Y') }} </td>
                       <td class="table-btn">
-                        <button>
+                        @if($file->media)
+                        <a href="{{ $file->media->getUrl() }}" target="_blank">
                           <i class="las la-eye"></i>
-                        </button>
+                        </a>
+                        @endif
                       </td>
                       <td class="table-btn">
-                        <button>
+                        @if($file->media)
+                        <a href="{{ $file->media->getUrl() }}" download>
                           <i class="las la-cloud-download-alt"></i>
-                        </button>
+                        </a>
+                        @endif
                       </td>
-                      <td class="table-btn">
-                        <button class="delete-product">
-                          <i class="las la-trash"></i>
-                        </button>
-                      </td>
+                      <td class="table-btn"></td>
                     </tr>
+                    @empty
                     <tr class="table-record">
-                      <td> 1 </td>
-                      <td> filename.pdf </td>
-                      <td> 10:32 - 15/02/2023 </td>
-                      <td class="table-btn">
-                        <button>
-                          <i class="las la-eye"></i>
-                        </button>
-                      </td>
-                      <td class="table-btn">
-                        <button>
-                          <i class="las la-cloud-download-alt"></i>
-                        </button>
-                      </td>
-                      <td class="table-btn">
-                        <button class="delete-product">
-                          <i class="las la-trash"></i>
-                        </button>
-                      </td>
+                      <td colspan="6" style="text-align:center;"> لا توجد ملفات متاحة حالياً </td>
                     </tr>
-                    <tr class="table-record">
-                      <td> 1 </td>
-                      <td> filename.pdf </td>
-                      <td> 10:32 - 15/02/2023 </td>
-                      <td class="table-btn">
-                        <button>
-                          <i class="las la-eye"></i>
-                        </button>
-                      </td>
-                      <td class="table-btn">
-                        <button>
-                          <i class="las la-cloud-download-alt"></i>
-                        </button>
-                      </td>
-                      <td class="table-btn">
-                        <button class="delete-product">
-                          <i class="las la-trash"></i>
-                        </button>
-                      </td>
-                    </tr>
-                    <tr class="table-record">
-                      <td> 1 </td>
-                      <td> filename.pdf </td>
-                      <td> 10:32 - 15/02/2023 </td>
-                      <td class="table-btn">
-                        <button>
-                          <i class="las la-eye"></i>
-                        </button>
-                      </td>
-                      <td class="table-btn">
-                        <button>
-                          <i class="las la-cloud-download-alt"></i>
-                        </button>
-                      </td>
-                      <td class="table-btn">
-                        <button class="delete-product">
-                          <i class="las la-trash"></i>
-                        </button>
-                      </td>
-                    </tr>
-                    <tr class="table-record">
-                      <td> 1 </td>
-                      <td> filename.pdf </td>
-                      <td> 10:32 - 15/02/2023 </td>
-                      <td class="table-btn">
-                        <button>
-                          <i class="las la-eye"></i>
-                        </button>
-                      </td>
-                      <td class="table-btn">
-                        <button>
-                          <i class="las la-cloud-download-alt"></i>
-                        </button>
-                      </td>
-                      <td class="table-btn">
-                        <button class="delete-product">
-                          <i class="las la-trash"></i>
-                        </button>
-                      </td>
-                    </tr>
-                    <tr class="table-record">
-                      <td> 1 </td>
-                      <td> filename.pdf </td>
-                      <td> 10:32 - 15/02/2023 </td>
-                      <td class="table-btn">
-                        <button>
-                          <i class="las la-eye"></i>
-                        </button>
-                      </td>
-                      <td class="table-btn">
-                        <button>
-                          <i class="las la-cloud-download-alt"></i>
-                        </button>
-                      </td>
-                      <td class="table-btn">
-                        <button class="delete-product">
-                          <i class="las la-trash"></i>
-                        </button>
-                      </td>
-                    </tr>
+                    @endforelse
                   </tbody>
                 </table>
+                @if($files->hasPages())
                 <ul class="db-pagenation">
-                  <li>
-                    <a href="#"> 1 </a>
-                  </li>
-                  <li>
-                    <a href="#" class="active"> 2 </a>
-                  </li>
-                  <li>
-                    <a href="#"> 3 </a>
-                  </li>
-                  <li>
-                    <a href="#"> 4 </a>
-                  </li>
-                  <li>
-                    <a href="#"> 5 </a>
-                  </li>
+                  @foreach($files->links()->elements[0] ?? [] as $page => $url)
+                    <li>
+                      <a href="{{ $url }}" class="{{ $files->currentPage() === $page ? 'active' : '' }}"> {{ $page }} </a>
+                    </li>
+                  @endforeach
                 </ul>
+                @endif
               </div>
             </div>
             <div class="tab-pane" id="adminstration" role="tabpanel">

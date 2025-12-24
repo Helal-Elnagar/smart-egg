@@ -62,8 +62,16 @@ trait HasAutoMedia
                         if ($file instanceof UploadedFile) {
                             [$compressedPath, $compressedExt] = $this->compressUpload($file);
                             try {
-                                $encodedName = $this->encodedFileNameFromPath($compressedPath, $compressedExt);
-                                $adder = $this->addMedia($compressedPath)->usingFileName($encodedName);
+                                $originalName = method_exists($file, 'getClientOriginalName') ? (string) $file->getClientOriginalName() : null;
+                                $sanitized = $this->sanitizeOriginalFileName($originalName, $compressedExt);
+                                $hashed = $this->encodedFileNameFromPath($compressedPath, $compressedExt);
+                                $adder = $this->addMedia($compressedPath)
+                                    ->usingFileName($sanitized)
+                                    ->withCustomProperties([
+                                        'original_name' => $originalName,
+                                        'sha256' => @hash_file('sha256', $compressedPath) ?: null,
+                                        'hashed_name' => $hashed,
+                                    ]);
                                 if ($preserveOriginal) {
                                     $adder->preservingOriginal();
                                 }
@@ -82,8 +90,16 @@ trait HasAutoMedia
                     $file = $request->file($field);
                     [$compressedPath, $compressedExt] = $this->compressUpload($file);
                     try {
-                        $encodedName = $this->encodedFileNameFromPath($compressedPath, $compressedExt);
-                        $adder = $this->addMedia($compressedPath)->usingFileName($encodedName);
+                        $originalName = method_exists($file, 'getClientOriginalName') ? (string) $file->getClientOriginalName() : null;
+                        $sanitized = $this->sanitizeOriginalFileName($originalName, $compressedExt);
+                        $hashed = $this->encodedFileNameFromPath($compressedPath, $compressedExt);
+                        $adder = $this->addMedia($compressedPath)
+                            ->usingFileName($sanitized)
+                            ->withCustomProperties([
+                                'original_name' => $originalName,
+                                'sha256' => @hash_file('sha256', $compressedPath) ?: null,
+                                'hashed_name' => $hashed,
+                            ]);
                         if ($preserveOriginal) {
                             $adder->preservingOriginal();
                         }
@@ -162,11 +178,32 @@ trait HasAutoMedia
 
     protected function encodedFileNameFromPath(string $path, string $extension): string
     {
-        $full = @hash_file('sha256', $path) ?: bin2hex(random_bytes(16));
+        $full = @hash_file('sha256', $path) ?: bin2hex(random_bytes(32));
         $hash = substr($full, 0, 16);
-        $ext = $extension ?: 'bin';
+        $suffix = substr(bin2hex(random_bytes(8)), 0, 8);
+        $ext = strtolower(preg_replace('/[^a-z0-9]+/i', '', (string) $extension)) ?: 'bin';
 
-        return $hash.'.'.$ext;
+        return $hash.'-'.$suffix.'.'.$ext;
+    }
+
+    protected function sanitizeOriginalFileName(?string $original, string $extension): string
+    {
+        $ext = strtolower(preg_replace('/[^a-z0-9]+/i', '', (string) $extension)) ?: 'bin';
+        $base = trim((string)($original ?? ''));
+        if ($base === '') {
+            return 'file-'.substr(bin2hex(random_bytes(8)), 0, 8).'.'.$ext;
+        }
+        // Remove path parts and normalize whitespace
+        $base = preg_replace('/\\\\|\//', '', $base);
+        // Separate provided extension and replace with compressed extension
+        $nameOnly = pathinfo($base, PATHINFO_FILENAME);
+        // Allow common characters, collapse spaces
+        $nameOnly = preg_replace('/[^\p{L}\p{N}_\-\. ]/u', '', $nameOnly) ?? 'file';
+        $nameOnly = trim(preg_replace('/\s+/', ' ', $nameOnly));
+        if ($nameOnly === '') {
+            $nameOnly = 'file';
+        }
+        return $nameOnly.'.'.$ext;
     }
 
     protected function compressUpload(UploadedFile $file): array

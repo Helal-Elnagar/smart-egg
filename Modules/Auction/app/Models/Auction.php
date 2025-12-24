@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Address\Models\Address;
 use Modules\Auction\Enums\AuctionStatus;
 use Modules\Dashboard\Models\PaymentMethod;
+use Modules\Dashboard\Models\Reason;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
@@ -31,6 +32,8 @@ class Auction extends Model implements HasMedia
         'address_id',
         'delivery_duration',
         'notes',
+        'reason_id',
+        'reason_notes',
         'fees_shipping',
         'fees_purchase',
         'fees_financial_operations',
@@ -101,6 +104,11 @@ class Auction extends Model implements HasMedia
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(\Modules\Supplier\App\Models\Supplier::class);
+    }
+    
+    public function reason(): BelongsTo
+    {
+        return $this->belongsTo(Reason::class, 'reason_id');
     }
 
     public function registerMediaCollections(): void

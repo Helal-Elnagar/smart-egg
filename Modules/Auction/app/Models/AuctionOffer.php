@@ -30,4 +30,9 @@ class AuctionOffer extends Model
     {
         return $this->morphTo();
     }
+
+    public function items()
+    {
+        return $this->hasMany(AuctionOfferItem::class, 'auction_offer_id')->with(['product', 'variant']);
+    }
 }

@@ -13,6 +13,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Modules\Address\Models\Address;
 use Spatie\MediaLibrary\HasMedia;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Supplier extends Authenticatable implements HasMedia
 {
@@ -89,6 +90,11 @@ class Supplier extends Authenticatable implements HasMedia
     public function addresses(): MorphMany
     {
         return $this->morphMany(Address::class, 'addressable');
+    }
+
+    public function files(): HasMany
+    {
+        return $this->hasMany(SupplierFile::class);
     }
 
     public function productVariants(): \Illuminate\Database\Eloquent\Relations\HasMany

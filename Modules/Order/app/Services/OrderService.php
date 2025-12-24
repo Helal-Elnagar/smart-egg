@@ -177,22 +177,41 @@ class OrderService
                     $walletService = app(WalletService::class);
                     $balance = $walletService->getUserBalance($user);
 
-                    $walletService->generateTransaction(
-                        $user,
-                        $order->total,
-                        TransactionType::PAYMENT,
-                        TransactionStatus::COMPLETED,
-                        $balance,
-                        $balance, // Balance doesn't change for external payments
-                        "Payment for order #{$order->order_number} via {$paymentMethod->name}",
-                        [
-                            'payment_method_id' => $paymentMethod->id,
-                            'payment_method_name' => $paymentMethod->name,
-                            'order_id' => $order->id,
-                            'order_number' => $order->order_number,
-                            'payment_date' => now()->toDateTimeString(),
-                        ]
-                    );
+                    if ($paymentMethod->name === 'Wallet') {
+                        if ($balance < $order->total) {
+                            throw new \Exception(__('Insufficient wallet balance'));
+                        }
+                        
+                        $walletService->payment(
+                            $user,
+                            $order->total,
+                            "دفع قيمة الطلب رقم {$order->order_number}"
+                        );
+                        
+                        // Mark order as paid
+                        $order->update([
+                            'status' => OrderStatus::PROCESSING->value,
+                            'paid_at' => now(),
+                        ]);
+
+                    } else {
+                        $walletService->generateTransaction(
+                            $user,
+                            $order->total,
+                            TransactionType::PAYMENT,
+                            TransactionStatus::COMPLETED,
+                            $balance,
+                            $balance, // Balance doesn't change for external payments
+                            "دفع قيمة الطلب رقم {$order->order_number} بواسطة {$paymentMethod->name}",
+                            [
+                                'payment_method_id' => $paymentMethod->id,
+                                'payment_method_name' => $paymentMethod->name,
+                                'order_id' => $order->id,
+                                'order_number' => $order->order_number,
+                                'payment_date' => now()->toDateTimeString(),
+                            ]
+                        );
+                    }
                 }
             }
 

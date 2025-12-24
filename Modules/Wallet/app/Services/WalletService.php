@@ -93,7 +93,7 @@ class WalletService
             'amount' => $amount,
             'balance_before' => $balanceBefore,
             'balance_after' => $balanceAfter,
-            'description' => $description ?? 'Deposit to wallet',
+            'description' => $description ?? 'إيداع في المحفظة',
             'meta' => $meta,
         ]);
     }
@@ -184,7 +184,7 @@ class WalletService
             $fromBalanceBefore = $fromWallet->balance;
             $fromBalanceAfter = $fromBalanceBefore - $amount;
 
-            $this->generateTransaction($fromUser, $amount, TransactionType::TRANSFER, TransactionStatus::COMPLETED, $fromBalanceBefore, $fromBalanceAfter, $description ?? "Transfer to user #{$toId}");
+            $this->generateTransaction($fromUser, $amount, TransactionType::TRANSFER, TransactionStatus::COMPLETED, $fromBalanceBefore, $fromBalanceAfter, $description ?? "تحويل للمستخدم رقم #{$toId}");
 
             $fromWallet->update(['balance' => $fromBalanceAfter]);
 
@@ -206,7 +206,7 @@ class WalletService
             $toBalanceBefore = $toWallet->balance;
             $toBalanceAfter = $toBalanceBefore + $amount;
 
-            $transaction = $this->generateTransaction($toUser, $amount, TransactionType::DEPOSIT, TransactionStatus::COMPLETED, $toBalanceBefore, $toBalanceAfter, $description ?? "Transfer from user #{$fromId}");
+            $transaction = $this->generateTransaction($toUser, $amount, TransactionType::DEPOSIT, TransactionStatus::COMPLETED, $toBalanceBefore, $toBalanceAfter, $description ?? "تحويل من المستخدم رقم #{$fromId}");
 
             $toWallet->update(['balance' => $toBalanceAfter]);
 

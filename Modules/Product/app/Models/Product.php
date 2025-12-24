@@ -62,13 +62,13 @@ class Product extends Model implements HasMedia
     {
         $this->addMediaCollection('products')
             ->singleFile()
-            ->useFallbackUrl(asset('storage/images/default.png'))
-            ->useFallbackPath(public_path('storage/images/default.png'));
+            ->useFallbackUrl(asset('supplier/images/01.png'))
+            ->useFallbackPath(public_path('supplier/images/01.png'));
     }
 
     public function getImageAttribute()
     {
-        return $this->getFirstMediaUrl('products') ?: asset('storage/images/default.png');
+        return $this->getFirstMediaUrl('products') ?: asset('supplier/images/01.png');
     }
 
     public function getImageUrlAttribute()

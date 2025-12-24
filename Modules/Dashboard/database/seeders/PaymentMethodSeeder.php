@@ -29,6 +29,10 @@ class PaymentMethodSeeder extends Seeder
                 'name' => 'Mastercard',
                 'is_active' => true,
             ],
+            [
+                'name' => 'Wallet',
+                'is_active' => true,
+            ],
         ];
 
         // Use updateOrCreate to avoid duplicates and allow re-running the seeder

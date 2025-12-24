@@ -228,6 +228,7 @@ return [
     'commands' => ConsoleServiceProvider::defaultCommands()
         ->merge([
             // New commands go here
+            App\Console\Commands\CancelExpiredAuctionsCommand::class,
         ])->toArray(),
 
     /*

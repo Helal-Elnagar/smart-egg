@@ -15,7 +15,7 @@ class NotificaionController extends Controller
         $notifications = auth()->user()
             ->notifications()
             ->orderBy('created_at', 'desc')
-            ->paginate(perPage: 2);
+            ->paginate(perPage: 10);
 
         if ($request->ajax()) {
             $html = view('supplier::website.pages.partials.notification_items', compact('notifications'))->render();

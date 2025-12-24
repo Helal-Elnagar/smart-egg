@@ -6,9 +6,10 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use App\Jobs\CancelExpiredAuctionsJob;
+use App\Jobs\CancelUnacceptedAuctionsJob;
 use Modules\Auction\Models\Auction;
 use Modules\Auction\Notifications\AuctionStatusChangedNotification;
-use Modules\Auction\Console\CheckAuctionTimeout;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -34,11 +35,23 @@ class AuctionServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
 
         Auction::updated(function (Auction $auction) {
-            if ($auction->wasChanged('status') && $auction->organization) {
-                try {
-                    $auction->organization->notify(new AuctionStatusChangedNotification($auction, $auction->status));
-                } catch (\Throwable $e) {
+            if (! $auction->wasChanged('status')) {
+                return;
+            }
+            try {
+                if ($auction->status === \Modules\Auction\Enums\AuctionStatus::CANCELLED) {
+                    if ($auction->organization) {
+                        $auction->organization->notify(new AuctionStatusChangedNotification($auction, $auction->status));
+                    }
+                    if ($auction->supplier) {
+                        $auction->supplier->notify(new AuctionStatusChangedNotification($auction, $auction->status));
+                    }
+                } else {
+                    if ($auction->organization) {
+                        $auction->organization->notify(new AuctionStatusChangedNotification($auction, $auction->status));
+                    }
                 }
+            } catch (\Throwable $e) {
             }
         });
     }
@@ -58,7 +71,6 @@ class AuctionServiceProvider extends ServiceProvider
     protected function registerCommands(): void
     {
         $this->commands([
-            CheckAuctionTimeout::class,
         ]);
     }
 
@@ -69,7 +81,42 @@ class AuctionServiceProvider extends ServiceProvider
     {
         $this->app->booted(function () {
             $schedule = $this->app->make(Schedule::class);
-            $schedule->command('auction:check-timeout')->hourly();
+            $minutes = (int) setting('auction_offer_timeout_hours', 24);
+            if ($minutes < 1) {
+                $minutes = 1;
+            }
+            // If minutes is 60 or more, run every minute to ensure we don't miss the window due to invalid cron
+            // otherwise run every X minutes
+            if ($minutes >= 60) {
+                 $schedule->job(new CancelExpiredAuctionsJob())
+                    ->everyMinute()
+                    ->withoutOverlapping()
+                    ->onOneServer();
+            } else {
+                $cron = sprintf('*/%d * * * *', $minutes);
+                $schedule->job(new CancelExpiredAuctionsJob())
+                    ->cron($cron)
+                    ->withoutOverlapping()
+                    ->onOneServer();
+            }
+
+            $accMinutes = (int) setting('auction_acceptance_timeout_hours', 48);
+            if ($accMinutes < 1) {
+                $accMinutes = 1;
+            }
+            
+            if ($accMinutes >= 60) {
+                 $schedule->job(new CancelUnacceptedAuctionsJob())
+                    ->everyMinute()
+                    ->withoutOverlapping()
+                    ->onOneServer();
+            } else {
+                $accCron = sprintf('*/%d * * * *', $accMinutes);
+                $schedule->job(new CancelUnacceptedAuctionsJob())
+                    ->cron($accCron)
+                    ->withoutOverlapping()
+                    ->onOneServer();
+            }
         });
     }
 

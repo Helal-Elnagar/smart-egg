@@ -12,12 +12,16 @@ use Modules\Auction\Models\Auction;
 use Modules\Auction\Models\AuctionOffer;
 use Modules\Auction\Notifications\NewOfferReceivedNotification;
 use Modules\Auction\Notifications\OfferAcceptedNotification;
+use Modules\Supplier\App\Models\SupplierFile;
+use Modules\Wallet\Services\WalletService;
+use Modules\Dashboard\Models\PaymentMethod;
 
 class AuctionService
 {
     public function __construct(
-        public AuctionRepository $auctions,
-        public AuctionOfferRepository $offers
+        protected AuctionRepository $auctions,
+        protected AuctionOfferRepository $offers,
+        protected WalletService $walletService
     ) {}
 
     public function listForOrganization(object $org): JsonResponse
@@ -91,7 +95,7 @@ class AuctionService
             return Responder::error(__('Item Not Found'), [], 404);
         }
 
-        if ($auction->status !== AuctionStatus::WAITING_FOR_OFFERS) {
+        if ($auction->status !== AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE) {
             return Responder::error(__('Auction is not open for accepting offers'), [], 400);
         }
 
@@ -129,6 +133,19 @@ class AuctionService
 
             $newStatus = AuctionStatus::WAITING_FOR_CONFIRMATION_AND_PAYMENT;
             if (! empty($data['payment_method_id'])) {
+                $paymentMethod = PaymentMethod::find($data['payment_method_id']);
+                if ($paymentMethod && $paymentMethod->name === 'Wallet') {
+                    // Check Balance and Pay
+                    $balance = $this->walletService->getUserBalance($org);
+                    if ($balance < $totalAmount) {
+                        throw new \Exception(__('Insufficient wallet balance'));
+                    }
+                    $this->walletService->payment(
+                        $org,
+                        $totalAmount,
+                        'دفع قيمة المزاد رقم #' . $auction->id
+                    );
+                }
                 $newStatus = AuctionStatus::PAID_AND_PROCESSING;
             } elseif (! empty($data['bank_id']) || ! empty($data['company_id'])) {
                 $newStatus = AuctionStatus::WAITING_FOR_PAYMENT_CONFIRMATION_FROM_FINANCE;
@@ -147,6 +164,14 @@ class AuctionService
                 'fees_minimum_adjustment' => $minAdjust,
                 'total_amount' => $totalAmount,
             ]);
+
+            // Save auction attachments to supplier files upon acceptance
+            foreach ($auction->getMedia('attachments') as $media) {
+                SupplierFile::firstOrCreate([
+                    'supplier_id' => $offer->supplier_id,
+                    'media_id' => $media->id,
+                ]);
+            }
 
             if ($offer->supplier) {
                 $offer->supplier->notify(new OfferAcceptedNotification($offer));
@@ -220,6 +245,16 @@ class AuctionService
                 'status' => AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL,
             ]);
 
+            // Ensure new and existing auction attachments are in supplier files
+            if ($auction->supplier_id) {
+                foreach ($auction->getMedia('attachments') as $media) {
+                    SupplierFile::firstOrCreate([
+                        'supplier_id' => $auction->supplier_id,
+                        'media_id' => $media->id,
+                    ]);
+                }
+            }
+
             DB::commit();
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -230,9 +265,93 @@ class AuctionService
         return Responder::success($auction->refresh(), __('Payment confirmed'));
     }
 
+    public function cancelAuction(object $org, int $auctionId, array $data): JsonResponse
+    {
+        $auction = Auction::where('id', $auctionId)
+            ->where('organization_id', $org->id)
+            ->where('organization_type', get_class($org))
+            ->first();
+
+        if (! $auction) {
+            return Responder::error(__('Item Not Found'), [], 404);
+        }
+
+        if (in_array($auction->status, [AuctionStatus::RECEIVED, AuctionStatus::CLOSED], true)) {
+            return Responder::error(__('Invalid Status Transition'), [], 400);
+        }
+
+        $reasonId = $data['reason_id'] ?? null;
+        $reasonNotes = $data['reason_notes'] ?? null;
+
+        $isGateway = (string) $auction->payment_type === 'gateway' || ! empty($auction->payment_method_id);
+        $isBankOrCompany = (string) $auction->payment_type !== 'gateway' && empty($auction->payment_method_id);
+
+        if ($isGateway) {
+            if ($auction->status !== AuctionStatus::PAID_AND_PROCESSING) {
+                return Responder::error(__('Only paid & processing auctions can be cancelled for online/cash payments'), [], 400);
+            }
+            try {
+                DB::beginTransaction();
+                $auction->update([
+                    'status' => AuctionStatus::CANCELLED,
+                    'reason_id' => $reasonId,
+                    'reason_notes' => $reasonNotes,
+                ]);
+
+                // Refund total amount to organization wallet
+                $organization = $auction->organization;
+                if ($organization && (float) $auction->total_amount > 0) {
+                    /** @var WalletService $wallet */
+                    $wallet = app(WalletService::class);
+                    $wallet->refund(
+                        $organization,
+                        (float) $auction->total_amount,
+                        sprintf('Refund for cancellation of auction #%d', $auction->id)
+                    );
+                }
+
+                // Reject all offers
+                AuctionOffer::where('auction_id', $auction->id)->update(['status' => 'rejected']);
+
+                DB::commit();
+            } catch (\Throwable $e) {
+                DB::rollBack();
+
+                return Responder::error($e->getMessage(), [], 500);
+            }
+        } elseif ($isBankOrCompany) {
+            if ($auction->status !== AuctionStatus::WAITING_FOR_PAYMENT_CONFIRMATION_FROM_FINANCE) {
+                return Responder::error(__('Only finance-pending auctions can be cancelled for bank/company payments'), [], 400);
+            }
+
+            $auction->update([
+                'status' => AuctionStatus::CANCELLED,
+                'reason_id' => $reasonId,
+                'reason_notes' => $reasonNotes,
+            ]);
+
+            AuctionOffer::where('auction_id', $auction->id)->update(['status' => 'rejected']);
+        } else {
+            return Responder::error(__('Unsupported payment configuration for cancellation'), [], 400);
+        }
+
+        return Responder::success($auction->refresh(), __('Auction cancelled'));
+    }
+
     public function showForSupplier(int $id): JsonResponse
     {
-        $auction = Auction::with(['items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'address', 'media'])
+        $auction = Auction::with([
+                'items.product',
+                'items.variant',
+                'paymentMethod',
+                'bank',
+                'company',
+                'address',
+                'media',
+                'offers.supplier',
+                'offers.items.product',
+                'offers.items.variant',
+            ])
             ->find($id);
         if (! $auction) {
             return Responder::error(__('Item Not Found'), [], 404);

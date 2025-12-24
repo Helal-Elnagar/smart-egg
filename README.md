@@ -7,55 +7,171 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
-## About Laravel
+# Smaregg Project Documentation
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+This document provides step-by-step instructions for installing, deploying, and configuring the Smaregg application.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Prerequisites
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Ensure your server or development environment meets the following requirements:
 
-## Learning Laravel
+- **PHP**: >= 8.3
+- **Composer**: Latest version
+- **Node.js & NPM**: Latest LTS version
+- **Database**: MySQL, MariaDB, or PostgreSQL
+- **Web Server**: Nginx or Apache
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Installation (Local Development)
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Follow these steps to set up the project locally:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1.  **Clone the Repository**
+    ```bash
+    git clone <repository_url>
+    cd smaregg
+    ```
 
-## Laravel Sponsors
+2.  **Install PHP Dependencies**
+    ```bash
+    composer install
+    ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+3.  **Install Frontend Dependencies**
+    ```bash
+    npm install
+    ```
 
-### Premium Partners
+4.  **Environment Configuration**
+    Copy the example environment file and configure it:
+    ```bash
+    cp .env.example .env
+    ```
+    Update the `.env` file with your database credentials and other settings:
+    ```ini
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=smaregg
+    DB_USERNAME=root
+    DB_PASSWORD=
+    ```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+5.  **Generate Application Key**
+    ```bash
+    php artisan key:generate
+    ```
 
-## Contributing
+6.  **Run Migrations & Seeders**
+    Set up the database structure and default data:
+    ```bash
+    php artisan migrate --seed
+    ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+7.  **Build Frontend Assets**
+    ```bash
+    npm run build
+    ```
 
-## Code of Conduct
+8.  **Link Storage**
+    Create the symbolic link for public file storage:
+    ```bash
+    php artisan storage:link
+    ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+9.  **Start Local Server**
+    ```bash
+    php artisan serve
+    ```
 
-## Security Vulnerabilities
+## Deployment (Production)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+For production environments, follow the installation steps above, then perform these additional optimizations:
 
-## License
+1.  **Directory Permissions**
+    Ensure the web server (e.g., `www-data`) has write access to storage and cache directories:
+    ```bash
+    chmod -R 775 storage bootstrap/cache
+    chown -R www-data:www-data storage bootstrap/cache
+    ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+2.  **Optimize Configuration**
+    Cache config, routes, and views for better performance:
+    ```bash
+    php artisan config:cache
+    php artisan route:cache
+    php artisan view:cache
+    ```
+
+3.  **Web Server Configuration**
+    Point your web server document root to the `public` directory.
+
+## Cron Jobs & Scheduling
+
+The application uses Laravel's task scheduler to handle background tasks such as auction expiration.
+
+### 1. Setup the Scheduler
+Add the following Cron entry to your server to run the Laravel scheduler every minute:
+
+```bash
+* * * * * cd /path-to-your-project && php artisan schedule:run >> /dev/null 2>&1
+```
+
+### 2. Scheduled Tasks
+The following jobs are automatically scheduled by the application:
+
+-   **CancelExpiredAuctionsJob**:
+    -   **Frequency**: Runs dynamically based on the `auction_offer_timeout_hours` setting (in minutes).
+    -   **Purpose**: Cancels auctions that have been waiting for offers longer than the allowed time.
+
+-   **CancelUnacceptedAuctionsJob**:
+    -   **Frequency**: Runs dynamically based on the `auction_acceptance_timeout_hours` setting (in minutes).
+    -   **Purpose**: Cancels auctions that have been waiting for offer acceptance longer than the allowed time.
+
+## Queues
+
+This application uses queues to handle background processing, such as sending notifications and processing jobs.
+
+### 1. Configuration
+Ensure your `.env` file is configured to use a queue driver (e.g., `database` or `redis`):
+
+```ini
+QUEUE_CONNECTION=database
+```
+
+### 2. Running the Queue Worker
+You need to keep a queue worker running to process jobs. In production, use a process monitor like **Supervisor**.
+
+**Manual Run (for testing):**
+```bash
+php artisan queue:work --tries=3 --timeout=90
+```
+
+**Supervisor Configuration Example:**
+Create a file at `/etc/supervisor/conf.d/smaregg-worker.conf`:
+
+```ini
+[program:smaregg-worker]
+process_name=%(program_name)s_%(process_num)02d
+command=php /path-to-your-project/artisan queue:work database --sleep=3 --tries=3 --max-time=3600
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+user=www-data
+numprocs=2
+redirect_stderr=true
+stdout_logfile=/path-to-your-project/storage/logs/worker.log
+stopwaitsecs=3600
+```
+
+After creating the configuration:
+```bash
+sudo supervisorctl reread
+sudo supervisorctl update
+sudo supervisorctl start smaregg-worker:*
+```
+
+## Troubleshooting
+
+-   **Logs**: Check `storage/logs/laravel.log` for application errors.
+-   **Auction Logs**: Specific logs for auction cancellations are found in `storage/logs/auction_cancel-{date}.log`.

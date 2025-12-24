@@ -7,6 +7,7 @@ use Modules\Auction\App\Http\Requests\Api\OrganizationAcceptOfferRequest;
 use Modules\Auction\App\Http\Requests\Api\OrganizationAuctionStoreRequest;
 use Modules\Auction\App\Http\Requests\Api\OrganizationConfirmPaymentRequest;
 use Modules\Auction\App\Services\AuctionService;
+use Modules\Auction\App\Http\Requests\Api\OrganizationCancelRequest;
 
 class OrganizationAuctionController extends Controller
 {
@@ -52,6 +53,13 @@ class OrganizationAuctionController extends Controller
         $user = auth()->user();
 
         return $this->service->confirmPayment($user, (int) $id, $request->validated());
+    }
+
+    public function cancel(OrganizationCancelRequest $request, $id): \Illuminate\Http\JsonResponse
+    {
+        $user = auth()->user();
+
+        return $this->service->cancelAuction($user, (int) $id, $request->validated());
     }
 
     // Payment init is handled in service layer when needed.

@@ -18,6 +18,20 @@ class AuctionOfferResource extends JsonResource
             'supplier' => $this->whenLoaded('supplier', function () {
                 return new SupplierResource($this->supplier);
             }),
+            'items' => 
+              $this->items->map(function ($i) {
+                    return [
+                        'id' => $i->id,
+                        'auction_item_id' => $i->auction_item_id,
+                        'product_name' => $i->product->name ?? null,
+                        'variant_name' => $i->variant->name ?? null,
+                         'image_url' => $i->product?->image_url,
+
+                        'quantity' => (int) $i->quantity,
+                        'price' => $i->price !== null ? (float) $i->price : null,
+                    ];
+                
+            })
         ];
     }
 }

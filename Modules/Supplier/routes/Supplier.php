@@ -29,10 +29,11 @@ Route::middleware(['web', 'auth:supplier'])->name('website.')->group(function ()
 });
 
 use Modules\Supplier\App\Http\Controllers\Website\AuctionController;
+use Modules\Supplier\App\Http\Controllers\Website\DashboardController;
 
 // Supplier website pages (protected)
 Route::middleware(['auth:supplier'])->group(function () {
-    Route::view('/home', 'supplier::website.pages.home')->name('website.home');
+    Route::get('/home', [DashboardController::class, 'index'])->name('website.home');
 
     // Auctions (was Orders)
     Route::get('/orders', [AuctionController::class, 'index'])->name('website.orders');
