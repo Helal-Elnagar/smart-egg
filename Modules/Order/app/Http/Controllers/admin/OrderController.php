@@ -150,30 +150,34 @@ class OrderController extends Controller
             'refund_amount' => 'nullable|required_if:action,accept|numeric|min:0',
         ]);
 
-        $order = Order::findOrFail($id);
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($request, $id) {
+            // Lock the order row to prevent race conditions (double submissions)
+            $order = Order::lockForUpdate()->findOrFail($id);
 
-        // Check if order is in a valid state for resolution
-        if (! in_array($order->status, [OrderStatus::REQUEST_CANCEL->value, OrderStatus::PROBLEM->value])) {
-            return response()->json(['message' => __('Invalid order status for resolution')], 400);
-        }
+            // Check if order is in a valid state for resolution
+            if (! in_array($order->status, [OrderStatus::REQUEST_CANCEL->value, OrderStatus::PROBLEM->value])) {
+                return response()->json(['message' => __('Invalid order status for resolution')], 400);
+            }
 
-        if ($request->action === 'accept' && $request->refund_amount > $order->total) {
-            return response()->json(['message' => __('Refund amount cannot be greater than order total')], 422);
-        }
+            if ($request->action === 'accept' && $request->refund_amount > $order->total) {
+                return response()->json(['message' => __('Refund amount cannot be greater than order total')], 422);
+            }
 
-        try {
-            app(\Modules\Order\Services\OrderService::class)->resolveOrderRequest(
-                $order,
-                $request->action,
-                $request->refund_amount
-            );
-        } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 400);
-        }
+            try {
+                \Illuminate\Support\Facades\Log::info("OrderController: Resolving request for order $id with action " . $request->action);
+                app(\Modules\Order\Services\OrderService::class)->resolveOrderRequest(
+                    $order,
+                    $request->action,
+                    $request->refund_amount
+                );
+            } catch (\Exception $e) {
+                return response()->json(['message' => $e->getMessage()], 400);
+            }
 
-        return response()->json([
-            'message' => __('Request resolved successfully'),
-        ]);
+            return response()->json([
+                'message' => __('Request resolved successfully'),
+            ]);
+        });
     }
 
     public function downloadInvoice(Order $order)
