@@ -9,6 +9,8 @@ use Modules\Coupon\Models\Coupon;
 use Modules\Product\Models\Product;
 use Modules\Product\Models\ProductVariant;
 use Modules\Wallet\Models\Wallet;
+use Modules\Order\Models\Order;
+
 
 class CartService
 {
@@ -167,32 +169,39 @@ class CartService
     /**
      * Apply coupon to cart
      */
-    public function applyCoupon($user, string $couponCode): Cart
-    {
-        $cart = $this->getOrCreateCart($user);
-        $coupon = Coupon::where('code', $couponCode)->firstOrFail();
+public function applyCoupon($user, string $couponCode): Cart
+{
+    $cart = $this->getOrCreateCart($user);
+    $coupon = Coupon::where('code', $couponCode)->firstOrFail();
 
-        // Validate coupon
-        if (! $coupon->isValid()) {
-            throw new \Exception('Coupon is not valid or has expired');
-        }
-
-        // Ensure cart has latest totals before checking minimum purchase
-        $this->recalculateCartTotals($cart);
-        $cart->refresh();
-
-        // Check minimum purchase requirement if exists
-        if ($coupon->min_purchase && $cart->subtotal < $coupon->min_purchase) {
-            throw new \Exception(__('cart.coupon_min_purchase_not_met'));
-        }
-
-        $cart->coupon_id = $coupon->id;
-        $cart->save();
-
-        $this->recalculateCartTotals($cart);
-
-        return $cart->fresh(['cartItems.product', 'coupon']);
+    if (! $coupon->isValid()) {
+        throw new \Exception(__('cart.coupon_invalid'));
     }
+
+    $alreadyUsed = Order::where('user_id', $user->id)
+        ->where('coupon_id', $coupon->id)
+        ->whereNotNull('paid_at')
+        ->exists();
+
+    if ($alreadyUsed) {
+        throw new \Exception(__('cart.coupon_used_before'));
+    }
+
+    $this->recalculateCartTotals($cart);
+    $cart->refresh();
+
+    if ($coupon->min_purchase && $cart->subtotal < $coupon->min_purchase) {
+        throw new \Exception(__('cart.coupon_min_purchase_not_met'));
+    }
+
+    $cart->coupon_id = $coupon->id;
+    $cart->save();
+
+    $this->recalculateCartTotals($cart);
+
+    return $cart->fresh(['cartItems.product', 'coupon']);
+}
+
 
     /**
      * Remove coupon from cart
