@@ -2,11 +2,12 @@
 
 namespace Modules\Stores\App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use App\Http\Controllers\Controller;
+use Modules\Stores\App\Services\StoreService;
+use Modules\Stores\Http\Requests\Api\VerifyResetOtp;
 use Modules\Stores\App\Http\Requests\Api\StoreResetPasswordRequest;
 use Modules\Stores\App\Http\Requests\Api\StoreSendResetPasswordRequest;
-use Modules\Stores\App\Services\StoreService;
 
 class StoreResetPasswordController extends Controller
 {
@@ -15,6 +16,12 @@ class StoreResetPasswordController extends Controller
     public function sendResetPassword(StoreSendResetPasswordRequest $request): JsonResponse
     {
         return $this->service->sendResetPasswordOtp($request->validated());
+    }
+
+
+       public function verifyOtp(VerifyResetOtp $request): JsonResponse
+    {
+        return $this->service->verifyResetPasswordOtp($request->validated());
     }
 
     public function resetPassword(StoreResetPasswordRequest $request): JsonResponse

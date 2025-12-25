@@ -341,6 +341,26 @@ trait HasOtp
         return true;
     }
 
+  public function verifyAndMarkOtp(string $otpCode): bool
+    {
+        $isValid = $this->verifyOtp($otpCode);
+
+        if ($isValid) {
+            $otp = $this->otp;
+            if ($otp) {
+                $otp->update(['verified_at' => now()]);
+            }
+        }
+
+        return $isValid;
+    }
+
+      public function isOtpVerified(): bool
+    {
+        $otp = $this->otp;
+        return $otp && $otp->verified_at !== null;
+    }
+
     /**
      * Verify OTP and delete it after successful verification.
      * Use this method when you want to automatically clean up the OTP after verification.

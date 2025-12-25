@@ -23,10 +23,7 @@ class StoreResetPasswordRequest extends BasicRequest
                 'confirmed',
             ],
 
-            'otp' => [
-                'required',
-                'digits:5',
-            ],
+        
         ];
     }
 

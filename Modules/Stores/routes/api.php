@@ -9,6 +9,8 @@ Route::prefix('store')->group(function () {
     Route::post('/verify-otp', [StoreAuthController::class, 'verifyOtp'])->name('api.store.verify_otp');
     Route::post('/resend-otp', [StoreAuthController::class, 'resendOtp'])->name('api.store.resend_otp');
     Route::post('/send-reset-password', [StoreResetPasswordController::class, 'sendResetPassword'])->name('api.store.send_reset_password');
+        Route::post('verify-reset-password-otp', [StoreResetPasswordController::class, 'verifyOtp']);
+
     Route::post('/reset-password', [StoreResetPasswordController::class, 'resetPassword'])->name('api.store.reset_password');
     Route::post('/login', [StoreAuthController::class, 'login'])->name('api.store.login');
 

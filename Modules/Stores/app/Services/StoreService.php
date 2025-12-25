@@ -134,34 +134,42 @@ class StoreService
         return Responder::success(__('OTP sent successfully.'));
     }
 
+       public function verifyResetPasswordOtp(array $data): JsonResponse
+    {
+        $user = $this->repository->getByMobile($data['mobile_number']);
+
+        if (! $user) {
+            return Responder::error(__('Not Found'), [], 404);
+        }
+
+        if(! $user->verifyAndMarkOtp($data['otp'])) {
+            return Responder::error('The provided OTP does not match this phone number.', [], 422);
+        }
+
+        return Responder::success(__('OTP verified successfully.'));
+    }
+
     public function resetPasswordWhenLogout(array $data): JsonResponse
     {
-        $store = $this->repository->getByMobile($data['mobile_number']);
+        $user = $this->repository->getByMobile($data['mobile_number']);
 
-        if (! $store) {
-            return Responder::error(__('Item Not Found'), [], 404);
+        if (! $user) {
+            return Responder::error(__('Not Found'), [], 404);
         }
 
-        // Check if new password equals old password
-        if (Hash::check($data['password'], $store->password)) {
-            return Responder::error(
-                __('New password must be different from the old password.'),
-                [],
-                422
-            );
+        if(! $user->isOtpVerified()) {
+            return Responder::error('Please verify your OTP first.', [], 422);
         }
 
-        if (! $store->verifyAndDeleteOtp($data['otp'])) {
-            return Responder::error(
-                __('The provided OTP does not match this phone number.'),
-                [],
-                422
-            );
+        if (Hash::check($data['password'], $user->password)) {
+            return Responder::error(__('New password cannot be the same as the old password.'), [], 422);
         }
 
-        $store->update([
+        $user->update([
             'password' => Hash::make($data['password']),
         ]);
+
+        $user->deleteOtp();
 
         return Responder::success(__('Password reset successfully'));
     }
