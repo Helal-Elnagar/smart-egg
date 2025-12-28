@@ -63,15 +63,8 @@ class CartController extends Controller
                 $request->quantity
             );
 
-            return Responder::success(
-                new CartResource($cart),
-                __('cart.item_updated', [
-                    'variant_id' => $id,
-                    'quantity' => $request->quantity,
-                    'total' => $cart->total,
-                    'count' => $cart->cartItems->sum('quantity')
-                ])
-            );
+        return Responder::success(new CartResource($cart));
+
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return Responder::error(__('cart.not_found') ?? 'Cart not found', 404);
         } catch (\Exception $e) {

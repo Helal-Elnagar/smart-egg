@@ -15,14 +15,14 @@ class OrganizationVerifyOtpRequest extends BasicRequest
     {
         return [
             'mobile_number' => ['required', 'string', 'exists:organizations,mobile_number'],
-            'otp' => ['required', 'digits_between:4,6'],
+            'otp' => ['required', 'digits:5'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'otp.digits_between' => 'يجب أن يكون حقل OTP بين 4 و6 أرقام.',
+            'otp.digits' => 'يجب أن يحتوي كود التفعيل علي 5 أرقام.',
         ];
     }
 }
