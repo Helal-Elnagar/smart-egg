@@ -20,17 +20,17 @@ class CartController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+public function index()
     {
         $cart = $this->cartService->getCartWithRelations(auth('sanctum')->user());
 
         if (! $cart) {
-            return Responder::success([], __('apis.success'));
+            return Responder::success( __('apis.cart_is_empty'));
         }
 
-        return Responder::success([
+        return Responder::success(
             new CartResource($cart),
-        ]);
+        );
     }
 
     /**
