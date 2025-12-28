@@ -115,7 +115,7 @@ class OrganizationService
 
         return Responder::success(__('Account deleted successfully'));
     }
-}
+
 
     public function resetPasswordWhenLogout(array $data): JsonResponse
     {
