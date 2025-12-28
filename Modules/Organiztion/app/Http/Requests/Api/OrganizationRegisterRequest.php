@@ -15,10 +15,10 @@ class OrganizationRegisterRequest extends BasicRequest
     {
         return [
             'account_type' => ['required', 'in:government,institution,factory,company,hospital'],
-            'full_name' => ['required', 'string', 'max:255'],
+            'full_name' => ['required','string','min:3','max:255'],
             'mobile_number' => ['required', 'string', 'max:30', 'unique:organizations,mobile_number', 'regex:/^0?5[0-9]{8}$/'],
-            'email' => ['required', 'email', 'unique:organizations,email'],
-            'password' => ['required', 'confirmed', 'string', 'min:8'],
+            'email' => ['required', 'email:rfc,dns', 'unique:organizations,email'],
+            'password' => ['required', 'confirmed', 'string', 'min:6'],
             'establishment_name' => ['required', 'string', 'max:255'],
             'establishment_logo' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10221'],
             'commercial_registration_number' => ['required', 'string', 'digits:10', 'regex:/^[0-9]+$/', 'unique:organizations,commercial_registration_number'],

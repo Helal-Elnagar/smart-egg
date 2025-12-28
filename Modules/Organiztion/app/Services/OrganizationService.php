@@ -65,8 +65,9 @@ class OrganizationService
         try {
             $org->resendOtp();
         } catch (\Exception $e) {
-            return Responder::error($e->getMessage(), [], 429);
-        }
+    return Responder::error(__('تعديت الحد الأقصى اليومي لإعادة إرسال كود التفعيل'), [], 404);
+}
+
 
         return Responder::success(__('OTP sent successfully.'));
     }
@@ -144,8 +145,12 @@ class OrganizationService
     {
         $org = $this->repository->getByMobile($credentials['mobile_number']);
         if (! $org) {
-            return Responder::error(__('Item Not Found'), [], 404);
-        }
+        return Responder::error(
+            __('البيانات المدخلة غير متطابقة مع البيانات المسجلة لدينا'),
+            [],
+            403
+        );
+       }
 
         if (! $org->otp_verified) {
             return Responder::error(__('Your account is not verified yet.'), [], 403);
@@ -164,8 +169,12 @@ class OrganizationService
         }
 
         if (! Hash::check($credentials['password'], $org->password)) {
-            return Responder::error(__('Invalid password'), [], 403);
-        }
+           return Responder::error(
+            __('البيانات المدخلة غير متطابقة مع البيانات المسجلة لدينا'),
+            [],
+            403
+        );      
+      }
 
         $token = $org->createToken('device');
 
