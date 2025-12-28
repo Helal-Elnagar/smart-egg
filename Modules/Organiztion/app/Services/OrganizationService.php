@@ -98,6 +98,24 @@ class OrganizationService
         return Responder::success(__('OTP verified successfully.'));
     }
 
+    public function deleteAccount($organization): JsonResponse
+    {
+        $prefix = 'deleted_' . time() . '_';
+
+        $organization->update([
+            'email' => $prefix . $organization->email,
+            'mobile_number' => $prefix . $organization->mobile_number,
+            'commercial_registration_number' => $prefix . $organization->commercial_registration_number,
+            'tax_number' => $prefix . $organization->tax_number,
+        ]);
+
+        $organization->tokens()->delete();
+        $organization->delete();
+
+        return Responder::success(__('Account deleted successfully'));
+    }
+}
+
     public function resetPasswordWhenLogout(array $data): JsonResponse
     {
         $user = $this->repository->getByMobile($data['mobile_number']);

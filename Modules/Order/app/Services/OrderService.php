@@ -87,28 +87,37 @@ class OrderService
                 $data['order_number'] = $this->generateOrderNumber();
             }
 
-            // Define fees settings
-            $purchaseFee = (float) setting('fees_purchase_fee', 0);
-            $financialOpsFee = (float) setting('fees_financial_operations_fee', 0);
-            $commissionPercent = (float) setting('fees_supplier_commission_percent', 0);
+            // Define fees settings - Ordinary Order
+            // Requirement: Apply VAT only. Remove platform_commission, purchase_fee, financial_operations_fee.
+            $purchaseFee = 0.0;
+            $financialOpsFee = 0.0;
+            $commissionPercent = 0.0;
             $minOrder = (float) setting('fees_minimum_order', 0);
             $minAdjust = 0.0;
 
             if ($useCartTotals) {
                 $subtotal = $cart->subtotal;
-                $vatAmount = $cart->vat_amount;
+                $vatAmount = $cart->vat_amount; // Note: Cart VAT might be calculated with old logic if not updated.
+                // Ideally, we should recalculate VAT here to be safe, or assume Cart is updated.
+                // But CartService also needs update if we want Cart to reflect correct VAT.
+                // For now, let's assume CartService is correct or we recalculate.
+                // If we want to enforce the new VAT setting, we should probably recalculate $vatAmount here or rely on CartService update.
+                // Let's recalculate VAT to be safe if it's simple.
+                // $vatAmount = $this->calculateVAT($subtotal); // But Cart might have complex logic? No, it's just VAT.
+                
                 $discount = $cart->discount;
                 $walletDeduction = $cart->wallet_deduction;
                 $data['coupon_id'] = $cart->coupon_id;
 
-                // Use cart delivery fee
+                // Use cart delivery fee or setting
+                // If Cart has delivery fee, use it. If not, use setting.
                 $shippingFee = $cart->delivery_fee ?? (float) setting('fees_fixed_shipping_fee', 0);
 
-                // Calculate commission on subtotal
-                $commissionAmount = round(($subtotal * $commissionPercent) / 100, 2);
+                // Calculate commission on subtotal (Should be 0 now)
+                $commissionAmount = 0.0;
 
                 // Calculate total including extra fees
-                $payableBeforeWallet = $subtotal + $vatAmount - $discount + $shippingFee + $purchaseFee + $financialOpsFee + $commissionAmount;
+                $payableBeforeWallet = $subtotal + $vatAmount - $discount + $shippingFee + $purchaseFee + $financialOpsFee;
 
                 // Re-validate wallet deduction if total increased
                 if ($walletDeduction > $payableBeforeWallet) {
@@ -130,9 +139,9 @@ class OrderService
                 $walletDeduction = (float) ($data['wallet_deduction'] ?? 0);
 
                 $shippingFee = (float) setting('fees_fixed_shipping_fee', 0);
-                $commissionAmount = round(($subtotal * $commissionPercent) / 100, 2);
+                $commissionAmount = 0.0;
 
-                $payableBeforeWallet = $subtotal + $vatAmount - $discount + $shippingFee + $purchaseFee + $financialOpsFee + $commissionAmount;
+                $payableBeforeWallet = $subtotal + $vatAmount - $discount + $shippingFee + $purchaseFee + $financialOpsFee;
                 if ($walletDeduction > $payableBeforeWallet) {
                     $walletDeduction = $payableBeforeWallet;
                 }
@@ -154,6 +163,7 @@ class OrderService
             $data['purchase_fee'] = $purchaseFee;
             $data['financial_operations_fee'] = $financialOpsFee;
             $data['minimum_order_adjustment'] = $minAdjust;
+            $data['platform_commission'] = 0.0;
 
             // Set default status if not provided
             if (empty($data['status'])) {
@@ -418,11 +428,12 @@ class OrderService
     }
 
     /**
-     * Calculate VAT (15% of subtotal)
+     * Calculate VAT
      */
     private function calculateVAT(float $subtotal): float
     {
-        $vatRate = 0.15; // 15% VAT
+        $vatPercent = (float) setting('fees_vat_percent', 15);
+        $vatRate = $vatPercent / 100;
 
         return round($subtotal * $vatRate, 2);
     }

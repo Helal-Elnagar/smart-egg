@@ -22,6 +22,7 @@ Route::controller(AuthController::class)->group(function () {
     Route::get('/verification-code', 'verificationCode')->name('auth.verification');
     Route::post('/verification-code', 'submitVerificationCode')->name('auth.verification.submit');
     Route::get('/register/success', 'registerSuccess')->name('auth.register.success');
+    Route::post('/delete-account', 'deleteAccount')->middleware('auth:supplier')->name('auth.delete_account');
 });
 
 Route::middleware(['web', 'auth:supplier'])->name('website.')->group(function () {
@@ -30,6 +31,8 @@ Route::middleware(['web', 'auth:supplier'])->name('website.')->group(function ()
 
 use Modules\Supplier\App\Http\Controllers\Website\AuctionController;
 use Modules\Supplier\App\Http\Controllers\Website\DashboardController;
+
+use Modules\Supplier\App\Http\Controllers\Website\WalletController;
 
 // Supplier website pages (protected)
 Route::middleware(['auth:supplier'])->group(function () {
@@ -47,7 +50,11 @@ Route::middleware(['auth:supplier'])->group(function () {
     Route::view('/files', 'supplier::website.pages.files')->name('website.files');
     Route::get('/notifications', [NotificaionController::class, 'index'])->name('website.notifications');
     Route::delete('/notifications/delete-all', [NotificaionController::class, 'deleteAll'])->name('website.notifications.delete_all');
-    Route::view('/wallet', 'supplier::website.pages.wallet')->name('website.wallet');
+    
+    // Wallet Routes
+    Route::get('/wallet', [WalletController::class, 'index'])->name('website.wallet');
+    Route::post('/wallet/deposit', [WalletController::class, 'deposit'])->name('website.wallet.deposit');
+    Route::post('/wallet/withdraw', [WalletController::class, 'withdraw'])->name('website.wallet.withdraw');
 
     // Product Pricing Routes
     Route::get('/products', [ProductPricingController::class, 'index'])->name('products.index');

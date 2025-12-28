@@ -19,6 +19,8 @@ class AuctionOffer extends Model
         'price',
         'notes',
         'status',
+        'shipping_company_id',
+        'insurance_company_id',
     ];
 
     public function auction(): BelongsTo

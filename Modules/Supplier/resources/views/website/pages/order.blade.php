@@ -115,7 +115,6 @@
               S::PAID_AND_PROCESSING => S::PROCESSED,
               S::PROCESSED => S::SHIPPING,
               S::SHIPPING => S::SHIPPED_AND_WAITING_DELIVERY,
-              S::SHIPPED_AND_WAITING_DELIVERY => S::RECEIVED,
               default => null,
             };
             $nextText = match($curStatus) {
@@ -124,7 +123,6 @@
               S::PAID_AND_PROCESSING => 'تم التجهيز',
               S::PROCESSED => 'جاري الشحن',
               S::SHIPPING => 'تم الشحن وفي انتظار الاستلام',
-              S::SHIPPED_AND_WAITING_DELIVERY => 'تم الاستلام',
               default => null,
             };
           @endphp
@@ -154,6 +152,7 @@
             @else
             <p class="order-text"> غير محدد </p>
           @endif
+          </div>
           <div class="order-status-block">
             <label class="order-label">
               <i class="las la-comment order-list-icon"></i> الملاحظات والشروط </label>
@@ -169,20 +168,47 @@
             <p class="order-text"> {{ $reasonText ?: 'غير محدد' }} </p>
           </div>
           @endif
-          @if($auction->media->count() > 0)
+
+          @if($auction->status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE && $myOffer)
           <div class="order-status-block">
             <label class="order-label">
-              <i class="las la-file order-list-icon"></i> المرفقات </label>
-            @foreach($auction->media as $media)
-            <div class="attachment-bar">
-              <div class="attachment-details">
-                <span class="order-text"> {{ $media->file_name }} </span>
+              <i class="las la-boxes order-list-icon"></i> عرض السعر المرسل </label>
+            @foreach($myOffer->items as $offerItem)
+            <div class="proposal-block">
+              <div class="product-details">
+                <div class="product-img">
+                  <img class="img-responsive" src="{{ $offerItem->product->image_url ?? asset('images/01.png') }}" alt="product image">
+                </div>
+                <div class="product-text">
+                  <h3 class="product-title"> {{ $offerItem->product->name }} @if($offerItem->variant) - {{ $offerItem->variant->name }} @endif </h3>
+                  <ul class="product-details-list">
+                    <li>
+                      <i class="las la-border-all product-details-list-icon"></i> {{ __($offerItem->product->product_type) }}
+                    </li>
+                    @if($offerItem->variant)
+                    <li>
+                      <i class="las la-weight-hanging product-details-list-icon"></i> {{ $offerItem->variant->name }}
+                    </li>
+                    @endif
+                  </ul>
+                  <div class="product-det">
+                    <ul class="product-details-list">
+                      <li class="product-details-list-label"> الكمية المطلوبة </li>
+                      <li> {{ $offerItem->quantity }} </li>
+                    </ul>
+                    <ul class="product-details-list">
+                      <li class="product-details-list-label"> السعر المعروض </li>
+                      <li> {{ number_format($offerItem->price, 2) }} ر.س </li>
+                    </ul>
+                  </div>
+                </div>
               </div>
-              <a href="{{ $media->getUrl() }}" target="_blank" class="download-link"> تحميل </a>
             </div>
             @endforeach
           </div>
           @endif
+
+          @if($auction->status !== \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE)
           <div class="order-status-block">
             <label class="order-label">
               <i class="las la-boxes order-list-icon"></i> المنتجات </label>
@@ -213,6 +239,55 @@
             </div>
             @endforeach
           </div>
+          @endif
+          <div class="order-status-block">
+            @php
+                $fees_shipping = $auction->fees_shipping ?? 0;
+                $fees_purchase = $auction->fees_purchase ?? 0;
+                $fees_financial_operations = $auction->fees_financial_operations ?? 0;
+                $fees_minimum_adjustment = $auction->fees_minimum_adjustment ?? 0;
+                $fees_vat = $auction->fees_vat ?? 0;
+                $total_amount = $auction->total_amount ?? 0;
+                $items_total = $total_amount - $fees_vat - $fees_shipping - $fees_purchase - $fees_financial_operations - $fees_minimum_adjustment;
+            @endphp
+          <ul class="total-list">
+            <li>
+              <span class="total-list-text"> اجمالي التكلفة </span>
+              <span class="total-list-text"> {{ number_format($items_total, 2) }} ر.س </span>
+            </li>
+            <li>
+              <span class="total-list-text"> إجمالي رسوم التوصيل </span>
+              <span class="total-list-text"> {{ number_format($fees_shipping, 2) }} ر.س </span>
+            </li>
+            <li>
+              <span class="total-list-text"> ضريبة القيمة المضافة </span>
+              <span class="total-list-text"> {{ number_format($fees_vat, 2) }} ر.س </span>
+            </li>
+            <li>
+              <span class="total-list-text"> إجمالي التكلفة بعد الضريبة </span>
+              <span class="total-list-text"> {{ number_format($total_amount, 2) }} ر.س </span>
+            </li>
+            <li>
+              <span class="total-list-text"> الإجمالي المستحق </span>
+              <span class="total-list-text"> {{ number_format($total_amount, 2) }} ر.س </span>
+            </li>
+          </ul>
+        </div>
+        @if($auction->media->count() > 0)
+        <div class="order-status-block">
+          <label class="order-label">
+            <i class="las la-file order-list-icon"></i> المرفقات </label>
+          @foreach($auction->media as $media)
+          <div class="attachment-bar">
+            <div class="attachment-details">
+              <span class="order-text"> {{ $media->file_name }} </span>
+            </div>
+            <a href="{{ $media->getUrl() }}" target="_blank" class="download-link"> تحميل </a>
+          </div>
+          @endforeach
+        </div>
+        @endif
+      
         </div>
         
       </div>

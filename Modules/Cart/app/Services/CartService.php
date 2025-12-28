@@ -281,7 +281,7 @@ public function applyCoupon($user, string $couponCode): Cart
         $discount = $this->calculateCartDiscount($cart, $subtotal);
         $cart->discount = $discount;
 
-        // Calculate VAT (assuming 15% VAT rate)
+        // Calculate VAT
         $vatAmount = $this->calculateVAT($subtotal); // VAT on subtotal before discount
         $cart->vat_amount = $vatAmount;
 
@@ -325,11 +325,13 @@ public function applyCoupon($user, string $couponCode): Cart
      * Calculate VAT amount
      *
      * @param  float  $amount  Amount to calculate VAT on
-     * @param  float  $vatRate  VAT rate (default 15%)
      */
-    private function calculateVAT(float $amount, float $vatRate = 0.15): float
+    private function calculateVAT(float $amount): float
     {
-        return $amount * $vatRate;
+        $vatPercent = (float) setting('fees_vat_percent', 15);
+        $vatRate = $vatPercent / 100;
+
+        return round($amount * $vatRate, 2);
     }
 
     /**

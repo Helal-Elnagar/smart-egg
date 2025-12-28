@@ -12,8 +12,11 @@ use Modules\Auction\Models\Auction;
 use Modules\Auction\Models\AuctionOffer;
 use Modules\Auction\Notifications\NewOfferReceivedNotification;
 use Modules\Auction\Notifications\OfferAcceptedNotification;
+use Modules\Company\App\Models\Company;
+use Modules\Product\Models\ProductVariant;
 use Modules\Supplier\App\Models\SupplierFile;
 use Modules\Wallet\Services\WalletService;
+use Modules\Wallet\Enums\TransactionStatus;
 use Modules\Dashboard\Models\PaymentMethod;
 
 class AuctionService
@@ -24,11 +27,11 @@ class AuctionService
         protected WalletService $walletService
     ) {}
 
-    public function listForOrganization(object $org): JsonResponse
+    public function listForOrganization(object $org, string $order = 'desc'): JsonResponse
     {
-        $list = $this->auctions->paginateByOrganization($org);
+        $list = $this->auctions->listByOrganization($org, $order);
 
-        return Responder::success($list, __('Auctions retrieved successfully'));
+        return Responder::success(\Modules\Auction\App\Http\Resources\OrganizationAuctionResource::collection($list), __('Auctions retrieved successfully'));
     }
 
     public function showForOrganization(int $id, object $org): JsonResponse
@@ -67,11 +70,30 @@ class AuctionService
 
             DB::commit();
 
-            // Notify all active suppliers about the new auction
+            // Notify suppliers who have pricing for all auction items
             try {
-                $suppliers = \Modules\Supplier\App\Models\Supplier::where('is_active', true)->get(['id']);
+                $suppliers = \Modules\Supplier\App\Models\Supplier::where('is_active', true)->get();
+                $auction->load('items');
+
                 foreach ($suppliers as $supplier) {
-                    $supplier->notify(new \Modules\Auction\Notifications\NewAuctionNotification($auction));
+                    $hasAllPrices = true;
+                    foreach ($auction->items as $item) {
+                        $hasPrice = ProductVariant::where('product_id', $item->product_id)
+                            ->when($item->variant_id, function ($q) use ($item) {
+                                $q->where('variant_id', $item->variant_id);
+                            })
+                            ->where('supplier_id', $supplier->id)
+                            ->exists();
+
+                        if (! $hasPrice) {
+                            $hasAllPrices = false;
+                            break;
+                        }
+                    }
+
+                    if ($hasAllPrices) {
+                        $supplier->notify(new \Modules\Auction\Notifications\NewAuctionNotification($auction));
+                    }
                 }
             } catch (\Throwable $e) {
             }
@@ -86,42 +108,41 @@ class AuctionService
 
     public function acceptOffer(object $org, int $auctionId, array $data): JsonResponse
     {
-        $auction = Auction::where('id', $auctionId)
-            ->where('organization_id', $org->id)
-            ->where('organization_type', get_class($org))
-            ->first();
-
+        $auction = $this->auctions->findForOrganization($auctionId, $org);
         if (! $auction) {
             return Responder::error(__('Item Not Found'), [], 404);
         }
 
-        if ($auction->status !== AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE) {
-            return Responder::error(__('Auction is not open for accepting offers'), [], 400);
-        }
-
-        $offer = AuctionOffer::with('supplier')
-            ->where('id', $data['offer_id'])
-            ->where('auction_id', $auction->id)
-            ->first();
-
-        if (! $offer) {
-            return Responder::error(__('Item Not Found'), [], 404);
+        $offer = $this->offers->find($data['offer_id']);
+        if (! $offer || $offer->auction_id !== $auction->id) {
+            return Responder::error(__('Invalid Offer'), [], 400);
         }
 
         try {
             DB::beginTransaction();
 
-            $offer->update(['status' => 'accepted']);
-            AuctionOffer::where('auction_id', $auction->id)
-                ->where('id', '!=', $offer->id)
-                ->update(['status' => 'rejected']);
+            // Update Offer Status
+            $this->offers->accept($offer);
 
             // Calculate fees and totals
             $base = (float) $offer->price;
-            $shipping = (float) setting('fees_fixed_shipping_fee', 0);
-            $purchaseFee = (float) setting('fees_purchase_fee', 0);
-            $financialOps = (float) setting('fees_financial_operations_fee', 0);
-            $commissionPercent = (float) setting('fees_supplier_commission_percent', 0);
+            
+            // Shipping
+            $shipping = 0.0;
+            if ($offer->shipping_company_id) {
+                $shippingCompany = Company::find($offer->shipping_company_id);
+                if ($shippingCompany && $shippingCompany->type === Company::TYPE_SHIPPING) {
+                    $shipping = (float) $shippingCompany->fees;
+                }
+            }
+            
+            // Purchase Fee & Financial Ops -> Disabled for Auction as per requirement
+            $purchaseFee = 0.0;
+            $financialOps = 0.0;
+            
+            // Commission -> From Auction Settings
+            $commissionPercent = (float) setting('fees_auction_commission_percent', setting('fees_supplier_commission_percent', 0));
+            
             $commissionAmount = round(($base * $commissionPercent) / 100, 2);
             $subtotalForOrg = $base + $shipping + $purchaseFee + $financialOps; // Commission is supplier-side, not added
             $minOrder = (float) setting('fees_minimum_order', 0);
@@ -129,7 +150,15 @@ class AuctionService
             if ($minOrder > 0 && $subtotalForOrg < $minOrder) {
                 $minAdjust = round($minOrder - $subtotalForOrg, 2);
             }
-            $totalAmount = $subtotalForOrg + $minAdjust;
+            
+            // VAT Calculation
+            $vatPercent = (float) setting('fees_vat_percent', 15);
+            // Taxable amount is base price (products) + other fees, but explicitly excluding shipping based on user requirement
+            // If user wants VAT on products only:
+            $taxableAmount = $base + $purchaseFee + $financialOps + $minAdjust;
+            $vatAmount = round(($taxableAmount * $vatPercent) / 100, 2);
+            
+            $totalAmount = $subtotalForOrg + $minAdjust + $vatAmount; // subtotalForOrg already includes shipping
 
             $newStatus = AuctionStatus::WAITING_FOR_CONFIRMATION_AND_PAYMENT;
             if (! empty($data['payment_method_id'])) {
@@ -162,7 +191,10 @@ class AuctionService
                 'fees_financial_operations' => $financialOps,
                 'fees_platform_commission' => $commissionAmount,
                 'fees_minimum_adjustment' => $minAdjust,
+                'fees_vat' => $vatAmount,
                 'total_amount' => $totalAmount,
+                'shipping_company_id' => $offer->shipping_company_id,
+                'insurance_company_id' => $offer->insurance_company_id,
             ]);
 
             // Save auction attachments to supplier files upon acceptance
@@ -171,6 +203,20 @@ class AuctionService
                     'supplier_id' => $offer->supplier_id,
                     'media_id' => $media->id,
                 ]);
+            }
+
+            // Credit Supplier
+            if (! empty($data['payment_method_id']) && $offer->supplier) {
+                $supplierAmount = $totalAmount - $commissionAmount;
+                $this->walletService->deposit(
+                    $offer->supplier,
+                    $supplierAmount,
+                    'إيداع قيمة المزاد رقم #' . $auction->id,
+                    'auction',
+                    null,
+                    null,
+                    TransactionStatus::COMPLETED
+                );
             }
 
             if ($offer->supplier) {
@@ -245,6 +291,20 @@ class AuctionService
                 'status' => AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL,
             ]);
 
+            // Credit Supplier
+            if ($auction->supplier) {
+                $supplierAmount = $auction->total_amount - $auction->fees_platform_commission;
+                $this->walletService->deposit(
+                    $auction->supplier,
+                    $supplierAmount,
+                    'إيداع قيمة المزاد رقم #' . $auction->id,
+                    'auction',
+                    null,
+                    null,
+                    \Modules\Wallet\Enums\TransactionStatus::COMPLETED
+                );
+            }
+
             // Ensure new and existing auction attachments are in supplier files
             if ($auction->supplier_id) {
                 foreach ($auction->getMedia('attachments') as $media) {
@@ -276,155 +336,114 @@ class AuctionService
             return Responder::error(__('Item Not Found'), [], 404);
         }
 
-        if (in_array($auction->status, [AuctionStatus::RECEIVED, AuctionStatus::CLOSED], true)) {
+        if (in_array($auction->status, [AuctionStatus::RECEIVED, AuctionStatus::CLOSED, AuctionStatus::CANCELLED], true)) {
             return Responder::error(__('Invalid Status Transition'), [], 400);
         }
 
         $reasonId = $data['reason_id'] ?? null;
         $reasonNotes = $data['reason_notes'] ?? null;
 
-        $isGateway = (string) $auction->payment_type === 'gateway' || ! empty($auction->payment_method_id);
-        $isBankOrCompany = (string) $auction->payment_type !== 'gateway' && empty($auction->payment_method_id);
+        try {
+            DB::beginTransaction();
 
-        if ($isGateway) {
-            if ($auction->status !== AuctionStatus::PAID_AND_PROCESSING) {
-                return Responder::error(__('Only paid & processing auctions can be cancelled for online/cash payments'), [], 400);
-            }
-            try {
-                DB::beginTransaction();
-                $auction->update([
-                    'status' => AuctionStatus::CANCELLED,
-                    'reason_id' => $reasonId,
-                    'reason_notes' => $reasonNotes,
-                ]);
+            // Determine if refund is needed before status update
+            if ($auction->payment_method_id) {
+                $paidStatuses = [
+                    AuctionStatus::PAID_AND_PROCESSING,
+                    AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL,
+                    AuctionStatus::PROCESSED,
+                    AuctionStatus::SHIPPING,
+                    AuctionStatus::SHIPPED_AND_WAITING_DELIVERY,
+                ];
 
-                // Refund total amount to organization wallet
-                $organization = $auction->organization;
-                if ($organization && (float) $auction->total_amount > 0) {
-                    /** @var WalletService $wallet */
-                    $wallet = app(WalletService::class);
-                    $wallet->refund(
-                        $organization,
-                        (float) $auction->total_amount,
-                        sprintf('Refund for cancellation of auction #%d', $auction->id)
+                if (in_array($auction->status, $paidStatuses)) {
+                    $this->walletService->refund(
+                        $org,
+                        $auction->total_amount,
+                        'استرداد قيمة المزاد الملغي رقم #' . $auction->id
                     );
                 }
-
-                // Reject all offers
-                AuctionOffer::where('auction_id', $auction->id)->update(['status' => 'rejected']);
-
-                DB::commit();
-            } catch (\Throwable $e) {
-                DB::rollBack();
-
-                return Responder::error($e->getMessage(), [], 500);
-            }
-        } elseif ($isBankOrCompany) {
-            if ($auction->status !== AuctionStatus::WAITING_FOR_PAYMENT_CONFIRMATION_FROM_FINANCE) {
-                return Responder::error(__('Only finance-pending auctions can be cancelled for bank/company payments'), [], 400);
             }
 
             $auction->update([
                 'status' => AuctionStatus::CANCELLED,
                 'reason_id' => $reasonId,
                 'reason_notes' => $reasonNotes,
+                'closed_at' => now(),
             ]);
 
-            AuctionOffer::where('auction_id', $auction->id)->update(['status' => 'rejected']);
-        } else {
-            return Responder::error(__('Unsupported payment configuration for cancellation'), [], 400);
-        }
+            DB::commit();
 
-        return Responder::success($auction->refresh(), __('Auction cancelled'));
+            return Responder::success($auction->refresh(), __('Auction cancelled successfully'));
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return Responder::error($e->getMessage(), [], 500);
+        }
     }
 
-    public function showForSupplier(int $id): JsonResponse
+    public function rateAuction(object $org, int $id, array $data): JsonResponse
     {
-        $auction = Auction::with([
-                'items.product',
-                'items.variant',
-                'paymentMethod',
-                'bank',
-                'company',
-                'address',
-                'media',
-                'offers.supplier',
-                'offers.items.product',
-                'offers.items.variant',
-            ])
-            ->find($id);
+        $auction = $this->auctions->findForOrganization($id, $org);
         if (! $auction) {
             return Responder::error(__('Item Not Found'), [], 404);
         }
 
-        return Responder::success(new \Modules\Auction\App\Http\Resources\AuctionResource($auction), __('Auction retrieved successfully'));
-    }
+        try {
+            DB::beginTransaction();
 
-    public function submitOffer(object $supplier, int $auctionId, array $data): JsonResponse
-    {
-        $auction = Auction::with('organization')->find($auctionId);
-        if (! $auction) {
-            return Responder::error(__('Item Not Found'), [], 404);
-        }
+            foreach ($data['ratings'] as $ratingData) {
+                $type = $ratingData['type'];
+                $targetId = null;
 
-        if ($auction->status !== AuctionStatus::WAITING_FOR_OFFERS) {
-            return Responder::error(__('This auction is not accepting offers'), [], 400);
-        }
+                switch ($type) {
+                    case \Modules\Auction\Models\AuctionRating::TYPE_SUPPLIER:
+                        $targetId = $auction->supplier_id;
+                        break;
+                    case \Modules\Auction\Models\AuctionRating::TYPE_SHIPPING_COMPANY:
+                        $targetId = $auction->shipping_company_id;
+                        break;
+                    case \Modules\Auction\Models\AuctionRating::TYPE_INSURANCE_COMPANY:
+                        $targetId = $auction->insurance_company_id;
+                        break;
+                    case \Modules\Auction\Models\AuctionRating::TYPE_PLATFORM:
+                    case \Modules\Auction\Models\AuctionRating::TYPE_CUSTOMER_SERVICE:
+                    case \Modules\Auction\Models\AuctionRating::TYPE_SERVICES:
+                        $targetId = null;
+                        break;
+                }
+                
+                // Skip if target is missing for specific types
+                if (in_array($type, [
+                    \Modules\Auction\Models\AuctionRating::TYPE_SUPPLIER,
+                    \Modules\Auction\Models\AuctionRating::TYPE_SHIPPING_COMPANY,
+                    \Modules\Auction\Models\AuctionRating::TYPE_INSURANCE_COMPANY
+                ]) && is_null($targetId)) {
+                    continue; 
+                }
 
-        $existing = $this->offers->getSupplierOffer($auction->id, $supplier->id, get_class($supplier));
-
-        if ($existing) {
-            $existing->update([
-                'price' => $data['price'],
-                'notes' => $data['notes'] ?? null,
-                'status' => 'pending',
-            ]);
-
-            if ($auction->organization) {
-                $auction->organization->notify(new NewOfferReceivedNotification($existing));
+                \Modules\Auction\Models\AuctionRating::updateOrCreate(
+                    [
+                        'auction_id' => $auction->id,
+                        'rater_type' => get_class($org),
+                        'rater_id' => $org->id,
+                        'rated_type' => $type,
+                        'rated_target_id' => $targetId,
+                    ],
+                    [
+                        'rating' => $ratingData['rating'],
+                        'comment' => $ratingData['comment'] ?? null,
+                    ]
+                );
             }
 
-            return Responder::success($existing, __('Offer updated successfully'));
+            DB::commit();
+
+            return Responder::success([], __('Ratings submitted successfully'));
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return Responder::error($e->getMessage(), [], 500);
         }
-
-        $offer = AuctionOffer::create([
-            'auction_id' => $auction->id,
-            'supplier_id' => $supplier->id,
-            'supplier_type' => get_class($supplier),
-            'price' => $data['price'],
-            'notes' => $data['notes'] ?? null,
-            'status' => 'pending',
-        ]);
-
-        if ($auction->organization) {
-            $auction->organization->notify(new NewOfferReceivedNotification($offer));
-        }
-
-        return Responder::success($offer, __('Offer submitted successfully'));
     }
-
-    public function markPaidAndProcessing(object $supplier, int $auctionId): JsonResponse
-    {
-        $auction = Auction::where('id', $auctionId)
-            ->where('supplier_id', $supplier->id)
-            ->first();
-
-        if (! $auction) {
-            return Responder::error(__('Item Not Found'), [], 404);
-        }
-
-        if (! in_array($auction->status, [
-            AuctionStatus::WAITING_FOR_SUPPLIER_ACCEPTANCE,
-            AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL,
-        ], true)) {
-            return Responder::error(__('Invalid Status Transition'), [], 400);
-        }
-
-        $auction->update(['status' => AuctionStatus::PAID_AND_PROCESSING]);
-
-        return Responder::success($auction->refresh(), __('Status updated to paid and processing'));
-    }
-
-    // Helper methods removed as they are now in AuctionResource
-
 }

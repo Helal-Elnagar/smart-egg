@@ -47,7 +47,7 @@
                     </td>
                     <td>
                         <div class="small text-muted">
-                            <div>{{ class_basename($item->transactionable_type) }}</div>
+                            <div>{{ __(class_basename($item->transactionable_type)) }}</div>
                             <div>{{ __('ID') }}: {{ $item->transactionable_id }}</div>
                         </div>
                     </td>

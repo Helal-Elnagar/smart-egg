@@ -41,9 +41,19 @@
             <ul class="order-list">
               <li>
                 <label class="order-label">
-                  <i class="las la-credit-card order-list-icon"></i> طريقة الدفع </label> {{ $auction->paymentMethod->name ?? 'غير محدد' }}
-                </label>
+                  <i class="las la-credit-card order-list-icon"></i> طريقة الدفع </label>
+                  @if($auction->bank)
+                    بنك - {{ $auction->bank->name }}
+                  @else
+                    {{ $auction->paymentMethod->name ?? 'غير محدد' }}
+                  @endif
               </li>
+              @if($auction->company)
+              <li>
+                <label class="order-label">
+                  <i class="las la-building order-list-icon"></i> الشركة </label> {{ $auction->company->name }}
+              </li>
+              @endif
               <li>
                 <label class="order-label">
                   <i class="las la-tag order-list-icon"></i> حالة الطلب </label> {{ $auction->status->label() }}

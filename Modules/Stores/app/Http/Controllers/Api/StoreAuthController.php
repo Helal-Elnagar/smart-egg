@@ -85,4 +85,9 @@ class StoreAuthController extends Controller
      return \App\Facades\Responder::success([], ['message' => __('apis.updated')]);
 
 }
+
+    public function deleteAccount(): JsonResponse
+    {
+        return $this->service->deleteAccount(auth()->user());
+    }
 }

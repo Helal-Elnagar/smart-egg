@@ -329,4 +329,29 @@ class AuthController extends Controller
 
         return redirect()->route('supplier.auth.login');
     }
+
+    public function deleteAccount(Request $request): RedirectResponse
+    {
+        $supplier = auth()->guard('supplier')->user();
+        $prefix = 'deleted_' . time() . '_';
+
+        $supplier->update([
+            'email' => $prefix . $supplier->email,
+            'phone' => $prefix . $supplier->phone,
+            'commercial_registration_number' => $prefix . $supplier->commercial_registration_number,
+            'tax_number' => $prefix . $supplier->tax_number,
+            'municipality_license_number' => $prefix . $supplier->municipality_license_number,
+        ]);
+
+        $supplier->tokens()->delete();
+        $supplier->delete();
+        auth()->guard('supplier')->logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        noty()->success(__('Account deleted successfully'));
+
+        return redirect()->route('supplier.auth.login');
+    }
 }

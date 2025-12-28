@@ -23,36 +23,27 @@ class AuctionResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'organization_id' => $this->organization_id,
-            'organization_type' => $this->organization_type,
-            'product_type' => $this->product_type,
             'payment_type' => $this->payment_type,
-            'payment_method_id' => $this->payment_method_id,
-            'bank_id' => $this->bank_id,
-            'company_id' => $this->company_id,
-            'address_id' => $this->address_id,
-            'delivery_duration' => $this->delivery_duration,
+             'created_at' => $this->created_at->format('Y-m-d - H:i'),
+            'status_enum' => $this->status->value,
+            'status_label' => $this->status->label(),
             'notes' => $this->notes,
-          
-            'status' => $this->status,
-            'supplier_id' => $this->supplier_id,
-            'fees_shipping' => $this->fees_shipping,
-            'fees_purchase' => $this->fees_purchase,
-            'fees_financial_operations' => $this->fees_financial_operations,
-            'fees_platform_commission' => $this->fees_platform_commission,
-            'fees_minimum_adjustment' => $this->fees_minimum_adjustment,
-            'total_amount' => $this->total_amount,
-            'payment_driver' => $this->payment_driver,
-            'gateway_order_id' => $this->gateway_order_id,
             'payment_redirect_url' => $this->payment_redirect_url,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'closed_at' => $this->closed_at,
-                'reason' => trim(($this->reason ? $this->reason->getTranslation('name', app()->getLocale()) : '') . 
+            'reason' => trim(($this->reason ? $this->reason->getTranslation('name', app()->getLocale()) : '') . 
                       ($this->reason && $this->reason_notes ? ' - ' : '') . 
                       ($this->reason_notes ?? '')) ?: null,
+
+            'cost_details' => [
+                'delivery_duration' => $this->delivery_duration,
+                'items_total' => (float) ($this->total_amount - $this->fees_vat - $this->fees_shipping - $this->fees_purchase - $this->fees_financial_operations - $this->fees_minimum_adjustment),
+                'fees_shipping' => $this->fees_shipping,
+                'fees_vat' => $this->fees_vat,
+                'total_amount' => $this->total_amount,
+            ],
             // Relationships
-            'items' => AuctionItemResource::collection($this->whenLoaded('items')),
+            'items' => $this->when($this->status === AuctionStatus::WAITING_FOR_OFFERS, function () {
+                return AuctionItemResource::collection($this->whenLoaded('items'));
+            }),
            
             'supplier' => $this->whenLoaded('supplier', function () {
                 return new SupplierResource($this->supplier);
@@ -66,10 +57,27 @@ class AuctionResource extends JsonResource
             'company' => $this->whenLoaded('company', function () {
                 return new CompanyResource($this->company);
             }),
+            'shipping_company' => $this->whenLoaded('shippingCompany', function () {
+                return new CompanyResource($this->shippingCompany);
+            }),
+            'insurance_company' => $this->whenLoaded('insuranceCompany', function () {
+                return new CompanyResource($this->insuranceCompany);
+            }),
             'address' => $this->whenLoaded('address', function () {
                 return new AddressResource($this->address);
             }),
-            'offers' => AuctionOfferResource::collection($this->whenLoaded('offers')),
+            'offers' => $this->when($this->status !== AuctionStatus::WAITING_FOR_OFFERS, function () {
+                return $this->whenLoaded('offers', function () {
+                    $offers = $this->offers;
+                    $acceptedOffer = $offers->firstWhere('status', 'accepted');
+
+                    if ($acceptedOffer) {
+                        return AuctionOfferResource::collection(collect([$acceptedOffer]));
+                    }
+
+                    return AuctionOfferResource::collection($offers);
+                });
+            }),
             
             'attachments' => $this->getMedia('attachments')->map(function ($media) {
                 return [
@@ -81,8 +89,6 @@ class AuctionResource extends JsonResource
             }),
 
             // Custom fields
-            'status_enum' => $this->status->value,
-            'status_label' => $this->status->label(),
             'statuses' => $this->buildStatusTimeline(),
         ];
     }

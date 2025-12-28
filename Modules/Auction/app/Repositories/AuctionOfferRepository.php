@@ -15,4 +15,14 @@ class AuctionOfferRepository
             ->where('supplier_type', $supplierType)
             ->first();
     }
+
+    public function find(int $id): ?AuctionOffer
+    {
+        return $this->offer->find($id);
+    }
+
+    public function accept(AuctionOffer $offer): bool
+    {
+        return $offer->update(['status' => 'accepted']);
+    }
 }

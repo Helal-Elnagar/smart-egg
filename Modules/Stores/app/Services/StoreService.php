@@ -101,6 +101,24 @@ class StoreService
         ]);
     }
 
+    public function deleteAccount($store): JsonResponse
+    {
+        $prefix = 'deleted_' . time() . '_';
+
+        $store->update([
+            'email' => $prefix . $store->email,
+            'mobile_number' => $prefix . $store->mobile_number,
+            'commercial_registration_number' => $prefix . $store->commercial_registration_number,
+            'tax_number' => $prefix . $store->tax_number,
+        ]);
+
+        $store->tokens()->delete();
+        $store->delete();
+
+        return Responder::success(__('Account deleted successfully'));
+    }
+
+
     public function logout(): JsonResponse
     {
         try {

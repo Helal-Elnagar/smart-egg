@@ -61,6 +61,24 @@ class PaymobController extends Controller
                 $order = \Modules\Order\Models\Order::query()->where('gateway_order_id', $gatewayOrderId)->first();
                 if ($order && ! $order->paid_at) {
                     $order->update(['paid_at' => now()]);
+                } elseif (! $order) {
+                    $transaction = \Modules\Wallet\Models\Transaction::query()
+                        ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
+                        ->where('status', \Modules\Wallet\Enums\TransactionStatus::PENDING)
+                        ->where('meta->gateway_reference', $gatewayOrderId)
+                        ->first();
+
+                    if ($transaction) {
+                        \Illuminate\Support\Facades\DB::transaction(function () use ($transaction) {
+                            $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
+                            $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
+                                ->where('walletable_id', $transaction->transactionable_id)
+                                ->first();
+                            if ($wallet) {
+                                $wallet->increment('balance', $transaction->amount);
+                            }
+                        });
+                    }
                 }
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::error('Webhook order update failed', ['message' => $e->getMessage()]);
@@ -88,6 +106,57 @@ class PaymobController extends Controller
             $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
 
             return view('gateways::success');
+        } elseif (! $order) {
+            $transaction = \Modules\Wallet\Models\Transaction::query()
+                ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
+                ->where('meta->gateway_reference', $orderId)
+                ->first();
+
+            if ($transaction) {
+                if ($transaction->status === \Modules\Wallet\Enums\TransactionStatus::PENDING) {
+                    $gatewayTransactionId = $request->query('id');
+                    $success = false;
+
+                    if ($gatewayTransactionId) {
+                        $gateway = $this->manager->driver('paymob');
+                        try {
+                            $status = $gateway->checkTransactionStatus($gatewayTransactionId);
+                            if (($status['success'] ?? false) === true) {
+                                $success = true;
+                            }
+                        } catch (\Throwable $e) {
+                            Log::error('Paymob callback check failed', ['message' => $e->getMessage()]);
+                        }
+                    }
+
+                    if ($success) {
+                        \Illuminate\Support\Facades\DB::transaction(function () use ($transaction) {
+                            $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
+                            $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
+                                ->where('walletable_id', $transaction->transactionable_id)
+                                ->first();
+                            if ($wallet) {
+                                $wallet->increment('balance', $transaction->amount);
+                            }
+                        });
+                        $transaction->refresh();
+                    }
+                }
+
+                if ($transaction->status === \Modules\Wallet\Enums\TransactionStatus::COMPLETED) {
+                    if (isset($transaction->meta['source']) && $transaction->meta['source'] === 'website') {
+                        $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
+                        if (function_exists('noty')) {
+                            noty()->success(__('Wallet deposit successful'));
+                        }
+
+                        return redirect()->route('supplier.website.wallet');
+                    }
+                    $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
+
+                    return view('gateways::success');
+                }
+            }
         }
 
         $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);

@@ -81,6 +81,10 @@ class DashboardController extends Controller
             'fees_fixed_shipping_fee',
             'fees_financial_operations_fee',
             'fees_minimum_order',
+            'fees_vat_percent',
+            // New Keys
+            'fees_withdraw_tax_percent',
+            'fees_auction_commission_percent',
         ];
         $before = \Modules\Setting\Models\Setting::all()->pluck('value', 'key')->toArray();
 

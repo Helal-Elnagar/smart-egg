@@ -158,6 +158,14 @@ class MyFatoorahController extends Controller
                                      $wallet->increment('balance', $transaction->amount);
                                  }
                             });
+
+                            if (isset($transaction->meta['source']) && $transaction->meta['source'] === 'website') {
+                                $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
+                                if (function_exists('noty')) {
+                                    noty()->success(__('Wallet deposit successful'));
+                                }
+                                return redirect()->route('supplier.website.wallet');
+                            }
                         }
                     }
 
@@ -200,6 +208,14 @@ class MyFatoorahController extends Controller
                                  $wallet->increment('balance', $transaction->amount);
                              }
                         });
+
+                        if (isset($transaction->meta['source']) && $transaction->meta['source'] === 'website') {
+                            $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
+                            if (function_exists('noty')) {
+                                noty()->success(__('Wallet deposit successful'));
+                            }
+                            return redirect()->route('supplier.website.wallet');
+                        }
                     }
                 }
 

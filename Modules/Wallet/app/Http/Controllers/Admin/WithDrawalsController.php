@@ -32,7 +32,7 @@ class WithDrawalsController extends Controller
             ['user', 'transactionable'],
             function ($query) {
                 return $query->where('type', TransactionType::WITHDRAWAL)
-                    ->whereIn('status', [TransactionStatus::PENDING, TransactionStatus::FAILED])
+                    ->whereIn('status', [TransactionStatus::PENDING, TransactionStatus::FAILED, TransactionStatus::COMPLETED])
                     ->orderBy('status', 'asc');
             }
         );

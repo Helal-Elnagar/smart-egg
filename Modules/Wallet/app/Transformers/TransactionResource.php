@@ -28,6 +28,9 @@ class TransactionResource extends JsonResource
             'order_number' => data_get($this->meta, 'order_number'),
             'order_id' => data_get($this->meta, 'order_id'),
             'payment_date' => data_get($this->meta, 'payment_date'),
+            'tax_amount' => data_get($this->meta, 'tax_amount', 0),
+            'tax_percent' => data_get($this->meta, 'tax_percent', 0),
+            'net_amount' => data_get($this->meta, 'net_amount', $this->amount),
             'receipt_count' => method_exists($this, 'getMedia') ? $this->getMedia('receipts')->count() : 0,
             'created_at' => $this->created_at->toDateTimeString(),
         ];

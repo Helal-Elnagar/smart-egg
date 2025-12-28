@@ -14,10 +14,11 @@ use Illuminate\Notifications\Notifiable;
 use Modules\Address\Models\Address;
 use Spatie\MediaLibrary\HasMedia;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Laravel\Sanctum\HasApiTokens;
 
 class Supplier extends Authenticatable implements HasMedia
 {
-    use HasAutoMedia, HasFactory, HasOtp, Notifiable, Searchable, SoftDeletes;
+    use HasApiTokens, HasAutoMedia, HasFactory, HasOtp, Notifiable, Searchable, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -119,5 +120,22 @@ class Supplier extends Authenticatable implements HasMedia
         $max = (int) str_pad('9', $length, '9');
 
         return (string) random_int($min, $max);
+    }
+
+
+      public function getImageUrlAttribute(): ?string
+    {
+        return $this->getFirstMediaUrl('supplier_logo') ?: asset('storage/images/default.png');
+    }
+
+    public function ratings(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\Modules\Auction\Models\AuctionRating::class, 'rated_target_id')
+                    ->where('rated_type', \Modules\Auction\Models\AuctionRating::TYPE_SUPPLIER);
+    }
+
+    public function getAvgRatingAttribute()
+    {
+        return round((float) $this->ratings()->avg('rating'), 2);
     }
 }

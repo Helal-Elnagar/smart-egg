@@ -16,8 +16,9 @@ class SupplierResource extends JsonResource
             'account_type' => $this->account_type,
             'review_status' => $this->review_status,
             'is_active' => (bool) $this->is_active,
-            'logo_url' => $this->getFirstMediaUrl('supplier_logo'),
+            'logo_url' => $this->image_url,
             'commercial_registration_number' => $this->commercial_registration_number,
+            'avg_rating' => $this->avg_rating,
         ];
     }
 }

@@ -16,6 +16,7 @@ Route::prefix('store')->group(function () {
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [StoreAuthController::class, 'logout'])->name('api.store.logout');
+        Route::post('/delete-account', [StoreAuthController::class, 'deleteAccount'])->name('api.store.delete_account');
         Route::get('/profile', [StoreAuthController::class, 'profile'])->name('api.store.profile');
         Route::put('/profile', [StoreAuthController::class, 'updateProfile'])->name('api.store.profile.update');
         Route::put('/update-password', [StoreAuthController::class, 'updatePassword'])->name('api.store.password.update');

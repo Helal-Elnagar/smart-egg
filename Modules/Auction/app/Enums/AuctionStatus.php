@@ -21,6 +21,7 @@ enum AuctionStatus: string
 
     public function label(): string
     {
+        // dd(app()->getLocale());
         if (app()->getLocale() === 'ar') {
             return match ($this) {
                 self::WAITING_FOR_OFFERS => 'في انتظار عروض الأسعار',

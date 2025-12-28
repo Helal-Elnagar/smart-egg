@@ -63,8 +63,10 @@ class Cart extends Model
         }
         $this->discount = $discount;
 
-        // Calculate VAT (assuming 15% VAT rate, adjust as needed)
-        $vatAmount = $subtotal * 0.15;
+        // Calculate VAT
+        $vatPercent = (float) setting('fees_vat_percent', 15);
+        $vatRate = $vatPercent / 100;
+        $vatAmount = round($subtotal * $vatRate, 2);
         $this->vat_amount = $vatAmount;
 
         // Delivery fee from settings

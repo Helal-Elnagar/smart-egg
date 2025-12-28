@@ -14,6 +14,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/{id}/received', [OrganizationAuctionController::class, 'markReceived']);
         Route::post('/{id}/confirm-payment', [OrganizationAuctionController::class, 'confirmPayment']);
         Route::post('/{id}/cancel', [OrganizationAuctionController::class, 'cancel']);
+        Route::post('/{id}/rate', [OrganizationAuctionController::class, 'rate']);
     });
 
     // Supplier Routes

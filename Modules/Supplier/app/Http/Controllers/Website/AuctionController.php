@@ -9,6 +9,8 @@ use Modules\Auction\Models\Auction;
 use Modules\Auction\Models\AuctionOffer;
 use Modules\Auction\Models\AuctionOfferItem;
 use Modules\Auction\Notifications\NewOfferReceivedNotification;
+use Modules\Company\App\Models\Company;
+use Modules\Product\Models\ProductVariant;
 use Modules\Setting\Models\Setting;
 use Carbon\Carbon;
 
@@ -30,7 +32,7 @@ class AuctionController extends Controller
         if ($search !== '') {
             $query->where('id', (int) $search);
         }
-        $auctions = $query->with(['organization', 'items.product', 'items.variant'])
+        $auctions = $query->with(['organization', 'items.product', 'items.variant', 'paymentMethod', 'bank', 'company'])
             ->orderBy('created_at', $direction)
             ->paginate(10)
             ->appends(['q' => $search, 'direction' => $direction]);
@@ -84,7 +86,10 @@ class AuctionController extends Controller
         $offerCreatedText = $myOffer && $myOffer->created_at ? $myOffer->created_at->format('H:i - d-m-Y') : null;
         $proposalDeadline = $myOffer && $myOffer->created_at ? $myOffer->created_at->copy()->addMinutes($acceptanceTimeoutMinutes) : null;
 
-        return view('supplier::website.pages.order', compact('auction', 'myOffer', 'offerRemaining', 'offerCreatedText', 'proposalDeadline', 'offerWindowExpired', 'acceptanceRemaining'));
+        $shippingCompanies = Company::where('type', Company::TYPE_SHIPPING)->where('is_active', true)->get();
+        $insuranceCompanies = Company::where('type', Company::TYPE_INSURANCE)->where('is_active', true)->get();
+
+        return view('supplier::website.pages.order', compact('auction', 'myOffer', 'offerRemaining', 'offerCreatedText', 'proposalDeadline', 'offerWindowExpired', 'acceptanceRemaining', 'shippingCompanies', 'insuranceCompanies'));
     }
 
     public function submitOffer(Request $request, $id)
@@ -94,7 +99,49 @@ class AuctionController extends Controller
             'prices' => 'nullable|array',
             'prices.*' => 'numeric|min:0',
             'notes' => 'nullable|string',
+            'shipping_company_id' => 'required|exists:companies,id',
+            'insurance_company_id' => 'required|exists:companies,id',
+        ], [], [
+            'shipping_company_id' => 'شركة الشحن',
+            'insurance_company_id' => 'شركة التأمين',
+            'prices' => 'الأسعار',
+            'price' => 'السعر',
+            'notes' => 'الملاحظات',
         ]);
+
+        $auction = Auction::with('organization', 'items')->findOrFail($id);
+        $user = auth()->user();
+
+        // Validation: Check if offer price is lower than supplier's product pricing
+        if ($request->has('prices')) {
+            foreach ($auction->items as $item) {
+                if (isset($request->prices[$item->id])) {
+                    $offerItemTotal = $request->prices[$item->id];
+                    // Calculate unit price from offer (Offer Total / Quantity)
+                    $offerUnitPrice = $item->quantity > 0 ? ($offerItemTotal / $item->quantity) : 0;
+
+                    // Get Supplier's Pricing for this product variant
+                    $supplierVariant = ProductVariant::where('product_id', $item->product_id)
+                        ->where('variant_id', $item->variant_id)
+                        ->where('supplier_id', $user->id)
+                        ->first();
+
+                    if ($supplierVariant) {
+                        // Check if offer unit price is lower than supplier's set price
+                        // "price must be lower that the price that the supplier added"
+                        // Assuming supplier price is the ceiling/max price? Or simply a reference?
+                        // "price must be lower that the price that the supplier added" -> Strict check.
+                        if ($offerUnitPrice >= $supplierVariant->price) {
+                            return back()->withErrors(['prices' => "سعر العرض للمنتج {$item->product->name} يجب أن يكون أقل من سعرك المحدد ({$supplierVariant->price})"])->withInput();
+                        }
+                    } else {
+                        // If product not in supplier pricing, they shouldn't have received this auction.
+                        // But if they did, prevent offer.
+                        return back()->withErrors(['prices' => "المنتج {$item->product->name} غير موجود في قائمة تسعيرك"])->withInput();
+                    }
+                }
+            }
+        }
 
         $price = $request->price;
         if ($request->has('prices')) {
@@ -102,10 +149,8 @@ class AuctionController extends Controller
         }
 
         if ($price === null) {
-            return back()->withErrors(['price' => 'السعر مطلوب']);
+            return back()->withErrors(['price' => 'السعر مطلوب'])->withInput();
         }
-
-        $auction = Auction::with('organization')->findOrFail($id);
 
         if ($auction->status !== AuctionStatus::WAITING_FOR_OFFERS) {
             return back()->with('error', 'هذا المزاد لا يقبل عروض أسعار حالياً');
@@ -123,6 +168,8 @@ class AuctionController extends Controller
                 'price' => $price,
                 'notes' => $request->notes,
                 'status' => 'pending',
+                'shipping_company_id' => $request->shipping_company_id,
+                'insurance_company_id' => $request->insurance_company_id,
             ]);
 
             // Sync per-item prices
@@ -162,6 +209,8 @@ class AuctionController extends Controller
             'price' => $price,
             'notes' => $request->notes,
             'status' => 'pending',
+            'shipping_company_id' => $request->shipping_company_id,
+            'insurance_company_id' => $request->insurance_company_id,
         ]);
 
         // Save per-item prices

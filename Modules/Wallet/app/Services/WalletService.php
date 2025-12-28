@@ -100,7 +100,7 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
                 'amount' => $amount,
                 'balance_before' => $balanceBefore,
                 'balance_after' => $balanceAfter,
-                'description' => $description ?? 'Deposit to wallet',
+                'description' => $description ?? 'إيداع في المحفظة',
                 'meta' => $meta,
             ]);
 
@@ -186,13 +186,30 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
 
             $balanceBefore = $wallet->balance;
 
-            if ($balanceBefore < $amount) {
+            // Calculate Tax
+            $taxPercent = (float) setting('fees_withdraw_tax_percent', 0);
+            $taxAmount = 0;
+            $totalDeduction = $amount;
+            $meta = [];
+            
+            if ($taxPercent > 0) {
+                $taxAmount = round($amount * $taxPercent / 100, 2);
+                $totalDeduction = $amount + $taxAmount;
+                $meta = [
+                    'requested_amount' => $amount,
+                    'tax_percent' => $taxPercent,
+                    'tax_amount' => $taxAmount,
+                    'net_amount' => $amount // net_amount usually means what user gets, which is the requested amount here
+                ];
+            }
+
+            if ($balanceBefore < $totalDeduction) {
                 throw new \Exception(__('User has insufficient balance'), 400);
             }
 
-            $balanceAfter = $balanceBefore - $amount;
+            $balanceAfter = $balanceBefore - $totalDeduction;
 
-            $transaction = $this->generateTransaction($user, $amount, TransactionType::WITHDRAWAL, TransactionStatus::PENDING, $balanceBefore, $balanceAfter, $description);
+            $transaction = $this->generateTransaction($user, $totalDeduction, TransactionType::WITHDRAWAL, TransactionStatus::PENDING, $balanceBefore, $balanceAfter, $description, $meta);
 
             return $transaction;
         });
@@ -364,14 +381,14 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
                 // Accept withdrawal - deduct from user wallet
                 $wallet = Wallet::query()
                     ->lockForUpdate()
-                    ->where('walletable_type', User::class)
-                    ->where('walletable_id', $transaction->user_id)
+                    ->where('walletable_type', $transaction->transactionable_type)
+                    ->where('walletable_id', $transaction->transactionable_id)
                     ->first();
 
                 if (! $wallet) {
                     $wallet = Wallet::create([
-                        'walletable_type' => User::class,
-                        'walletable_id' => $transaction->user_id,
+                        'walletable_type' => $transaction->transactionable_type,
+                        'walletable_id' => $transaction->transactionable_id,
                         'balance' => 0,
                     ]);
                 }

@@ -1,0 +1,21 @@
+<?php
+
+namespace Modules\Auction\App\Http\Resources;
+
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class OrganizationAuctionResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     */
+    public function toArray($request): array
+    {
+        return [
+            'id' => $this->id,
+            'created_at' => $this->created_at->format('Y-m-d - H:i'),
+            'status' => $this->status->value,
+            'status_label' => $this->status->label(),
+        ];
+    }
+}

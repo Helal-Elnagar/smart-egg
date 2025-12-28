@@ -21,9 +21,18 @@ class AuctionRepository extends ModelRepositories
     {
         return $this->auction->where('organization_id', $org->getKey())
             ->where('organization_type', get_class($org))
-            ->with(['items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'address'])
+            ->with(['items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'address', 'shippingCompany', 'insuranceCompany'])
             ->latest()
             ->paginate($perPage);
+    }
+
+    public function listByOrganization(Model $org, string $order = 'desc'): \Illuminate\Database\Eloquent\Collection
+    {
+        return $this->auction->where('organization_id', $org->getKey())
+            ->where('organization_type', get_class($org))
+            ->with(['items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'address', 'shippingCompany', 'insuranceCompany'])
+            ->orderBy('created_at', $order)
+            ->get();
     }
 
     public function findForOrganization(int $id, Model $org): ?Auction
@@ -31,7 +40,7 @@ class AuctionRepository extends ModelRepositories
         return $this->auction->where('id', $id)
             ->where('organization_id', $org->getKey())
             ->where('organization_type', get_class($org))
-            ->with(['items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'address', 'offers.supplier'])
+            ->with(['items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'address', 'offers.supplier' , 'supplier', 'shippingCompany', 'insuranceCompany'])
             ->first();
     }
 

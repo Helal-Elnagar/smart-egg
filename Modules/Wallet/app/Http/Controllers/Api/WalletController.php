@@ -26,9 +26,11 @@ class WalletController extends Controller
     public function balance(Request $request)
     {
         $balance = $this->walletService->getUserBalance($this->getUser());
+        $withdrawTaxPercent = (float) setting('fees_withdraw_tax_percent', 0);
 
         return Responder::success([
             'balance' => number_format($balance, 2),
+            'withdraw_tax_percent' => $withdrawTaxPercent,
         ]);
     }
 
@@ -87,7 +89,7 @@ public function transactions(Request $request)
                 $transaction = $this->walletService->deposit(
                     $user,
                     $request->amount,
-                    $request->description,
+                    __('Wallet deposit successful'),
                     'online_pending',
                     $paymentMethodId,
                     null,

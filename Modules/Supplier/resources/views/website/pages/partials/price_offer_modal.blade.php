@@ -10,6 +10,16 @@
           <form action="{{ route('supplier.website.auctions.offer', $auction->id) }}" method="POST">
             @csrf
             <div class="modal-body">
+              @if ($errors->any())
+                  <div class="alert alert-danger">
+                      <ul>
+                          @foreach ($errors->all() as $error)
+                              <li>{{ $error }}</li>
+                          @endforeach
+                      </ul>
+                  </div>
+              @endif
+
               @foreach($auction->items as $item)
               <div class="proposal-block">
                 <div class="product-details">
@@ -39,27 +49,84 @@
                     <label class="form-label">السعر</label>
                     <div class="form-input-div">
                       <span class="arrow-icon">ر.س</span>
-                      <input type="number" step="0.01" min="0" name="prices[{{ $item->id }}]" class="form-input-1" placeholder="">
+                      <input type="number" step="0.01" min="0" name="prices[{{ $item->id }}]" class="form-input-1 @error('prices.'.$item->id) is-invalid @enderror" placeholder="" value="{{ old('prices.'.$item->id) }}">
+                      @error('prices.'.$item->id)
+                          <span class="invalid-feedback" role="alert">
+                              <strong>{{ $message }}</strong>
+                          </span>
+                      @enderror
                     </div>
                   </div>
                 </div>
               </div>
               @endforeach
-              <div class="proposal-block">
-                <div class="proposal-inputs">
-                  <div class="form-block">
-                    <label class="form-label">ملاحظات</label>
-                    <div class="form-input-div">
-                      <textarea name="notes" class="form-input-1" rows="3" placeholder=""></textarea>
-                    </div>
-                  </div>
-                </div>
+
+              <div class="form-group mt-3">
+                  <label>شركة الشحن <span class="text-danger">*</span></label>
+                  <select name="shipping_company_id" class="form-control @error('shipping_company_id') is-invalid @enderror" required
+                          oninvalid="this.setCustomValidity('يرجى اختيار شركة الشحن')"
+                          oninput="this.setCustomValidity('')">
+                      <option value="">اختر شركة شحن</option>
+                      @foreach($shippingCompanies as $company)
+                          <option value="{{ $company->id }}" {{ old('shipping_company_id') == $company->id ? 'selected' : '' }}>{{ $company->name }} ({{ $company->fees }} SAR)</option>
+                      @endforeach
+                  </select>
+                  @error('shipping_company_id')
+                      <span class="invalid-feedback" role="alert">
+                          <strong>{{ $message }}</strong>
+                      </span>
+                  @enderror
               </div>
+
+              <div class="form-group mt-3">
+                  <label>شركة التأمين <span class="text-danger">*</span></label>
+                  <select name="insurance_company_id" class="form-control @error('insurance_company_id') is-invalid @enderror" required>
+                      <option value="">اختر شركة تأمين</option>
+                      @foreach($insuranceCompanies as $company)
+                          <option value="{{ $company->id }}" {{ old('insurance_company_id') == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
+                      @endforeach
+                  </select>
+                  @error('insurance_company_id')
+                      <span class="invalid-feedback" role="alert">
+                          <strong>{{ $message }}</strong>
+                      </span>
+                  @enderror
+              </div>
+
+              <div class="form-group">
+                <label>ملاحظات</label>
+                <textarea name="notes" class="form-control" rows="3">{{ old('notes') }}</textarea>
+              </div>
+
+              <button type="submit" class="submit-btn">إرسال</button>
             </div>
             <div class="submit-btn-div">
-              <button type="submit" class="submit-btn">إرسال</button>
             </div>
           </form>
         </div>
       </div>
     </div>
+
+@if($errors->any())
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        $('#sendProposalModal').modal('show');
+    });
+</script>
+@endif
+@if($errors->has('prices'))
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+           // Assuming notyf is available globally as per user request
+           if(typeof noty === 'function') {
+               noty({
+                   type: 'error',
+                   text: '{{ $errors->first("prices") }}',
+                   timeout: 5000
+               });
+           } else if (typeof notyf !== 'undefined') {
+                notyf.error('{{ $errors->first("prices") }}');
+           }
+        });
+    </script>
+@endif

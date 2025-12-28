@@ -266,7 +266,7 @@
         calculateOrderTotals();
     }
 
-    const vatRate = 15; // Default VAT rate 15%
+    const vatRate = {{ setting('fees_vat_percent', 15) }}; // Default VAT rate from settings
 
     function calculateOrderTotals() {
         let subtotal = 0;

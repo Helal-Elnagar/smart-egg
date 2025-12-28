@@ -39,6 +39,7 @@ class Auction extends Model implements HasMedia
         'fees_financial_operations',
         'fees_platform_commission',
         'fees_minimum_adjustment',
+        'fees_vat',
         'total_amount',
         'status',
         'closed_at',
@@ -46,6 +47,8 @@ class Auction extends Model implements HasMedia
         'gateway_order_id',
         'payment_token',
         'payment_redirect_url',
+        'shipping_company_id',
+        'insurance_company_id',
     ];
 
     protected $casts = [
@@ -57,6 +60,7 @@ class Auction extends Model implements HasMedia
         'fees_financial_operations' => 'decimal:2',
         'fees_platform_commission' => 'decimal:2',
         'fees_minimum_adjustment' => 'decimal:2',
+        'fees_vat' => 'decimal:2',
         'total_amount' => 'decimal:2',
     ];
 
@@ -89,6 +93,16 @@ class Auction extends Model implements HasMedia
     public function company(): BelongsTo
     {
         return $this->belongsTo(\Modules\Company\App\Models\Company::class);
+    }
+
+    public function shippingCompany(): BelongsTo
+    {
+        return $this->belongsTo(\Modules\Company\App\Models\Company::class, 'shipping_company_id');
+    }
+
+    public function insuranceCompany(): BelongsTo
+    {
+        return $this->belongsTo(\Modules\Company\App\Models\Company::class, 'insurance_company_id');
     }
 
     public function items(): HasMany
