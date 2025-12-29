@@ -35,7 +35,8 @@ class PermissionSeeder extends Seeder
                     || str_starts_with($name, 'order.')
                     || str_starts_with($name, 'coupon.')
                     || str_starts_with($name, 'delivery.')
-                    || str_starts_with($name, 'wallet.'))) {
+                    || str_starts_with($name, 'wallet.')
+                    || str_starts_with($name, 'auction.'))) {
                 $excludedRoutes = [
                     'dashboard.index',
                     'dashboard.notifications',
@@ -58,7 +59,7 @@ class PermissionSeeder extends Seeder
     {
         $permissions = [];
         foreach ($routes as $routeName) {
-            $permissionName = str_replace(['dashboard.', 'product.', 'order.', 'coupon.', 'delivery.', 'wallet.'], '', $routeName);
+            $permissionName = str_replace(['dashboard.', 'product.', 'order.', 'coupon.', 'delivery.', 'wallet.', 'auction.'], '', $routeName);
             $parts = explode('.', $permissionName);
             if (count($parts) >= 2) {
                 $resource = $parts[0];

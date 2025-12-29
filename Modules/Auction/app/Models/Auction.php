@@ -117,7 +117,7 @@ class Auction extends Model implements HasMedia
 
     public function supplier(): BelongsTo
     {
-        return $this->belongsTo(\Modules\Supplier\App\Models\Supplier::class);
+        return $this->belongsTo(\Modules\Supplier\App\Models\Supplier::class)->withTrashed();
     }
     
     public function reason(): BelongsTo
@@ -128,5 +128,24 @@ class Auction extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('attachments');
+    }
+
+    public function scopeAvailableForSupplier($query, $supplier): void
+    {
+        $supplierId = is_object($supplier) ? (int) $supplier->getKey() : (int) $supplier;
+        $query->whereRaw("
+            NOT EXISTS (
+                SELECT 1 FROM auction_items ai
+                WHERE ai.auction_id = auctions.id
+                  AND NOT EXISTS (
+                     SELECT 1 FROM product_variants pv
+                     WHERE pv.product_id = ai.product_id
+                       AND pv.variant_id = ai.variant_id
+                       AND pv.supplier_id = ?
+                       AND pv.is_active = 1
+                       AND pv.is_available = 1
+                  )
+            )
+        ", [$supplierId]);
     }
 }

@@ -23,11 +23,15 @@ class AuctionController extends Controller
         $direction = in_array($direction, ['asc', 'desc'], true) ? $direction : 'desc';
         $search = trim((string) $request->get('q'));
         $query = Auction::where(function ($q) use ($user) {
-            $q->whereIn('status', [AuctionStatus::WAITING_FOR_OFFERS, AuctionStatus::CANCELLED])
-              ->orWhereHas('offers', function ($q2) use ($user) {
-                  $q2->where('supplier_id', $user->id)
-                      ->where('supplier_type', get_class($user));
-              });
+            $q->where(function ($w) use ($user) {
+                $w->where('status', AuctionStatus::WAITING_FOR_OFFERS)
+                  ->availableForSupplier($user);
+            })
+            ->orWhereIn('status', [AuctionStatus::CANCELLED])
+            ->orWhereHas('offers', function ($q2) use ($user) {
+                $q2->where('supplier_id', $user->id)
+                    ->where('supplier_type', get_class($user));
+            });
         });
         if ($search !== '') {
             $query->where('id', (int) $search);
@@ -116,7 +120,8 @@ class AuctionController extends Controller
         if ($request->has('prices')) {
             foreach ($auction->items as $item) {
                 if (isset($request->prices[$item->id])) {
-                    $offerItemTotal = $request->prices[$item->id];
+                    // Treat input as unit price; convert to total for validation
+                    $offerItemTotal = (float) $request->prices[$item->id] * (int) $item->quantity;
                     // Calculate unit price from offer (Offer Total / Quantity)
                     $offerUnitPrice = $item->quantity > 0 ? ($offerItemTotal / $item->quantity) : 0;
 
@@ -145,7 +150,14 @@ class AuctionController extends Controller
 
         $price = $request->price;
         if ($request->has('prices')) {
-            $price = array_sum($request->prices);
+            // Sum unit price * quantity for all items present
+            $total = 0.0;
+            foreach ($auction->items as $aItem) {
+                if (isset($request->prices[$aItem->id])) {
+                    $total += ((float) $request->prices[$aItem->id]) * (int) $aItem->quantity;
+                }
+            }
+            $price = $total;
         }
 
         if ($price === null) {
@@ -172,7 +184,7 @@ class AuctionController extends Controller
                 'insurance_company_id' => $request->insurance_company_id,
             ]);
 
-            // Sync per-item prices
+            // Sync per-item prices (store total = unit price * quantity)
             $prices = $request->input('prices', []);
             foreach ($auction->items as $aItem) {
                 if (array_key_exists($aItem->id, $prices)) {
@@ -185,7 +197,7 @@ class AuctionController extends Controller
                             'product_id' => $aItem->product_id,
                             'variant_id' => $aItem->variant_id,
                             'quantity' => $aItem->quantity,
-                            'price' => $prices[$aItem->id],
+                            'price' => ((float) $prices[$aItem->id]) * (int) $aItem->quantity,
                         ]
                     );
                 }
@@ -213,7 +225,7 @@ class AuctionController extends Controller
             'insurance_company_id' => $request->insurance_company_id,
         ]);
 
-        // Save per-item prices
+        // Save per-item prices (store total = unit price * quantity)
         $prices = $request->input('prices', []);
         foreach ($auction->items as $aItem) {
             if (array_key_exists($aItem->id, $prices)) {
@@ -226,7 +238,7 @@ class AuctionController extends Controller
                         'product_id' => $aItem->product_id,
                         'variant_id' => $aItem->variant_id,
                         'quantity' => $aItem->quantity,
-                        'price' => $prices[$aItem->id],
+                        'price' => ((float) $prices[$aItem->id]) * (int) $aItem->quantity,
                     ]
                 );
             }

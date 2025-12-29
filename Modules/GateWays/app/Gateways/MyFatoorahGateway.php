@@ -61,6 +61,7 @@ class MyFatoorahGateway extends PaymentGateway
             'Language' => $language,
             'CustomerReference' => $customerRef,
             'CustomerAddress' => $address,
+            'UserDefinedField' => (string) ($payload['user_defined_field'] ?? ''),
         ];
 
         if (! empty($items)) {

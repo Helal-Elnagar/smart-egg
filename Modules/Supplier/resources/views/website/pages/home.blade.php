@@ -47,7 +47,7 @@
           <div class="branch-block">
             <i class="las la-times-circle branch-block-icon"></i>
             <h2 class="statistic-title"> إجمالي عدد الطلبات الملغية </h2>
-            <span class="statistic-no"> 15 </span>
+            <span class="statistic-no"> {{ $canceledOrdersCount }} </span>
           </div>
           <div class="branch-block">
             <i class="las la-exclamation-triangle branch-block-icon"></i>

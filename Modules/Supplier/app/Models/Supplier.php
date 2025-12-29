@@ -100,7 +100,26 @@ class Supplier extends Authenticatable implements HasMedia
 
     public function productVariants(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
-        return $this->hasMany(\Modules\Product\Models\ProductVariant::class);
+        return $this->hasMany(\Modules\Product\Models\ProductVariant::class, 'supplier_id');
+    }
+
+    public function scopeCanServeAuction($query, $auction): void
+    {
+        $auctionId = is_object($auction) ? (int) $auction->getKey() : (int) $auction;
+        $query->whereRaw("
+            NOT EXISTS (
+                SELECT 1 FROM auction_items ai
+                WHERE ai.auction_id = ?
+                  AND NOT EXISTS (
+                     SELECT 1 FROM product_variants pv
+                     WHERE pv.product_id = ai.product_id
+                       AND pv.variant_id = ai.variant_id
+                       AND pv.supplier_id = suppliers.id
+                       AND pv.is_active = 1
+                       AND pv.is_available = 1
+                  )
+            )
+        ", [$auctionId]);
     }
 
     public function deviceTokens(): MorphMany

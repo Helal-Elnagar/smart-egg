@@ -5,26 +5,29 @@ namespace Modules\Auction\App\Services;
 use App\Facades\Responder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
-use Modules\Auction\App\Repositories\AuctionOfferRepository;
-use Modules\Auction\App\Repositories\AuctionRepository;
-use Modules\Auction\Enums\AuctionStatus;
 use Modules\Auction\Models\Auction;
-use Modules\Auction\Models\AuctionOffer;
-use Modules\Auction\Notifications\NewOfferReceivedNotification;
-use Modules\Auction\Notifications\OfferAcceptedNotification;
 use Modules\Company\App\Models\Company;
-use Modules\Product\Models\ProductVariant;
-use Modules\Supplier\App\Models\SupplierFile;
+use Modules\Auction\Enums\AuctionStatus;
+use Modules\Auction\Models\AuctionOffer;
 use Modules\Wallet\Services\WalletService;
-use Modules\Wallet\Enums\TransactionStatus;
 use Modules\Dashboard\Models\PaymentMethod;
+use Modules\Wallet\Enums\TransactionStatus;
+use Modules\GateWays\Services\GatewayManager;
+use Modules\Supplier\App\Models\SupplierFile;
+use Modules\Auction\App\Repositories\AuctionRepository;
+use Modules\Auction\App\Repositories\AuctionOfferRepository;
+use Modules\Auction\Notifications\OfferAcceptedNotification;
+use Modules\Auction\Notifications\NewOfferReceivedNotification;
 
 class AuctionService
 {
+    
     public function __construct(
         protected AuctionRepository $auctions,
         protected AuctionOfferRepository $offers,
-        protected WalletService $walletService
+        protected WalletService $walletService,
+        protected GatewayManager $gatewayManager,
+
     ) {}
 
     public function listForOrganization(object $org, string $order = 'desc'): JsonResponse
@@ -72,28 +75,14 @@ class AuctionService
 
             // Notify suppliers who have pricing for all auction items
             try {
-                $suppliers = \Modules\Supplier\App\Models\Supplier::where('is_active', true)->get();
                 $auction->load('items');
+                $suppliersToNotify = \Modules\Supplier\App\Models\Supplier::query()
+                    ->where('is_active', true)
+                    ->canServeAuction($auction)
+                    ->get();
 
-                foreach ($suppliers as $supplier) {
-                    $hasAllPrices = true;
-                    foreach ($auction->items as $item) {
-                        $hasPrice = ProductVariant::where('product_id', $item->product_id)
-                            ->when($item->variant_id, function ($q) use ($item) {
-                                $q->where('variant_id', $item->variant_id);
-                            })
-                            ->where('supplier_id', $supplier->id)
-                            ->exists();
-
-                        if (! $hasPrice) {
-                            $hasAllPrices = false;
-                            break;
-                        }
-                    }
-
-                    if ($hasAllPrices) {
-                        $supplier->notify(new \Modules\Auction\Notifications\NewAuctionNotification($auction));
-                    }
+                foreach ($suppliersToNotify as $supplier) {
+                    $supplier->notify(new \Modules\Auction\Notifications\NewAuctionNotification($auction));
                 }
             } catch (\Throwable $e) {
             }
@@ -159,12 +148,11 @@ class AuctionService
             $vatAmount = round(($taxableAmount * $vatPercent) / 100, 2);
             
             $totalAmount = $subtotalForOrg + $minAdjust + $vatAmount; // subtotalForOrg already includes shipping
-
             $newStatus = AuctionStatus::WAITING_FOR_CONFIRMATION_AND_PAYMENT;
+            $paymentLink = null;
             if (! empty($data['payment_method_id'])) {
                 $paymentMethod = PaymentMethod::find($data['payment_method_id']);
-                if ($paymentMethod && $paymentMethod->name === 'Wallet') {
-                    // Check Balance and Pay
+                if ($paymentMethod && strtolower($paymentMethod->name) === 'wallet') {
                     $balance = $this->walletService->getUserBalance($org);
                     if ($balance < $totalAmount) {
                         throw new \Exception(__('Insufficient wallet balance'));
@@ -174,8 +162,12 @@ class AuctionService
                         $totalAmount,
                         'دفع قيمة المزاد رقم #' . $auction->id
                     );
+                    $newStatus = AuctionStatus::PAID_AND_PROCESSING;
+                } else {
+                    $init = $this->initializeAuctionPayment($auction, $org, $totalAmount, (int) $data['payment_method_id']);
+                    $paymentLink = (string) ($init['payment_link'] ?? '');
+                    $newStatus = $init['new_status'] ?? AuctionStatus::WAITING_FOR_PAYMENT_CONFIRMATION_FROM_FINANCE;
                 }
-                $newStatus = AuctionStatus::PAID_AND_PROCESSING;
             } elseif (! empty($data['bank_id']) || ! empty($data['company_id'])) {
                 $newStatus = AuctionStatus::WAITING_FOR_PAYMENT_CONFIRMATION_FROM_FINANCE;
             }
@@ -206,8 +198,8 @@ class AuctionService
             }
 
             // Credit Supplier
-            if (! empty($data['payment_method_id']) && $offer->supplier) {
-                $supplierAmount = $totalAmount - $commissionAmount;
+            if ($newStatus === AuctionStatus::PAID_AND_PROCESSING && ! empty($data['payment_method_id']) && $offer->supplier) {
+                $supplierAmount = $auction->total_amount - $auction->fees_platform_commission;
                 $this->walletService->deposit(
                     $offer->supplier,
                     $supplierAmount,
@@ -225,13 +217,129 @@ class AuctionService
 
             DB::commit();
 
-            return Responder::success($auction->refresh(), __('Offer accepted successfully'));
+            $auction = $auction->refresh();
+            $responseData = ['auction' => $auction];
+            if (! empty($paymentLink)) {
+                $responseData['payment_link'] = $paymentLink;
+            }
+
+            return Responder::success($auction, __('Offer accepted successfully'));
         } catch (\Throwable $e) {
             DB::rollBack();
 
             return Responder::error($e->getMessage(), [], 500);
         }
     }
+
+    protected function initializeAuctionPayment(Auction $auction, object $org, float $totalAmount, ?int $paymentMethodId): array
+    {
+        $driverRecord = \Modules\GateWays\App\Models\GatewaySetting::query()->where('is_default', true)->first();
+        $driverName = $driverRecord ? (string) $driverRecord->driver : (string) config('gateways.default', 'paymob');
+        $fullName = (string) ($org->name ?? 'Customer');
+        $nameParts = preg_split('/\s+/', trim($fullName)) ?: [];
+        $firstName = (string) ($nameParts[0] ?? 'Customer');
+        $lastName = (string) (implode(' ', array_slice($nameParts, 1)) ?: 'Customer');
+        $gateway = $this->gatewayManager->default();
+        $payload = [
+            'amount_cents' => (int) round($totalAmount * 100),
+            'currency' => $driverName === 'myfatoorah' ? 'SAR' : 'EGP',
+            'billing_data' => [
+                'first_name' => $firstName,
+                'last_name' => $lastName,
+                'email' => $org->email ?? 'email@example.com',
+                'phone_number' => $org->phone ?? '0000000000',
+                'apartment' => 'NA',
+                'floor' => 'NA',
+                'street' => 'NA',
+                'building' => 'NA',
+                'shipping_method' => 'NA',
+                'postal_code' => '0000',
+                'city' => 'NA',
+                'country' => $driverName === 'myfatoorah' ? 'SA' : 'EG',
+                'state' => 'NA',
+            ],
+            'merchant_order_id' => 'auction_' . $auction->id,
+        ];
+
+        if (in_array((int) $paymentMethodId, [2, 3, 4], true)) {
+            $payload['user_defined_field'] = 'auction_payment';
+        }
+
+        $result = $gateway->createPaymentRequest($payload);
+        $paymentLink = (string) ($result['redirect_url'] ?? '');
+        $auction->update([
+            'payment_driver' => $driverName,
+            'gateway_order_id' => (string) ($result['order_id'] ?? ''),
+            'payment_token' => (string) ($result['payment_token'] ?? ''),
+            'payment_redirect_url' => $paymentLink,
+        ]);
+
+        $newStatus = in_array((int) $paymentMethodId, [2, 3, 4], true)
+            ? $auction->status
+            : AuctionStatus::WAITING_FOR_PAYMENT_CONFIRMATION_FROM_FINANCE;
+
+        return [
+            'payment_link' => $paymentLink,
+            'new_status' => $newStatus,
+        ];
+    }
+
+        protected function initializePayment(Order $order): void
+    {
+        // dd(vars: $order);
+        try {
+            $paymentMethod = $order->paymentMethod;
+            if (! $paymentMethod) {
+                return;
+            }
+
+            // Skip cash-like methods
+            $name = strtolower(trim($paymentMethod->name));
+            if (in_array($name, ['cash', 'cod', 'cash on delivery'], true)) {
+                return;
+            }
+
+            $gateway = $this->gatewayManager->default();
+            $driverRecord = \Modules\GateWays\App\Models\GatewaySetting::query()->where('is_default', true)->first();
+            $driverName = $driverRecord ? (string) $driverRecord->driver : (string) config('gateways.default', 'paymob');
+            $fullName = (string) $order->user->name;
+            $nameParts = preg_split('/\s+/', trim($fullName)) ?: [];
+            $firstName = (string) ($nameParts[0] ?? 'Customer');
+            $lastName = (string) (implode(' ', array_slice($nameParts, 1)) ?: 'Customer');
+
+            $result = $gateway->createPaymentRequest([
+                'amount_cents' => (int) round($order->total * 100),
+                'currency' => $driverName === 'myfatoorah' ? 'SAR' : 'EGP',
+                'billing_data' => [
+                    'first_name' => $firstName,
+                    'last_name' => $lastName,
+                    'email' => $order->user->email,
+                    'phone_number' => $order->user->phone ?? '0000000000',
+                    'apartment' => 'NA',
+                    'floor' => 'NA',
+                    'street' => 'NA',
+                    'building' => 'NA',
+                    'shipping_method' => 'NA',
+                    'postal_code' => '0000',
+                    'city' => 'NA',
+                    'country' => 'EG',
+                    'state' => 'NA',
+                ],
+                'merchant_order_id' => $order->order_number,
+            ]);
+
+            $order->update([
+                'payment_driver' => $driverName,
+                'gateway_order_id' => (string) ($result['order_id'] ?? ''),
+                'payment_token' => (string) ($result['payment_token'] ?? ''),
+                'payment_redirect_url' => (string) ($result['redirect_url'] ?? ''),
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Order payment initialization failed', ['message' => $e->getMessage()]);
+            // Do not fail order creation on payment init error; log separately if needed
+        }
+    }
+
 
     public function listForSuppliers(): JsonResponse
     {

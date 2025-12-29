@@ -61,8 +61,28 @@ class MyFatoorahController extends Controller
                 $order = \Modules\Order\Models\Order::query()->where('gateway_order_id', $gatewayOrderId)->first();
                 if ($order && ! $order->paid_at) {
                     $order->update(['paid_at' => now()]);
-                } elseif (! $order) {
-                     $transaction = \Modules\Wallet\Models\Transaction::query()
+                } else {
+                    $auction = \Modules\Auction\Models\Auction::query()->where('gateway_order_id', $gatewayOrderId)->first();
+                    if ($auction && $auction->status !== \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING) {
+                        \Illuminate\Support\Facades\DB::transaction(function() use ($auction) {
+                            $auction->update(['status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING]);
+
+                            if ($auction->supplier) {
+                                $walletService = app(\Modules\Wallet\Services\WalletService::class);
+                                $supplierAmount = $auction->total_amount - $auction->fees_platform_commission;
+                                $walletService->deposit(
+                                    $auction->supplier,
+                                    $supplierAmount,
+                                    'إيداع قيمة المزاد رقم #' . $auction->id,
+                                    'auction',
+                                    null,
+                                    null,
+                                    \Modules\Wallet\Enums\TransactionStatus::COMPLETED
+                                );
+                            }
+                        });
+                    } elseif (! $order && ! $auction) {
+                         $transaction = \Modules\Wallet\Models\Transaction::query()
                         ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
                         ->where('status', \Modules\Wallet\Enums\TransactionStatus::PENDING)
                         ->where('meta->gateway_reference', $gatewayOrderId)
@@ -80,6 +100,7 @@ class MyFatoorahController extends Controller
                         });
                     }
                 }
+            }
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::error('MyFatoorah webhook order update failed', ['message' => $e->getMessage()]);
             }
@@ -141,8 +162,28 @@ class MyFatoorahController extends Controller
                     $order = \Modules\Order\Models\Order::query()->where('gateway_order_id', $invoiceId)->first();
                     if ($order && ! $order->paid_at) {
                         $order->update(['paid_at' => now()]);
-                    } elseif (! $order) {
-                         $transaction = \Modules\Wallet\Models\Transaction::query()
+                    } else {
+                        $auction = \Modules\Auction\Models\Auction::query()->where('gateway_order_id', $invoiceId)->first();
+                        if ($auction && $auction->status !== \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING) {
+                            \Illuminate\Support\Facades\DB::transaction(function() use ($auction) {
+                                $auction->update(['status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING]);
+
+                                if ($auction->supplier) {
+                                    $walletService = app(\Modules\Wallet\Services\WalletService::class);
+                                    $supplierAmount = $auction->total_amount - $auction->fees_platform_commission;
+                                    $walletService->deposit(
+                                        $auction->supplier,
+                                        $supplierAmount,
+                                        'إيداع قيمة المزاد رقم #' . $auction->id,
+                                        'auction',
+                                        null,
+                                        null,
+                                        \Modules\Wallet\Enums\TransactionStatus::COMPLETED
+                                    );
+                                }
+                            });
+                        } elseif (! $order && ! $auction) {
+                             $transaction = \Modules\Wallet\Models\Transaction::query()
                             ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
                             ->where('status', \Modules\Wallet\Enums\TransactionStatus::PENDING)
                             ->where('meta->gateway_reference', $invoiceId)
@@ -168,6 +209,7 @@ class MyFatoorahController extends Controller
                             }
                         }
                     }
+                }
 
                     $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
 
@@ -191,8 +233,28 @@ class MyFatoorahController extends Controller
                 $order = \Modules\Order\Models\Order::query()->where('gateway_order_id', $invoiceId)->first();
                 if ($order && ! $order->paid_at) {
                     $order->update(['paid_at' => now()]);
-                } elseif (! $order) {
-                     $transaction = \Modules\Wallet\Models\Transaction::query()
+                } else {
+                    $auction = \Modules\Auction\Models\Auction::query()->where('gateway_order_id', $invoiceId)->first();
+                    if ($auction && $auction->status !== \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING) {
+                        \Illuminate\Support\Facades\DB::transaction(function() use ($auction) {
+                            $auction->update(['status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING]);
+
+                            if ($auction->supplier) {
+                                $walletService = app(\Modules\Wallet\Services\WalletService::class);
+                                $supplierAmount = $auction->total_amount - $auction->fees_platform_commission;
+                                $walletService->deposit(
+                                    $auction->supplier,
+                                    $supplierAmount,
+                                    'إيداع قيمة المزاد رقم #' . $auction->id,
+                                    'auction',
+                                    null,
+                                    null,
+                                    \Modules\Wallet\Enums\TransactionStatus::COMPLETED
+                                );
+                            }
+                        });
+                    } elseif (! $order && ! $auction) {
+                         $transaction = \Modules\Wallet\Models\Transaction::query()
                         ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
                         ->where('status', \Modules\Wallet\Enums\TransactionStatus::PENDING)
                         ->where('meta->gateway_reference', $invoiceId)
@@ -218,6 +280,7 @@ class MyFatoorahController extends Controller
                         }
                     }
                 }
+            }
 
                 $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
 

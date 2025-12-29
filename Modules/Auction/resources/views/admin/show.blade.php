@@ -78,7 +78,7 @@
                 <tbody>
                     @foreach($auction->offers as $offer)
                         <tr>
-                            <td>{{ $offer->supplier->name ?? $offer->supplier->full_name }}</td>
+                            <td>{{ $offer->supplier->name ?? $offer->supplier->full_name ?? '-' }}</td>
                             <td>{{ $offer->price }}</td>
                             @php
                                 $offerClass = match ($offer->status) {

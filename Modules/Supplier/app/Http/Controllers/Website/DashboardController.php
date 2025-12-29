@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Modules\Auction\Enums\AuctionStatus;
 use Modules\Auction\Models\Auction;
 use Modules\Auction\Models\AuctionOffer;
+use Modules\Wallet\Services\WalletService;
 
 class DashboardController extends Controller
 {
@@ -41,18 +42,17 @@ class DashboardController extends Controller
             ->with('auction')
             ->get();
 
-        $totalProfit = (float) $acceptedOffers->sum(function ($offer) {
-            $commission = (float) ($offer->auction->fees_platform_commission ?? 0);
-            return max(0.0, (float) $offer->price - $commission);
-        });
+        $totalProfit = max(0.0, $totalSales - $platformCommissionTotal);
 
         $newOrdersCount = (int) Auction::query()
             ->where('status', AuctionStatus::WAITING_FOR_OFFERS)
+            ->availableForSupplier($supplier)
             ->count();
 
         $ongoingOrdersCount = (int) $assignedQuery->clone()->whereIn('status', $ongoingStatuses)->count();
         $completedOrdersCount = (int) $assignedQuery->clone()->where('status', AuctionStatus::RECEIVED)->count();
         $endedOrdersCount = (int) $assignedQuery->clone()->where('status', AuctionStatus::CLOSED)->count();
+        $canceledOrdersCount = (int) $assignedQuery->clone()->where('status', AuctionStatus::CANCELLED)->count();
 
         $receivableStatuses = [
             AuctionStatus::WAITING_FOR_CONFIRMATION_AND_PAYMENT,
@@ -60,12 +60,7 @@ class DashboardController extends Controller
             AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL,
         ];
 
-        $receivablesTotal = (float) $acceptedOffers->filter(function ($offer) use ($receivableStatuses) {
-            return in_array($offer->auction->status, $receivableStatuses, true);
-        })->sum(function ($offer) {
-            $commission = (float) ($offer->auction->fees_platform_commission ?? 0);
-            return max(0.0, (float) $offer->price - $commission);
-        });
+        $receivablesTotal = (float) app(WalletService::class)->getUserBalance($supplier);
 
         $acceptedOffersCount = (int) AuctionOffer::query()
             ->where('supplier_id', $supplier->id)
@@ -87,10 +82,10 @@ class DashboardController extends Controller
             'ongoingOrdersCount',
             'completedOrdersCount',
             'endedOrdersCount',
+            'canceledOrdersCount',
             'receivablesTotal',
             'acceptedOffersCount',
             'rejectedOffersCount'
         ));
     }
 }
-
