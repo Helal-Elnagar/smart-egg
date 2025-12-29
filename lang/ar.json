@@ -1006,5 +1006,13 @@
     "pending": "قيد الانتظار",
     "completed": "مكتملة",
     "rejected": "مرفوضة",
-    "canceled": "ملغاة"
+    "canceled": "ملغاة",
+    "Auction already has an accepted offer": "المزاد لديه عرض مقبول بالفعل",
+    "Invalid Offer": "العرض غير صالح",
+    "Insufficient wallet balance": "رصيد المحفظة غير كاف",
+    "Offer accepted successfully": "تم قبول العرض بنجاح",
+    "Invalid Status Transition": "انتقال حالة غير صالح",
+    "Payment confirmed": "تم تأكيد الدفع",
+    "Auction cancelled successfully": "تم إلغاء المزاد بنجاح",
+    "Ratings submitted successfully": "تم إرسال التقييمات بنجاح"
 }

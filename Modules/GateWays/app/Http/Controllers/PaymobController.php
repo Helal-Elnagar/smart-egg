@@ -61,23 +61,44 @@ class PaymobController extends Controller
                 $order = \Modules\Order\Models\Order::query()->where('gateway_order_id', $gatewayOrderId)->first();
                 if ($order && ! $order->paid_at) {
                     $order->update(['paid_at' => now()]);
-                } elseif (! $order) {
-                    $transaction = \Modules\Wallet\Models\Transaction::query()
-                        ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
-                        ->where('status', \Modules\Wallet\Enums\TransactionStatus::PENDING)
-                        ->where('meta->gateway_reference', $gatewayOrderId)
-                        ->first();
+                } else {
+                    $auction = \Modules\Auction\Models\Auction::query()->where('gateway_order_id', $gatewayOrderId)->first();
+                    if ($auction && $auction->status !== \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING) {
+                        \Illuminate\Support\Facades\DB::transaction(function() use ($auction) {
+                            $auction->update(['status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING]);
 
-                    if ($transaction) {
-                        \Illuminate\Support\Facades\DB::transaction(function () use ($transaction) {
-                            $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
-                            $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
-                                ->where('walletable_id', $transaction->transactionable_id)
-                                ->first();
-                            if ($wallet) {
-                                $wallet->increment('balance', $transaction->amount);
+                            if ($auction->supplier) {
+                                $walletService = app(\Modules\Wallet\Services\WalletService::class);
+                                $supplierAmount = $auction->total_amount - $auction->fees_platform_commission;
+                                $walletService->deposit(
+                                    $auction->supplier,
+                                    $supplierAmount,
+                                    'إيداع قيمة المزاد رقم #' . $auction->id,
+                                    'auction',
+                                    null,
+                                    null,
+                                    \Modules\Wallet\Enums\TransactionStatus::COMPLETED
+                                );
                             }
                         });
+                    } elseif (! $order && ! $auction) {
+                        $transaction = \Modules\Wallet\Models\Transaction::query()
+                            ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
+                            ->where('status', \Modules\Wallet\Enums\TransactionStatus::PENDING)
+                            ->where('meta->gateway_reference', $gatewayOrderId)
+                            ->first();
+
+                        if ($transaction) {
+                            \Illuminate\Support\Facades\DB::transaction(function () use ($transaction) {
+                                $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
+                                $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
+                                    ->where('walletable_id', $transaction->transactionable_id)
+                                    ->first();
+                                if ($wallet) {
+                                    $wallet->increment('balance', $transaction->amount);
+                                }
+                            });
+                        }
                     }
                 }
             } catch (\Throwable $e) {
@@ -90,73 +111,30 @@ class PaymobController extends Controller
 
     public function callback(Request $request)
     {
+        $success = filter_var($request->query('success'), FILTER_VALIDATE_BOOLEAN);
         $orderId = (string) $request->query('order', $request->query('order_id'));
         if ($orderId === '') {
             $orderId = (string) ($request->session()->get('gateway_order_id') ?? '');
         }
 
-        if ($orderId === '') {
+        if ($success) {
             $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
 
-            return view('gateways::error');
-        }
-
-        $order = \Modules\Order\Models\Order::query()->where('gateway_order_id', $orderId)->first();
-        if ($order && $order->paid_at) {
-            $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
-
-            return view('gateways::success');
-        } elseif (! $order) {
+            // Special case for wallet deposit from website
             $transaction = \Modules\Wallet\Models\Transaction::query()
                 ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
                 ->where('meta->gateway_reference', $orderId)
                 ->first();
 
-            if ($transaction) {
-                if ($transaction->status === \Modules\Wallet\Enums\TransactionStatus::PENDING) {
-                    $gatewayTransactionId = $request->query('id');
-                    $success = false;
-
-                    if ($gatewayTransactionId) {
-                        $gateway = $this->manager->driver('paymob');
-                        try {
-                            $status = $gateway->checkTransactionStatus($gatewayTransactionId);
-                            if (($status['success'] ?? false) === true) {
-                                $success = true;
-                            }
-                        } catch (\Throwable $e) {
-                            Log::error('Paymob callback check failed', ['message' => $e->getMessage()]);
-                        }
-                    }
-
-                    if ($success) {
-                        \Illuminate\Support\Facades\DB::transaction(function () use ($transaction) {
-                            $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
-                            $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
-                                ->where('walletable_id', $transaction->transactionable_id)
-                                ->first();
-                            if ($wallet) {
-                                $wallet->increment('balance', $transaction->amount);
-                            }
-                        });
-                        $transaction->refresh();
-                    }
+            if ($transaction && isset($transaction->meta['source']) && $transaction->meta['source'] === 'website') {
+                if (function_exists('noty')) {
+                    noty()->success(__('Wallet deposit successful'));
                 }
 
-                if ($transaction->status === \Modules\Wallet\Enums\TransactionStatus::COMPLETED) {
-                    if (isset($transaction->meta['source']) && $transaction->meta['source'] === 'website') {
-                        $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
-                        if (function_exists('noty')) {
-                            noty()->success(__('Wallet deposit successful'));
-                        }
-
-                        return redirect()->route('supplier.website.wallet');
-                    }
-                    $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
-
-                    return view('gateways::success');
-                }
+                return redirect()->route('supplier.website.wallet');
             }
+
+            return view('gateways::success');
         }
 
         $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);

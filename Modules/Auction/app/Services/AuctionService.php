@@ -18,6 +18,7 @@ use Modules\Auction\App\Repositories\AuctionRepository;
 use Modules\Auction\App\Repositories\AuctionOfferRepository;
 use Modules\Auction\Notifications\OfferAcceptedNotification;
 use Modules\Auction\Notifications\NewOfferReceivedNotification;
+use Modules\Auction\App\Http\Resources\OrganizationAuctionResource;
 
 class AuctionService
 {
@@ -100,6 +101,10 @@ class AuctionService
         $auction = $this->auctions->findForOrganization($auctionId, $org);
         if (! $auction) {
             return Responder::error(__('Item Not Found'), [], 404);
+        }
+
+        if ($auction->supplier_id) {
+            return Responder::error(__('Auction already has an accepted offer'), [], 400);
         }
 
         $offer = $this->offers->find($data['offer_id']);
@@ -223,7 +228,7 @@ class AuctionService
                 $responseData['payment_link'] = $paymentLink;
             }
 
-            return Responder::success($auction, __('Offer accepted successfully'));
+            return Responder::success(new OrganizationAuctionResource($auction), __('Offer accepted successfully'));
         } catch (\Throwable $e) {
             DB::rollBack();
 
