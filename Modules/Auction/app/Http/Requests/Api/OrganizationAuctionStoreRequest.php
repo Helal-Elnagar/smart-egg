@@ -23,4 +23,15 @@ class OrganizationAuctionStoreRequest extends BasicRequest
             'attachments.*' => ['file', 'mimes:jpeg,png,jpg,pdf,doc,docx', 'max:10240'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'product_type.required' => 'حقل نوع المنتج مطلوب.',
+            'payment_type.required' => 'حقل نوع الدفع مطلوب.',
+            'address_id.required' => 'حقل عنوان التوصيل مطلوب.',
+            'delivery_duration.required' => 'حقل مدة التوصيل مطلوبة.',
+            'items.required' => 'حقل المنتجات مطلوبة.',
+        ];
+    }
 }

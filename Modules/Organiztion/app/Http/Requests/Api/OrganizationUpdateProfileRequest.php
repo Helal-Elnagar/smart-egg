@@ -26,7 +26,7 @@ class OrganizationUpdateProfileRequest extends BasicRequest
             'tax_number' => ['sometimes', 'string', 'max:255'],
             'legal_agent_name' => ['sometimes', 'string', 'max:255'],
             'agency_document_image' => ['sometimes', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
-            'region' => ['sometimes', 'string', 'max:255'],
+'region_id' => ['sometimes', 'integer', 'exists:regions,id'],
             'city_id' => ['sometimes', 'integer', 'exists:cities,id'],
         ];
     }

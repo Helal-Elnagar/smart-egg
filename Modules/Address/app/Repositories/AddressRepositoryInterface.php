@@ -11,6 +11,8 @@ interface AddressRepositoryInterface
 
     public function find(int $id): ?Address;
 
+    public function findForUser(int $id, string $addressableType, int $addressableId): ?Address;
+
     public function store(array $data): Address;
 
     public function update(int $id, array $data): bool;

@@ -10,6 +10,8 @@ use Modules\Address\App\Http\Requests\StoreAddressRequest;
 use Modules\Address\App\Http\Requests\UpdateAddressRequest;
 use Modules\Address\App\Http\Resources\AddressResource;
 use Modules\Address\App\Services\AddressService;
+use Illuminate\Support\Facades\Gate;
+use Modules\Address\Models\Address;
 
 class AddressController extends Controller
 {
@@ -30,6 +32,7 @@ class AddressController extends Controller
      */
     public function store(StoreAddressRequest $request): JsonResponse
     {
+        Gate::authorize('create', Address::class);
         $address = $this->service->create($request->validated());
 
         return Responder::success(new AddressResource($address), [], 201);
@@ -45,6 +48,8 @@ class AddressController extends Controller
             return Responder::error(__('Item Not Found'), [], 404);
         }
 
+        Gate::authorize('view', $address);
+
         return Responder::success(new AddressResource($address));
     }
 
@@ -53,6 +58,13 @@ class AddressController extends Controller
      */
     public function update(UpdateAddressRequest $request, $id): JsonResponse
     {
+        $address = $this->service->get((int) $id);
+        if (! $address) {
+            return Responder::error(__('Item Not Found'), [], 404);
+        }
+
+        Gate::authorize('update', $address);
+
         $ok = $this->service->update((int) $id, $request->validated());
         if (! $ok) {
             return Responder::error(__('Item Not Found'), [], 404);
@@ -68,6 +80,13 @@ class AddressController extends Controller
      */
     public function destroy($id): JsonResponse
     {
+        $address = $this->service->get((int) $id);
+        if (! $address) {
+            return Responder::error(__('Item Not Found'), [], 404);
+        }
+
+        Gate::authorize('delete', $address);
+
         $ok = $this->service->delete((int) $id);
 
         return $ok
