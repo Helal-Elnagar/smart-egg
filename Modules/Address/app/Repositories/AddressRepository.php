@@ -20,6 +20,14 @@ class AddressRepository extends ModelRepositories implements AddressRepositoryIn
     {
         $query = $this->address->newQuery();
 
+        if (empty($filters['addressable_type']) || empty($filters['addressable_id'])) {
+            $user = request()->user();
+            if ($user) {
+                $query->where('addressable_type', get_class($user))
+                    ->where('addressable_id', (int) $user->getAuthIdentifier());
+            }
+        }
+
         if (! empty($filters['q'])) {
             $q = $filters['q'];
             $query->where(function ($sub) use ($q) {
@@ -71,6 +79,15 @@ class AddressRepository extends ModelRepositories implements AddressRepositoryIn
     public function find(int $id): ?Address
     {
         return $this->address->find($id);
+    }
+
+    public function findForUser(int $id, string $addressableType, int $addressableId): ?Address
+    {
+        return $this->address
+            ->where('id', $id)
+            ->where('addressable_type', $addressableType)
+            ->where('addressable_id', $addressableId)
+            ->first();
     }
 
     public function store(array $data): Address

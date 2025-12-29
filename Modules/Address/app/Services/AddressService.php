@@ -14,21 +14,29 @@ class AddressService
     public function list(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
         $user = request()->user();
-        return $this->repo->forAddressable(get_class($user), (int) $user->getAuthIdentifier(), $filters, $perPage);
+        $token = $user?->currentAccessToken();
+        $type = $token?->tokenable_type ?? get_class($user);
+        $id = (int) ($token?->tokenable_id ?? (int) $user->getAuthIdentifier());
+        return $this->repo->forAddressable($type, $id, $filters, $perPage);
     }
 
     public function get(int $id): ?Address
     {
-        return $this->repo->find($id);
+        $user = request()->user();
+        $token = $user?->currentAccessToken();
+        $type = $token?->tokenable_type ?? get_class($user);
+        $uid = (int) ($token?->tokenable_id ?? (int) $user->getAuthIdentifier());
+        return $this->repo->findForUser($id, $type, $uid);
     }
 
     public function create(array $data): Address
     {
         return DB::transaction(function () use ($data) {
             $user = request()->user();
+            $token = $user?->currentAccessToken();
             if ($user) {
-                $data['addressable_type'] = get_class($user);
-                $data['addressable_id'] = (int) $user->getAuthIdentifier();
+                $data['addressable_type'] = $token?->tokenable_type ?? get_class($user);
+                $data['addressable_id'] = (int) ($token?->tokenable_id ?? (int) $user->getAuthIdentifier());
             }
             $address = $this->repo->store($data);
 
@@ -43,13 +51,19 @@ class AddressService
     public function update(int $id, array $data): bool
     {
         return DB::transaction(function () use ($id, $data) {
+            $user = request()->user();
+            $token = $user?->currentAccessToken();
+            $type = $token?->tokenable_type ?? get_class($user);
+            $uid = (int) ($token?->tokenable_id ?? (int) $user->getAuthIdentifier());
+            $address = $this->repo->findForUser($id, $type, $uid);
+            if (! $address) {
+                return false;
+            }
+
             $ok = $this->repo->update($id, $data);
 
             if ($ok && ! empty($data['is_default'])) {
-                $address = $this->repo->find($id);
-                if ($address) {
-                    $this->repo->setDefaultFor($address->addressable_type, $address->addressable_id, $address->id);
-                }
+                $this->repo->setDefaultFor($address->addressable_type, $address->addressable_id, $address->id);
             }
 
             return (bool) $ok;
@@ -58,6 +72,15 @@ class AddressService
 
     public function delete(int $id): bool
     {
+        $user = request()->user();
+        $token = $user?->currentAccessToken();
+        $type = $token?->tokenable_type ?? get_class($user);
+        $uid = (int) ($token?->tokenable_id ?? (int) $user->getAuthIdentifier());
+        $address = $this->repo->findForUser($id, $type, $uid);
+        if (! $address) {
+            return false;
+        }
+
         return (bool) $this->repo->delete($id);
     }
 }

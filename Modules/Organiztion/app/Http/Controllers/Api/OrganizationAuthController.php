@@ -72,22 +72,63 @@ class OrganizationAuthController extends Controller
         return \App\Facades\Responder::success(new OrganizationResource($org));
     }
 
-    /**
-     * PUT `/api/organization/profile`
-     */
-    public function updateProfile(OrganizationUpdateProfileRequest $request): JsonResponse
-    {
 
-        /** @var \Modules\Organiztion\App\Models\Organization $org */
-        $org = request()->user();
-        $data = $request->validated();
+public function updateProfile(OrganizationUpdateProfileRequest $request)
+{
+    $org = $request->user();
 
+    $data = $request->validated();
 
-        // Refresh the model to get the updated media relationships and URLs
-        $org->refresh();
+    // تشفير الباسورد
+    if (isset($data['password'])) {
+        $data['password'] = bcrypt($data['password']);
+    }
+
+    // 🛑 شيل كل الملفات يدويًا
+    $fileFields = [
+        'profile',
+        'establishment_logo',
+        'commercial_registration_image',
+        'agency_document_image',
+    ];
+
+    foreach ($fileFields as $field) {
+        unset($data[$field]);
+    }
+
+    // ✅ Update DB فقط
+    $org->update($data);
+
+    // 📎 Media upload
+    if ($request->hasFile('profile')) {
+        $org->clearMediaCollection('profile');
+        $org->addMediaFromRequest('profile')->toMediaCollection('profile');
+    }
+
+    if ($request->hasFile('establishment_logo')) {
+        $org->clearMediaCollection('organization_logo');
+        $org->addMediaFromRequest('establishment_logo')
+            ->toMediaCollection('organization_logo');
+    }
+
+    if ($request->hasFile('commercial_registration_image')) {
+        $org->clearMediaCollection('organization_commercial_document');
+        $org->addMediaFromRequest('commercial_registration_image')
+            ->toMediaCollection('organization_commercial_document');
+    }
+
+    if ($request->hasFile('agency_document_image')) {
+        $org->clearMediaCollection('organization_agency_document');
+        $org->addMediaFromRequest('agency_document_image')
+            ->toMediaCollection('organization_agency_document');
+    }
+
+    $org->refresh();
 
         return \App\Facades\Responder::success(new OrganizationResource($org));
-    }
+}
+
+
 
 public function updatePassword(UpdatePasswordRequest $request)
 {

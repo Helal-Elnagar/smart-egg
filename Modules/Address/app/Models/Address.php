@@ -46,6 +46,12 @@ class Address extends Model
         return $query->where('is_default', true);
     }
 
+    public function scopeOwnedBy($query, object $user)
+    {
+        return $query->where('addressable_type', get_class($user))
+            ->where('addressable_id', (int) $user->getAuthIdentifier());
+    }
+
     // protected static function newFactory(): AddressFactory
     // {
     //     // return AddressFactory::new();
