@@ -13,6 +13,7 @@ Route::prefix('organization')->group(function () {
 
     Route::post('/reset-password', [OrganizationResetPasswordController::class, 'resetPassword'])->name('api.organization.reset_password');
     Route::post('/login', [OrganizationAuthController::class, 'login'])->name('api.organization.login');
+    Route::get('/top-rated-suppliers', [OrganizationAuthController::class, 'topRatedSuppliers'])->name('api.organization.top_rated_suppliers');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [OrganizationAuthController::class, 'logout'])->name('api.organization.logout');

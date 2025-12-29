@@ -15,6 +15,7 @@ Route::prefix('stock-market')->name('product.stock-market.')->group(function () 
 // Product endpoints
 Route::middleware(['OptionalSanctumMiddleware'])->group(function () {
     Route::get('/products', [ProductController::class, 'index'])->name('product.products.index');
+    Route::get('organization/products', [ProductController::class, 'variantsWithSupplier'])->name('product.products.supplier_variants.index');
     Route::get('/products/{id}', [ProductController::class, 'show'])->name('product.products.show');
 });
 

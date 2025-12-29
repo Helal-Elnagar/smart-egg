@@ -5,6 +5,8 @@ namespace Modules\Organiztion\App\Services;
 use App\Facades\Responder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
+use Modules\Supplier\App\Http\Resources\SupplierResource;
+use Modules\Supplier\App\Models\Supplier;
 use Modules\Order\App\Services\OrderNotificationService;
 use Modules\Organiztion\App\Http\Resources\OrganizationResource;
 use Modules\Organiztion\App\Repositories\OrganizationRepository;
@@ -194,5 +196,20 @@ class OrganizationService
     public function updateStatus(int $id, string $status): bool
     {
         return (bool) ($this->repository->update($id, ['account_status' => $status]));
+    }
+
+    public function topRatedSuppliers(int $limit = 20): JsonResponse
+    {
+        $suppliers = Supplier::query()
+            ->where('is_active', true)
+            ->withCount('ratings')
+            ->withAvg('ratings', 'rating')
+            ->having('ratings_count', '>', 0)
+            ->orderByDesc('ratings_avg_rating')
+            ->orderByDesc('ratings_count')
+            ->limit($limit)
+            ->get();
+
+        return Responder::success(SupplierResource::collection($suppliers));
     }
 }

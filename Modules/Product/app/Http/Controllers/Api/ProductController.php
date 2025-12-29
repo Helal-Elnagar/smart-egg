@@ -58,6 +58,48 @@ public function index(Request $request)
 }
 
 
+public function variantsWithSupplier(Request $request)
+{
+    $search = $request->input('search')
+        ?? $request->input('q')
+        ?? $request->input('name');
+
+    $query = ProductVariant::query()
+        ->with(['product', 'variant'])
+        ->where('is_active', true)
+        ->where('is_available', true)
+        ->whereNotNull('supplier_id')
+        ->whereHas('product', function ($q) use ($request, $search) {
+            $q->where('is_active', true);
+
+            if ($search) {
+                $q->where('name', 'like', '%'.$search.'%');
+            }
+
+            if ($request->has('product_type')) {
+                $q->where('product_type', $request->product_type);
+            }
+        });
+
+    if ($request->sort_by === 'most_order') {
+        $query->join('order_items', 'order_items.product_id', '=', 'product_variants.product_id')
+            ->select('product_variants.*', DB::raw('COUNT(order_items.id) as orders_count'))
+            ->groupBy('product_variants.id')
+            ->orderByDesc('orders_count');
+    } else {
+        $sortDirection = $request->input('sort_direction', 'desc');
+        if (! in_array(strtolower($sortDirection), ['asc', 'desc'])) {
+            $sortDirection = 'desc';
+        }
+        $query->orderBy('created_at', $sortDirection);
+    }
+
+    return Responder::success(
+        ProductVariantResource::collection($query->get()),
+        __('apis.success')
+    );
+}
+
     public function show($id)
     {
         $variant = ProductVariant::with(['product', 'variant'])

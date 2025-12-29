@@ -14,6 +14,7 @@ use Modules\Organiztion\App\Http\Requests\Api\OrganizationVerifyOtpRequest;
 use Modules\Organiztion\App\Http\Requests\Api\UpdatePasswordRequest;
 use Modules\Organiztion\App\Http\Resources\OrganizationResource;
 use Modules\Organiztion\App\Services\OrganizationService;
+use Illuminate\Http\Request;
 
 class OrganizationAuthController extends Controller
 {
@@ -97,10 +98,17 @@ public function updatePassword(UpdatePasswordRequest $request)
     ]);
 
      return \App\Facades\Responder::success([], ['message' => __('apis.updated')]);
-}
+ }
 
-public function deleteAccount(): JsonResponse
-{
-    return $this->service->deleteAccount(auth()->user());
-}
+ public function deleteAccount(): JsonResponse
+ {
+     return $this->service->deleteAccount(auth()->user());
+ }
+
+ public function topRatedSuppliers(Request $request): JsonResponse
+ {
+     $limit = (int) ($request->input('limit', 20));
+ 
+     return $this->service->topRatedSuppliers($limit);
+ }
 }

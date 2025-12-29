@@ -13,7 +13,8 @@ class AddressService
 
     public function list(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
-        return $this->repo->index($filters, $perPage);
+        $user = request()->user();
+        return $this->repo->forAddressable(get_class($user), (int) $user->getAuthIdentifier(), $filters, $perPage);
     }
 
     public function get(int $id): ?Address
