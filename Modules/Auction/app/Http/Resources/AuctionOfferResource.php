@@ -66,7 +66,7 @@ class AuctionOfferResource extends JsonResource
                          'image_url' => $i->product?->image_url,
 
                         'quantity' => (int) $i->quantity,
-                        'price' => $i->price !== null ? (float) $i->price : null,
+                        'price' => $i->price !== null ? (float) $i->price / $i->quantity: null,
                     ];
                 
             })
