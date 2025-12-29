@@ -2,33 +2,38 @@
 
 namespace Modules\Address\App\Policies;
 
-use App\Models\User;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Modules\Address\Models\Address;
 
 class AddressPolicy
 {
-    public function viewAny(?User $user): bool
+    public function viewAny(?Authenticatable $user): bool
     {
-        return true;
+        return $user !== null;
     }
 
-    public function view(?User $user, Address $address): bool
+    public function view(?Authenticatable $user, Address $address): bool
     {
-        return true;
+        if ($user === null) {
+            return false;
+        }
+
+        return get_class($user) === $address->addressable_type
+            && (int) $user->getAuthIdentifier() === (int) $address->addressable_id;
     }
 
-    public function create(?User $user): bool
+    public function create(?Authenticatable $user): bool
     {
-        return true;
+        return $user !== null;
     }
 
-    public function update(?User $user, Address $address): bool
+    public function update(?Authenticatable $user, Address $address): bool
     {
-        return true;
+        return $this->view($user, $address);
     }
 
-    public function delete(?User $user, Address $address): bool
+    public function delete(?Authenticatable $user, Address $address): bool
     {
-        return true;
+        return $this->view($user, $address);
     }
 }

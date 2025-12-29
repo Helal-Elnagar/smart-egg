@@ -15,7 +15,14 @@ class VerifyResetOtp extends BasicRequest
     {
         return [
             'mobile_number' => ['required', 'string', Rule::exists('stores', 'mobile_number')],
-            'otp' => ['required', 'string', Rule::exists('otps', 'otp')],
+            'otp' => ['required', 'digits:5'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'otp.digits' => 'كود التفعيل غير صالح، يجب أن يكون مكونًا من 5 أرقام',
         ];
     }
 }

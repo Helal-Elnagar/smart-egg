@@ -30,10 +30,10 @@ class OrganizationResource extends JsonResource
             'region' => [
                 'name' => $this->region?->name,
             ],
-            'establishment_logo_url' => $this->getFirstMediaUrl('organization_logo'),
-            'commercial_registration_image_url' => $this->getFirstMediaUrl('organization_commercial_document'),
-            'agency_document_image_url' => $this->getFirstMediaUrl('organization_agency_document'),
-            'profile' => $this->getFirstMediaUrl('profile'),
+            'establishment_logo_url' => $this->getFirstMediaUrl('organization_logo') ?: asset('storage/images/default.png'),
+            'commercial_registration_image_url' => $this->getFirstMediaUrl('organization_commercial_document') ?: asset('storage/images/default.png'),
+            'agency_document_image_url' => $this->getFirstMediaUrl('organization_agency_document') ?: asset('storage/images/default.png'),
+            'profile' => $this->getFirstMediaUrl('profile') ?: asset('storage/images/default.png'),
 
         ];
     }

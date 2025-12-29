@@ -28,5 +28,11 @@ use App\Http\Requests\BasicRequest;
     });
   }
 
+  public function messages() {
+    return [
+      'old_password.required' =>'كلمه السر القديمة مطلوبة ',
+    ];
+  }
+
 
 }
