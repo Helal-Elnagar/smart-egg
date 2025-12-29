@@ -475,11 +475,11 @@
                         <h6 class="fw-bold mb-3 text-primary">@lang('Auction Timings')</h6>
                         <div class="row g-3 mb-4">
                             <div class="col-md-6">
-                                <label for="auction_offer_timeout_hours" class="form-label">@lang('Auction Offer Timeout (Hours)')</label>
+                                <label for="auction_offer_timeout_hours" class="form-label">@lang('Auction Offer Timeout (Minutes)')</label>
                                 <input type="number" min="1" class="form-control" id="auction_offer_timeout_hours" name="auction_offer_timeout_hours" value="{{ $settingsData['auction_offer_timeout_hours'] ?? 24 }}">
                             </div>
                             <div class="col-md-6">
-                                <label for="auction_acceptance_timeout_hours" class="form-label">@lang('Offer Acceptance Timeout (Hours)')</label>
+                                <label for="auction_acceptance_timeout_hours" class="form-label">@lang('Offer Acceptance Timeout (Minutes)')</label>
                                 <input type="number" min="1" class="form-control" id="auction_acceptance_timeout_hours" name="auction_acceptance_timeout_hours" value="{{ $settingsData['auction_acceptance_timeout_hours'] ?? 48 }}">
                             </div>
                         </div>

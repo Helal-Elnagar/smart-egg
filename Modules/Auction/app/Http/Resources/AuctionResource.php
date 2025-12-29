@@ -24,6 +24,7 @@ class AuctionResource extends JsonResource
         return [
             'id' => $this->id,
             'payment_type' => $this->payment_type,
+            'offer_acceptance_timeout' => (int) setting('auction_acceptance_timeout_hours', 48),
              'created_at' => $this->created_at->format('Y-m-d - H:i'),
             'status_enum' => $this->status->value,
             'status_label' => $this->status->label(),
