@@ -41,8 +41,7 @@ class AuctionResource extends JsonResource
                 'total_amount' => $this->total_amount,
             ],
             // Relationships
-            'items' => $this->when($this->status === AuctionStatus::WAITING_FOR_OFFERS, function () {
-                return AuctionItemResource::collection($this->whenLoaded('items'));
+            'items' => $this->whenLoaded('items', function () { return AuctionItemResource::collection($this->whenLoaded('items'));
             }),
            
             'supplier' => $this->whenLoaded('supplier', function () {
