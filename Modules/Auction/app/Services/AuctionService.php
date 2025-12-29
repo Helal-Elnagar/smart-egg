@@ -275,7 +275,6 @@ class AuctionService
         $auction->update([
             'payment_driver' => $driverName,
             'gateway_order_id' => (string) ($result['order_id'] ?? ''),
-            'payment_token' => (string) ($result['payment_token'] ?? ''),
             'payment_redirect_url' => $paymentLink,
         ]);
 
