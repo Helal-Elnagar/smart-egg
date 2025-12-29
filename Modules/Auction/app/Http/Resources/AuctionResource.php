@@ -66,17 +66,16 @@ class AuctionResource extends JsonResource
             'address' => $this->whenLoaded('address', function () {
                 return new AddressResource($this->address);
             }),
-            'offers' => $this->when($this->status !== AuctionStatus::WAITING_FOR_OFFERS, function () {
-                return $this->whenLoaded('offers', function () {
-                    $offers = $this->offers;
-                    $acceptedOffer = $offers->firstWhere('status', 'accepted');
+            'offers' => $this->whenLoaded('offers', function () {
+                $offers = $this->offers;
+                $acceptedOffer = $offers->firstWhere('status', 'accepted');
 
                     if ($acceptedOffer) {
                         return AuctionOfferResource::collection(collect([$acceptedOffer]));
                     }
 
                     return AuctionOfferResource::collection($offers);
-                });
+                
             }),
             
             'attachments' => $this->getMedia('attachments')->map(function ($media) {
