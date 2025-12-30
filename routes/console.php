@@ -11,3 +11,7 @@ Artisan::command('inspire', function () {
 Schedule::command('queue:work --stop-when-empty --max-time=50 --max-jobs=50 --memory=128 --tries=3')
     ->everyMinute()
     ->withoutOverlapping();
+
+Schedule::command('queue:work --queue=notifications --stop-when-empty --max-time=50 --max-jobs=50 --memory=128 --tries=3')
+    ->everyMinute()
+    ->withoutOverlapping();
