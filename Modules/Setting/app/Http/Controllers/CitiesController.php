@@ -13,13 +13,10 @@ use Modules\Setting\Transformers\RegionResource;
 
 class CitiesController extends Controller
 {
-    public function Region()
+        public function Region()
     {
-        $region = Region::where('country_id', 2)->get();
-
-        return Responder::success([
-            'regions' => RegionResource::collection($region),
-        ]);
+        $regions = RegionResource::collection(Region::latest()->get());
+        return Responder::success($regions);
     }
 
     public function Cities()
