@@ -41,9 +41,15 @@ class ProductPricingController extends Controller
         // 2. Get Available Variants (Catalog) that Supplier hasn't added yet
         $usedVariantIds = $variants->pluck('variant_id');
 
+        // Filter: Only allow variants that Admin has already priced (supplier_id is NULL)
+        $adminPricedVariantIds = ProductVariant::where('product_id', $product->id)
+            ->whereNull('supplier_id')
+            ->pluck('variant_id');
+
         $availableVariants = \Modules\Product\Models\Variant::where('type', $product->product_type)
             ->where('is_active', true)
             ->whereNotIn('id', $usedVariantIds)
+            ->whereIn('id', $adminPricedVariantIds)
             ->get();
 
         return view('supplier::website.products.partials.variants-list', compact('product', 'variants', 'availableVariants'));
