@@ -5,10 +5,10 @@
   "We regret to inform you that your organization account has been rejected by the administration.": "We regret to inform you that your organization account has been rejected by the administration.",
   "Rejection Reason: :reason": "Rejection Reason: :reason",
   "If you have any questions, please reply to this email.": "If you have any questions, please reply to this email.",
-  "Hello :name": "Hello :name"
-  ,
+  "Hello :name": "Hello :name",
   "Your account has been activated": "Your account has been activated",
   "Your account has been deactivated": "Your account has been deactivated",
   "incorrect_old_pass": "The current password is incorrect",
-  "same_password": "The new password must be different from the current password"
+  "same_password": "The new password must be different from the current password",
+  "OTP_verified_successfully": "OTP verified successfully"
 }
