@@ -54,7 +54,7 @@ class OrganizationService
 
         $org->update(['otp_verified' => true]);
 
-        return Responder::success(__('OTP verified successfully'));
+            return Responder::success(__('OTP_verified_successfully'));
     }
 
     public function resendOtp(string $mobile): JsonResponse
@@ -98,7 +98,7 @@ class OrganizationService
             return Responder::error('The provided OTP does not match this phone number.', [], 422);
         }
 
-        return Responder::success(__('OTP verified successfully.'));
+return Responder::success(__('OTP_verified_successfully'));
     }
 
     public function deleteAccount($organization): JsonResponse
