@@ -19,24 +19,35 @@ class CitiesController extends Controller
         return Responder::success($regions);
     }
 
-    public function Cities()
-    {
-        $cities = City::where('country_id', 2)
-            ->when(request('region_id'), fn ($q) => $q->where('region_id', request('region_id')))
-            ->get();
+    // public function Cities()
+    // {
+    //     $cities = City::where('country_id', 2)
+    //         ->when(request('region_id'), fn ($q) => $q->where('region_id', request('region_id')))
+    //         ->get();
 
-        return Responder::success([
-            'cities' => CityResource::collection($cities),
-        ]);
+    //     return Responder::success([
+    //         'cities' => CityResource::collection($cities),
+    //     ]);
+    // }
+
+        public function Cities()
+    {
+        $cities = CityResource::collection(City::latest()->get());
+        return Responder::success($cities);
     }
 
-    public function District()
-    {
-        $district = District::when(request('city_id'), fn ($q) => $q->where('city_id', request('city_id')))
-            ->get();
+    // public function District()
+    // {
+    //     $district = District::when(request('city_id'), fn ($q) => $q->where('city_id', request('city_id')))
+    //         ->get();
 
-        return Responder::success([
-            'district' => DistrictResource::collection($district),
-        ]);
+    //     return Responder::success([
+    //         'district' => DistrictResource::collection($district),
+    //     ]);
+    // }
+            public function District()
+    {
+    $districts = DistrictResource::collection(District::where('status', 1)->latest()->get());
+    return Responder::success($districts);
     }
 }
