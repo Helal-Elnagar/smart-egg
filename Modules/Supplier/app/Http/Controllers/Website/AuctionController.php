@@ -27,16 +27,44 @@ class AuctionController extends Controller
                 $w->where('status', AuctionStatus::WAITING_FOR_OFFERS)
                   ->availableForSupplier($user);
             })
+            ->orWhere(function ($w) use ($user) {
+                $w->where('status', AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE)
+                  ->availableForSupplier($user)
+                  ->whereDoesntHave('offers', function ($q2) use ($user) {
+                      $q2->where('supplier_id', $user->id)
+                         ->where('supplier_type', get_class($user));
+                  });
+            })
             ->orWhereIn('status', [AuctionStatus::CANCELLED])
             ->orWhereHas('offers', function ($q2) use ($user) {
                 $q2->where('supplier_id', $user->id)
                     ->where('supplier_type', get_class($user));
+            })
+            ->orWhereHas('supplierAuctions', function ($q3) use ($user) {
+                $q3->where('supplier_id', $user->id)
+                   ->where('supplier_type', get_class($user));
             });
         });
         if ($search !== '') {
             $query->where('id', (int) $search);
         }
-        $auctions = $query->with(['organization', 'items.product', 'items.variant', 'paymentMethod', 'bank', 'company'])
+        $auctions = $query->with([
+                'organization',
+                'items.product',
+                'items.variant',
+                'paymentMethod',
+                'bank',
+                'company',
+                'supplierAuctions' => function ($q) use ($user) {
+                    $q->where('supplier_id', $user->id)
+                      ->where('supplier_type', get_class($user));
+                },
+            ])
+            ->withCount('offers')
+            ->withCount(['offers as my_offers_count' => function ($q) use ($user) {
+                $q->where('supplier_id', $user->id)
+                  ->where('supplier_type', get_class($user));
+            }])
             ->orderBy('created_at', $direction)
             ->paginate(10)
             ->appends(['q' => $search, 'direction' => $direction]);
@@ -65,8 +93,8 @@ class AuctionController extends Controller
         $remainingSecs = $offerEndAt ? max(0, $diffSeconds) : 0;
         $offerRemaining = $offerEndAt ? sprintf('%02d:%02d', intdiv($remainingSecs, 60), $remainingSecs % 60) : null;
 
-        $acceptanceEndAt = ($auction->status === AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE) 
-            ? $auction->updated_at->copy()->addMinutes($acceptanceTimeoutMinutes) 
+        $acceptanceEndAt = ($myOffer && $myOffer->created_at)
+            ? $myOffer->created_at->copy()->addMinutes($acceptanceTimeoutMinutes)
             : null;
         $acceptanceDiffSeconds = $acceptanceEndAt ? Carbon::now()->diffInSeconds($acceptanceEndAt, false) : 0;
         $acceptanceRemainingSecs = $acceptanceEndAt ? max(0, $acceptanceDiffSeconds) : 0;
@@ -93,7 +121,12 @@ class AuctionController extends Controller
         $shippingCompanies = Company::where('type', Company::TYPE_SHIPPING)->where('is_active', true)->get();
         $insuranceCompanies = Company::where('type', Company::TYPE_INSURANCE)->where('is_active', true)->get();
 
-        return view('supplier::website.pages.order', compact('auction', 'myOffer', 'offerRemaining', 'offerCreatedText', 'proposalDeadline', 'offerWindowExpired', 'acceptanceRemaining', 'shippingCompanies', 'insuranceCompanies'));
+        $supplierCopy = \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)
+            ->where('supplier_id', $user->id)
+            ->where('supplier_type', get_class($user))
+            ->first();
+
+        return view('supplier::website.pages.order', compact('auction', 'myOffer', 'offerRemaining', 'offerCreatedText', 'proposalDeadline', 'offerWindowExpired', 'acceptanceRemaining', 'shippingCompanies', 'insuranceCompanies', 'supplierCopy'));
     }
 
     public function submitOffer(Request $request, $id)
@@ -164,7 +197,10 @@ class AuctionController extends Controller
             return back()->withErrors(['price' => 'السعر مطلوب'])->withInput();
         }
 
-        if ($auction->status !== AuctionStatus::WAITING_FOR_OFFERS) {
+        if ($auction->supplier_id) {
+            return back()->with('error', 'تم قبول عرض لهذا المزاد بالفعل');
+        }
+        if (! in_array($auction->status, [AuctionStatus::WAITING_FOR_OFFERS, AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE], true)) {
             return back()->with('error', 'هذا المزاد لا يقبل عروض أسعار حالياً');
         }
 
@@ -175,6 +211,20 @@ class AuctionController extends Controller
             ->where('supplier_type', get_class($user))
             ->first();
 
+        $supplierCopy = \Modules\Auction\Models\AuctionSupplier::firstOrCreate([
+            'auction_id' => $auction->id,
+            'supplier_id' => $user->id,
+            'supplier_type' => get_class($user),
+        ], [
+            'status' => \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS,
+        ]);
+        if (in_array($supplierCopy->status, [
+            \Modules\Auction\Enums\AuctionStatus::CLOSED,
+            \Modules\Auction\Enums\AuctionStatus::CANCELLED
+        ], true)) {
+            return back()->with('error', 'لا يمكنك تعديل هذا العرض');
+        }
+
         if ($existingOffer) {
             $existingOffer->update([
                 'price' => $price,
@@ -183,6 +233,7 @@ class AuctionController extends Controller
                 'shipping_company_id' => $request->shipping_company_id,
                 'insurance_company_id' => $request->insurance_company_id,
             ]);
+            \Log::info('Supplier offer updated', ['auction_id' => $auction->id, 'supplier_id' => $user->id]);
 
             // Sync per-item prices (store total = unit price * quantity)
             $prices = $request->input('prices', []);
@@ -202,10 +253,7 @@ class AuctionController extends Controller
                     );
                 }
             }
-
-            if ($auction->status === AuctionStatus::WAITING_FOR_OFFERS) {
-                $auction->update(['status' => AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE]);
-            }
+            $supplierCopy->update(['status' => \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE]);
 
             if ($auction->organization) {
                 $auction->organization->notify(new NewOfferReceivedNotification($existingOffer));
@@ -214,6 +262,7 @@ class AuctionController extends Controller
             return back()->with('success', 'تم تحديث عرض السعر بنجاح');
         }
 
+        $hadOffers = $auction->offers()->exists();
         $offer = AuctionOffer::create([
             'auction_id' => $auction->id,
             'supplier_id' => $user->id,
@@ -224,6 +273,7 @@ class AuctionController extends Controller
             'shipping_company_id' => $request->shipping_company_id,
             'insurance_company_id' => $request->insurance_company_id,
         ]);
+        \Log::info('Supplier offer created', ['auction_id' => $auction->id, 'supplier_id' => $user->id]);
 
         // Save per-item prices (store total = unit price * quantity)
         $prices = $request->input('prices', []);
@@ -244,7 +294,8 @@ class AuctionController extends Controller
             }
         }
 
-        if ($auction->status === AuctionStatus::WAITING_FOR_OFFERS) {
+        $supplierCopy->update(['status' => \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE]);
+        if (! $hadOffers) {
             $auction->update(['status' => AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE]);
         }
 
@@ -275,6 +326,14 @@ class AuctionController extends Controller
             return back()->with('error', 'لا يمكنك تحديث حالة هذا المزاد');
         }
 
+        $supplierCopy = \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)
+            ->where('supplier_id', $user->id)
+            ->where('supplier_type', get_class($user))
+            ->first();
+        if ($supplierCopy && in_array($supplierCopy->status, [AuctionStatus::CLOSED, AuctionStatus::CANCELLED], true)) {
+            return back()->with('error', 'هذه النسخة مغلقة ولا يمكن تغيير حالتها');
+        }
+
         $current = $auction->status->value;
         $targetVal = $request->input('status');
         $target = AuctionStatus::tryFrom($targetVal);
@@ -296,6 +355,14 @@ class AuctionController extends Controller
         }
 
         $auction->update(['status' => AuctionStatus::from($targetVal)]);
+
+        \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)
+            ->where('supplier_id', $user->id)
+            ->where('supplier_type', get_class($user))
+            ->update([
+                'status' => AuctionStatus::from($targetVal),
+                'closed_at' => null,
+            ]);
 
         return back()->with('success', 'تم تحديث حالة المزاد');
     }

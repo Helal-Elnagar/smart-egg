@@ -56,7 +56,15 @@
               @endif
               <li>
                 <label class="order-label">
-                  <i class="las la-tag order-list-icon"></i> حالة الطلب </label> {{ $auction->status->label() }}
+                  <i class="las la-tag order-list-icon"></i> حالة الطلب </label>
+                  @php
+                    $copy = $auction->supplierAuctions->first();
+                    $label = ($copy && $copy->status) ? $copy->status->label() : $auction->status->label();
+                    if (($auction->offers_count ?? 0) > 0 && ($auction->my_offers_count ?? 0) === 0) {
+                      $label = \Modules\Auction\Enums\AuctionStatus::CLOSED->label();
+                    }
+                  @endphp
+                  {{ $label }}
               </li>
             </ul>
           </a>

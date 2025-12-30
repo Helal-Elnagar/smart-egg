@@ -103,6 +103,11 @@ class Supplier extends Authenticatable implements HasMedia
         return $this->hasMany(\Modules\Product\Models\ProductVariant::class, 'supplier_id');
     }
 
+    public function supplierAuctions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\Modules\Auction\Models\AuctionSupplier::class, 'supplier_id');
+    }
+
     public function scopeCanServeAuction($query, $auction): void
     {
         $auctionId = is_object($auction) ? (int) $auction->getKey() : (int) $auction;

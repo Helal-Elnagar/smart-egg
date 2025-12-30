@@ -14,12 +14,14 @@
               <i class="las la-arrow-right dashboard-title-icon"></i> تفاصيل الطلب #{{ $auction->id }}
             </h2>
             <!-- send-proposal modal -->
-            @if($auction->status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS)
-              @if(! $myOffer)
-              <button type="button" class="send-proposal-btn" data-toggle="modal" data-target="#sendProposalModal" @if(isset($offerWindowExpired) && $offerWindowExpired) disabled @endif>
+            @php
+              $canSendOffer = ($auction->status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS && ! $myOffer && (!isset($offerWindowExpired) || !$offerWindowExpired))
+                || ($auction->status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE && ! $myOffer && ! $auction->supplier_id);
+            @endphp
+            @if($canSendOffer)
+              <button type="button" class="send-proposal-btn" data-toggle="modal" data-target="#sendProposalModal">
                   {{ 'إرسال عرض سعر' }}
               </button>
-              @endif
             @endif
 
             @include('supplier::website.pages.partials.price_offer_modal')
@@ -54,13 +56,16 @@
               <i class="las la-tag order-list-icon"></i> حالة الطلب </label>
             <ul class="linked-list">
               @php
-                 $status = $auction->status;
-                 $isMyOfferSent = $myOffer ? true : false;
+                $status = isset($supplierCopy) && $supplierCopy ? $supplierCopy->status : $auction->status;
+                $isMyOfferSent = $myOffer ? true : false;
               @endphp
-              <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS && !$isMyOfferSent ? 'active' : '' }}">
-                <i class="las la-check linked-list-icon"></i> في انتظار عروض الأسعار @if($status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS && !$isMyOfferSent && isset($offerRemaining)) <span class="price-note"> باقي {{ $offerRemaining }} على انتهاء الجولة </span> @endif
+              <li class="{{ (($status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS) || ($status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE)) && !$isMyOfferSent ? 'active' : '' }}">
+                <i class="las la-check linked-list-icon"></i> في انتظار عروض الأسعار
+                @if((in_array($status, [\Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS, \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE], true)) && !$isMyOfferSent && isset($offerRemaining) && !($offerWindowExpired ?? false))
+                  <span class="price-note"> باقي {{ $offerRemaining }} على انتهاء الجولة </span>
+                @endif
               </li>
-              <li class="{{ ($status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS && $isMyOfferSent) || $status === \Modules\Auction\Enums\AuctionStatus::PROPSAL_SENT || $status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE ? 'active' : '' }}">
+              <li class="{{ ($isMyOfferSent && in_array($status, [\Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS, \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE], true)) || $status === \Modules\Auction\Enums\AuctionStatus::PROPSAL_SENT ? 'active' : '' }}">
                 <i class="las la-check linked-list-icon"></i> تم إرسال عرض سعر
                 @if($status === \Modules\Auction\Enums\AuctionStatus::PROPSAL_SENT)
                   @isset($offerCreatedText)
@@ -68,9 +73,9 @@
                   @endisset
                 @endif
               </li>
-              <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE ? 'active' : '' }}">
+              <li class="{{ $status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE && $isMyOfferSent ? 'active' : '' }}">
                 <i class="las la-check linked-list-icon"></i> في انتظار قبول عرض السعر
-                @if($status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE && isset($acceptanceRemaining))
+                @if($status === \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE && $isMyOfferSent && isset($acceptanceRemaining))
                     <span class="price-note"> باقي {{ $acceptanceRemaining }} على الإلغاء </span>
                 @endif
               </li>
@@ -108,7 +113,7 @@
           </div>
           @php
             use Modules\Auction\Enums\AuctionStatus as S;
-            $curStatus = $auction->status;
+            $curStatus = isset($supplierCopy) && $supplierCopy ? $supplierCopy->status : $auction->status;
             $nextStatus = match($curStatus) {
               S::WAITING_FOR_CONFIRMATION_AND_PAYMENT => S::PAID_AND_PROCESSING,
               S::WAITING_FOR_PROMISSORY_NOTE_APPROVAL => S::PAID_AND_PROCESSING,
@@ -117,6 +122,9 @@
               S::SHIPPING => S::SHIPPED_AND_WAITING_DELIVERY,
               default => null,
             };
+            if (isset($supplierCopy) && $supplierCopy && in_array($supplierCopy->status, [S::CLOSED, S::CANCELLED], true)) {
+              $nextStatus = null;
+            }
             $nextText = match($curStatus) {
               S::WAITING_FOR_CONFIRMATION_AND_PAYMENT => 'تم الدفع وجاري التجهيز',
               S::WAITING_FOR_PROMISSORY_NOTE_APPROVAL => 'الموافقة على سند الأمر',

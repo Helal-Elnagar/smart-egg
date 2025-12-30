@@ -111,12 +111,15 @@ class AuctionResource extends JsonResource
             AuctionStatus::CANCELLED,
         ];
 
-        return array_map(function (AuctionStatus $st) {
+        $currentIndex = array_search($this->status, $order, true);
+        $currentIndex = is_int($currentIndex) ? $currentIndex : -1;
+
+        return array_map(function (AuctionStatus $st, int $idx) use ($currentIndex) {
             return [
                 'enum' => $st->value,
                 'label' => $st->label(),
-                'current' => $this->status === $st,
+                'current' => $currentIndex >= 0 ? ($idx <= $currentIndex) : ($this->status === $st),
             ];
-        }, $order);
+        }, $order, array_keys($order));
     }
 }

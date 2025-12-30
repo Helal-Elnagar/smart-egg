@@ -68,6 +68,14 @@ class MyFatoorahController extends Controller
                             $auction->update(['status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING]);
 
                             if ($auction->supplier) {
+                                \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)
+                                    ->where('supplier_id', $auction->supplier_id)
+                                    ->where('supplier_type', get_class($auction->supplier))
+                                    ->update([
+                                        'status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING,
+                                        'closed_at' => null,
+                                    ]);
+
                                 $walletService = app(\Modules\Wallet\Services\WalletService::class);
                                 $supplierAmount = $auction->total_amount - $auction->fees_platform_commission;
                                 $walletService->deposit(
@@ -169,6 +177,14 @@ class MyFatoorahController extends Controller
                                 $auction->update(['status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING]);
 
                                 if ($auction->supplier) {
+                                    \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)
+                                        ->where('supplier_id', $auction->supplier_id)
+                                        ->where('supplier_type', get_class($auction->supplier))
+                                        ->update([
+                                            'status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING,
+                                            'closed_at' => null,
+                                        ]);
+
                                     $walletService = app(\Modules\Wallet\Services\WalletService::class);
                                     $supplierAmount = $auction->total_amount - $auction->fees_platform_commission;
                                     $walletService->deposit(
@@ -240,6 +256,14 @@ class MyFatoorahController extends Controller
                             $auction->update(['status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING]);
 
                             if ($auction->supplier) {
+                                \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)
+                                    ->where('supplier_id', $auction->supplier_id)
+                                    ->where('supplier_type', get_class($auction->supplier))
+                                    ->update([
+                                        'status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING,
+                                        'closed_at' => null,
+                                    ]);
+
                                 $walletService = app(\Modules\Wallet\Services\WalletService::class);
                                 $supplierAmount = $auction->total_amount - $auction->fees_platform_commission;
                                 $walletService->deposit(

@@ -18,6 +18,8 @@ use Modules\Auction\App\Repositories\AuctionRepository;
 use Modules\Auction\App\Repositories\AuctionOfferRepository;
 use Modules\Auction\Notifications\OfferAcceptedNotification;
 use Modules\Auction\Notifications\NewOfferReceivedNotification;
+use Modules\Auction\Notifications\AuctionStatusChangedNotification;
+use Modules\Notification\Notifications\PushNotificationMessage;
 use Modules\Auction\App\Http\Resources\OrganizationAuctionResource;
 
 class AuctionService
@@ -84,6 +86,14 @@ class AuctionService
 
                 foreach ($suppliersToNotify as $supplier) {
                     $supplier->notify(new \Modules\Auction\Notifications\NewAuctionNotification($auction));
+                    \Modules\Auction\Models\AuctionSupplier::firstOrCreate([
+                        'auction_id' => $auction->id,
+                        'supplier_id' => $supplier->id,
+                        'supplier_type' => get_class($supplier),
+                    ], [
+                        'status' => \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS,
+                    ]);
+                    \Log::info('Auction supplier copy created', ['auction_id' => $auction->id, 'supplier_id' => $supplier->id]);
                 }
             } catch (\Throwable $e) {
             }
@@ -218,6 +228,49 @@ class AuctionService
 
             if ($offer->supplier) {
                 $offer->supplier->notify(new OfferAcceptedNotification($offer));
+            }
+
+            \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)
+                ->where('supplier_id', $offer->supplier_id)
+                ->where('supplier_type', get_class($offer->supplier))
+                ->update([
+                    'status' => $newStatus,
+                    'closed_at' => null,
+                ]);
+
+            // Reject all other offers and close their supplier copies
+            \Modules\Auction\Models\AuctionOffer::where('auction_id', $auction->id)
+                ->where('id', '!=', $offer->id)
+                ->update(['status' => 'rejected']);
+
+            \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)
+                ->where(function($q) use ($offer) {
+                    $q->where('supplier_id', '!=', $offer->supplier_id)
+                      ->orWhere('supplier_type', '!=', get_class($offer->supplier));
+                })
+                ->update([
+                    'status' => \Modules\Auction\Enums\AuctionStatus::CLOSED,
+                    'closed_at' => now(),
+                ]);
+
+            $rejectedOffers = \Modules\Auction\Models\AuctionOffer::where('auction_id', $auction->id)
+                ->where('id', '!=', $offer->id)
+                ->with('supplier')
+                ->get();
+            foreach ($rejectedOffers as $rej) {
+                if ($rej->supplier) {
+                    $tokens = method_exists($rej->supplier, 'deviceTokens') ? $rej->supplier->deviceTokens->pluck('token')->filter()->unique()->values()->all() : [];
+                    $rej->supplier->notify(new PushNotificationMessage(
+                        titleAr: 'تم رفض عرض السعر',
+                        titleEn: 'Offer Rejected',
+                        messageAr: "تم رفض عرض السعر الخاص بك للمزاد رقم #{$auction->id}",
+                        messageEn: "Your offer for auction #{$auction->id} has been rejected.",
+                        to: null,
+                        tokens: $tokens,
+                        type: 'offer_rejected',
+                        additionalData: ['auction_id' => $auction->id, 'offer_id' => $rej->id]
+                    ));
+                }
             }
 
             DB::commit();
@@ -372,6 +425,17 @@ class AuctionService
             'closed_at' => now(),
         ]);
 
+        if ($auction->supplier) {
+            \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)
+                ->where('supplier_id', $auction->supplier_id)
+                ->where('supplier_type', get_class($auction->supplier))
+                ->update([
+                    'status' => AuctionStatus::RECEIVED,
+                    'closed_at' => now(),
+                ]);
+            $auction->supplier->notify(new AuctionStatusChangedNotification($auction, AuctionStatus::RECEIVED));
+        }
+
         return Responder::success($auction->refresh(), __('Auction marked as received'));
     }
 
@@ -402,6 +466,17 @@ class AuctionService
             $auction->update([
                 'status' => AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL,
             ]);
+
+            if ($auction->supplier) {
+                \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)
+                    ->where('supplier_id', $auction->supplier_id)
+                    ->where('supplier_type', get_class($auction->supplier))
+                    ->update([
+                        'status' => AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL,
+                        'closed_at' => null,
+                    ]);
+                $auction->supplier->notify(new AuctionStatusChangedNotification($auction, AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL));
+            }
 
             // Credit Supplier
             if ($auction->supplier) {

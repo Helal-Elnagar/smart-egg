@@ -115,6 +115,11 @@ class Auction extends Model implements HasMedia
         return $this->hasMany(AuctionOffer::class);
     }
 
+    public function supplierAuctions(): HasMany
+    {
+        return $this->hasMany(\Modules\Auction\Models\AuctionSupplier::class);
+    }
+
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(\Modules\Supplier\App\Models\Supplier::class)->withTrashed();
