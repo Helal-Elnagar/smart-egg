@@ -9,18 +9,23 @@ use Modules\Order\App\Http\Requests\Order\CreateOrderRequest;
 use Modules\Order\App\Http\Resources\OrderDetailsResource;
 use Modules\Order\App\Http\Resources\OrderResource;
 use Modules\Order\Services\OrderService;
+use Modules\Cart\Services\CartService;
 
 use Modules\Dashboard\Enums\ReasonType;
 use Illuminate\Validation\Rule;
+use Modules\Cart\Transformers\CartResource;
 
 class OrderController extends Controller
 {
     protected $orderService;
+    protected $cartService;
 
     public function __construct(
         OrderService $orderService,
+        CartService $cartService
     ) {
         $this->orderService = $orderService;
+        $this->cartService = $cartService;
     }
 
     public function getOrders()
@@ -101,10 +106,8 @@ class OrderController extends Controller
             return Responder::error(__('Previous order has no items'), [], 422);
         }
 
-        // Build order items from previous order
-        $items = [];
+        $addedCount = 0;
         $unavailable = [];
-        $priceChanges = [];
 
         foreach ($previousOrder->orderItems as $item) {
             $variant = $item->productVariant()->with('product')->first();
@@ -117,45 +120,28 @@ class OrderController extends Controller
                 continue;
             }
 
-            if ((float) $variant->price !== (float) $item->price) {
-                $priceChanges[] = [
+            try {
+                $this->cartService->addItemToCart($user, $variant->id, $item->quantity);
+                $addedCount++;
+            } catch (\Exception $e) {
+                // If something goes wrong adding a specific item, we treat it as unavailable
+                 $unavailable[] = [
                     'product_variant_id' => $item->product_variant_id,
-                    'old_price' => (float) $item->price,
-                    'new_price' => (float) $variant->price,
+                    'product_id' => $item->product_id,
+                    'reason' => $e->getMessage(),
                 ];
             }
-
-            $items[] = [
-                'product_variant_id' => $item->product_variant_id,
-                'quantity' => $item->quantity,
-            ];
         }
 
-        if (! empty($unavailable)) {
-            return Responder::error(__('Some products are unavailable'), [
+        if ($addedCount === 0) {
+            return Responder::error(__('All items in this order are currently unavailable'), [
                 'unavailable_items' => $unavailable,
             ], 422);
         }
 
-        // Prepare data using previous payment method and address
-        $data = [
-            'payment_method_id' => $previousOrder->payment_method_id ?? 1,
-            'address_id' => $previousOrder->address_id,
-            'order_items' => $items,
-            'status' => \Modules\Order\Enums\OrderStatus::PENDING->value,
-        ];
+        $cart = $this->cartService->getCartWithRelations($user);
 
-        try {
-            $newOrder = $this->orderService->createOrder($user, $data);
-        } catch (\Exception $e) {
-            return Responder::error($e->getMessage(), [], 422);
-        }
-
-        return Responder::success([
-            'message' => __('apis.order_created'),
-            'order' => new OrderDetailsResource($newOrder),
-            'warnings' => empty($priceChanges) ? [] : ['price_changes' => $priceChanges],
-        ]);
+        return Responder::success(new CartResource($cart));
     }
 
     public function requestCancel(Request $request)
