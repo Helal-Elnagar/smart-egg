@@ -51,18 +51,25 @@ class SettingController extends Controller
         return Responder::paginated($notifications);
     }
 
-    public function markNotificationAsRead($notification_id)
-    {
-        $notification = auth()->user()->notifications()->find($notification_id);
+public function markNotificationAsRead($notification_id)
+{
+    $user = auth()->user();
 
-        if (! $notification) {
-            return Responder::error(__('Item Not Found'));
-        }
-
-        $notification->markAsRead();
-
-        return Responder::success([], __('apis.success'));
+    if (! $user) {
+        return Responder::error(__('User not authenticated'), 401);
     }
+
+    $notification = $user->notifications()->find($notification_id);
+
+    if (! $notification) {
+        return Responder::error(__('Item Not Found'));
+    }
+
+    $notification->markAsRead();
+
+    return Responder::success([], __('apis.success'));
+}
+
 
     public function deleteNotifications()
     {
