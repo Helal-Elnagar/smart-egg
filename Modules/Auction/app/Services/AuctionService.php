@@ -167,7 +167,9 @@ class AuctionService
             $paymentLink = null;
             if (! empty($data['payment_method_id'])) {
                 $paymentMethod = PaymentMethod::find($data['payment_method_id']);
-                if ($paymentMethod && strtolower($paymentMethod->name) === 'wallet') {
+                $paymentMethodName = $paymentMethod ? strtolower($paymentMethod->name) : '';
+
+                if ($paymentMethodName === 'wallet') {
                     $balance = $this->walletService->getUserBalance($org);
                     if ($balance < $totalAmount) {
                         throw new \Exception(__('Insufficient wallet balance'));
@@ -177,6 +179,8 @@ class AuctionService
                         $totalAmount,
                         'دفع قيمة المزاد رقم #' . $auction->id
                     );
+                    $newStatus = AuctionStatus::PAID_AND_PROCESSING;
+                } elseif ($paymentMethodName === 'cash') {
                     $newStatus = AuctionStatus::PAID_AND_PROCESSING;
                 } else {
                     $init = $this->initializeAuctionPayment($auction, $org, $totalAmount, (int) $data['payment_method_id']);

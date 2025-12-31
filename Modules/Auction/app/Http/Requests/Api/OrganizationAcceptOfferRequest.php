@@ -22,8 +22,29 @@ class OrganizationAcceptOfferRequest extends BasicRequest
         $validator->after(function ($v) {
             $data = $this->all();
             if (empty($data['payment_method_id']) && empty($data['bank_id']) && empty($data['company_id'])) {
-                $v->errors()->add('payment', __('Please select a payment method'));
+                $v->errors()->add('payment', 'يرجى اختيار طريقة دفع.');
             }
         });
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'offer_id' => 'رقم العرض',
+            'payment_method_id' => 'طريقة الدفع',
+            'bank_id' => 'البنك',
+            'company_id' => 'الشركة',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'offer_id.required' => 'رقم العرض مطلوب.',
+            'offer_id.exists' => 'رقم العرض غير صحيح.',
+            'payment_method_id.exists' => 'طريقة الدفع غير صحيحة.',
+            'bank_id.exists' => 'البنك المحدد غير صحيح.',
+            'company_id.exists' => 'الشركة المحددة غير صحيحة.',
+        ];
     }
 }

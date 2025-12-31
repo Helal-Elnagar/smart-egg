@@ -16,6 +16,7 @@ class OrganizationAuctionResource extends JsonResource
             'created_at' => $this->created_at->format('Y-m-d - H:i'),
             'status' => $this->status->value,
              'payment_redirect_url' => $this->payment_redirect_url,
+                         'payment_type' => $this->payment_type,
 
             'status_label' => $this->status->label(),
         ];

@@ -78,6 +78,7 @@ class OrderRepository
                 'coupon',
                 'paymentMethod',
                 'reason',
+                'rate',
             ])
             ->find($orderId);
     }

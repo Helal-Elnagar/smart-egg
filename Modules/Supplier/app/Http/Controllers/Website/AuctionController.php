@@ -364,6 +364,28 @@ class AuctionController extends Controller
                 'closed_at' => null,
             ]);
 
+        try {
+            $targetStatus = AuctionStatus::from($targetVal);
+            
+            $currentLocale = app()->getLocale();
+            app()->setLocale('ar');
+            $statusAr = $targetStatus->label();
+            app()->setLocale('en');
+            $statusEn = $targetStatus->label();
+            app()->setLocale($currentLocale);
+
+            $user->notify(new PushNotificationMessage(
+                titleAr: 'تم تحديث حالة المزاد',
+                titleEn: 'Auction Status Updated',
+                messageAr: "تم تغيير حالة المزاد رقم #{$auction->id} إلى: {$statusAr}",
+                messageEn: "Auction #{$auction->id} status changed to: {$statusEn}",
+                type: 'auction_status_changed',
+                additionalData: ['auction_id' => $auction->id, 'order_id' => $auction->id]
+            ));
+        } catch (\Throwable $e) {
+            \Log::error('Failed to notify supplier of status update: ' . $e->getMessage());
+        }
+
         return back()->with('success', 'تم تحديث حالة المزاد');
     }
 }
