@@ -19,7 +19,6 @@ Route::prefix('store')->group(function () {
         Route::post('/delete-account', [StoreAuthController::class, 'deleteAccount'])->name('api.store.delete_account');
         Route::get('/profile', [StoreAuthController::class, 'profile'])->name('api.store.profile');
         Route::put('/profile', [StoreAuthController::class, 'updateProfile'])->name('api.store.profile.update');
-        Route::post('/update-notify', [StoreAuthController::class, 'updateNotify'])->name('api.store.notify.update');
         Route::put('/update-password', [StoreAuthController::class, 'updatePassword'])->name('api.store.password.update');
 
     });

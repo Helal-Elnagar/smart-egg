@@ -91,16 +91,4 @@ class StoreAuthController extends Controller
     {
         return $this->service->deleteAccount(auth()->user());
     }
-
-    public function updateNotify(Request $request): JsonResponse
-    {
-        $request->validate([
-            'is_notify' => 'required|boolean',
-        ]);
-
-        $store = auth()->user();
-        $store->update(['is_notify' => $request->is_notify]);
-
-        return \App\Facades\Responder::success(new StoreResource($store), __('Updated successfully.'));
-    }
 }

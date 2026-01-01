@@ -32,6 +32,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::delete('account/delete', [SettingController::class, 'deleteAccount']);
     Route::patch('change-lang'                            ,[SettingController::class,       'changeLang']);
     Route::patch('switch-notify'                          ,[SettingController::class,       'switchNotificationStatus']);
+    Route::patch('update-notify', [SettingController::class, 'updateNotify']);
 });
 
 Route::get('region', [CitiesController::class, 'Region']);

@@ -18,6 +18,10 @@ use Modules\Setting\App\Http\Resource\NotificationsCollection;
 use Modules\Setting\Models\Setting;
 use Modules\Content\Models\Faq;
 use Modules\Content\Models\Page;
+use Modules\Stores\App\Models\Store;
+use Modules\Organiztion\App\Models\Organization;
+use Modules\Stores\App\Http\Resources\StoreResource;
+use Modules\Organiztion\App\Http\Resources\OrganizationResource;
 
 class SettingController extends Controller
 {
@@ -176,6 +180,27 @@ public function markNotificationAsRead($notification_id)
         $user = auth()->user();
         $user->update(['is_notify' => !$user->is_notify]);
         return Responder::success(['notify' => (bool) $user->refresh()->is_notify], ['message' => __('apis.updated')]);
+    }
+
+    public function updateNotify(Request $request)
+    {
+        $request->validate([
+            'is_notify' => 'required|boolean',
+        ]);
+
+        $user = auth()->user();
+        $user->update(['is_notify' => $request->is_notify]);
+        
+        $resource = null;
+        if ($user instanceof Store) {
+            $resource = new StoreResource($user);
+        } elseif ($user instanceof Organization) {
+            $resource = new OrganizationResource($user);
+        } else {
+             return Responder::success(['is_notify' => (bool)$user->is_notify], __('Updated successfully.'));
+        }
+
+        return Responder::success($resource, __('Updated successfully.'));
     }
 
     public function banners()
