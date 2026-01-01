@@ -17,6 +17,7 @@ use Modules\Setting\App\Http\Resource\BannerResource;
 use Modules\Setting\App\Http\Resource\NotificationsCollection;
 use Modules\Setting\Models\Setting;
 use Modules\Content\Models\Faq;
+use Modules\Content\Models\Page;
 
 class SettingController extends Controller
 {
@@ -40,6 +41,47 @@ class SettingController extends Controller
         });
 
         return Responder::success($data);
+    }
+
+    public function about()
+    {
+        // dd('Reached SettingController::about');
+        return $this->renderPage('about-us', __('About Us'));
+    }
+
+    public function refund()
+    {
+        // Try 'refund-policy' first, then 'refund'
+        $page = Page::where('slug', 'refund-policy')->where('is_active', true)->first();
+        if (!$page) {
+            $page = Page::where('slug', 'refund')->where('is_active', true)->first();
+        }
+        
+        return $this->renderPageView($page, __('Refund Policy'));
+    }
+
+    public function terms()
+    {
+        return $this->renderPage('terms', __('Terms and Conditions'));
+    }
+
+    private function renderPage($slug, $defaultTitle)
+    {
+        $page = Page::where('slug', $slug)->where('is_active', true)->first();
+        return $this->renderPageView($page, $defaultTitle);
+    }
+
+    private function renderPageView($page, $defaultTitle)
+    {
+        $title = $defaultTitle;
+        $content = __('Content not available.');
+        
+        if ($page) {
+            $title = $page->getTranslation('title', app()->getLocale());
+            $content = $page->getTranslation('content', app()->getLocale());
+        }
+
+        return view('setting::page', compact('title', 'content'));
     }
 
     public function show(string $key)

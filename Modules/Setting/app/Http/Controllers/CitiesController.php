@@ -30,16 +30,17 @@ class CitiesController extends Controller
     //     ]);
     // }
 
-        public function Cities()
-    {
-        $cities = City::query()
-            ->when(request('region_id'), fn ($q) => $q->where('region_id', request('region_id')))
-            ->get();
+public function Cities()
+{
+    $cities = City::query()
+        ->when(request('region_id'), fn ($q) => $q->where('region_id', request('region_id')))
+        ->latest()
+        ->get();
 
-        return Responder::success([
-            'cities' => CityResource::collection($cities),
-        ]);
-    }
+    return Responder::success(
+        CityResource::collection($cities)
+    );
+}
 
     // public function District()
     // {

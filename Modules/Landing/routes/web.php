@@ -11,6 +11,9 @@ Route::name('landing.')->group(function () {
     Route::get('/terms', [LandingController::class, 'page'])->defaults('slug', 'terms')->name('terms');
     Route::get('/refund', [LandingController::class, 'page'])->defaults('slug', 'refund')->name('refund');
     Route::get('/app-faq', [\Modules\Setting\App\Http\Controllers\SettingController::class, 'faq'])->name('app_faq');
+    Route::get('/app-about', [\Modules\Setting\App\Http\Controllers\SettingController::class, 'about'])->name('app_about');
+    Route::get('/app-refund', [\Modules\Setting\App\Http\Controllers\SettingController::class, 'refund'])->name('app_refund');
+    Route::get('/app-terms', [\Modules\Setting\App\Http\Controllers\SettingController::class, 'terms'])->name('app_terms');
     Route::get('/{slug}', [LandingController::class, 'page'])->name('page');
 });
 
