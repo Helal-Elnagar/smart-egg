@@ -9,6 +9,8 @@ Route::name('landing.')->group(function () {
     Route::get('/faq', [LandingController::class, 'page'])->defaults('slug', 'faq')->name('faq');
     Route::get('/privacy', [LandingController::class, 'page'])->defaults('slug', 'privacy')->name('privacy');
     Route::get('/terms', [LandingController::class, 'page'])->defaults('slug', 'terms')->name('terms');
+    Route::get('/refund', [LandingController::class, 'page'])->defaults('slug', 'refund')->name('refund');
+    Route::get('/app-faq', [\Modules\Setting\App\Http\Controllers\SettingController::class, 'faq'])->name('app_faq');
     Route::get('/{slug}', [LandingController::class, 'page'])->name('page');
 });
 
