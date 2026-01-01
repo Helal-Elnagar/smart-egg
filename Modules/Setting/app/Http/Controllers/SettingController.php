@@ -16,9 +16,16 @@ use Modules\Setting\App\Http\Resource\PaymentMethodResource;
 use Modules\Setting\App\Http\Resource\BannerResource;
 use Modules\Setting\App\Http\Resource\NotificationsCollection;
 use Modules\Setting\Models\Setting;
+use Modules\Content\Models\Faq;
 
 class SettingController extends Controller
 {
+    public function faq()
+    {
+        $faqs = Faq::where('is_active', true)->orderBy('sort_order')->get();
+        return view('setting::faq', compact('faqs'));
+    }
+
     public function show(string $key)
     {
         $seeting = Setting::where('key', $key)->first();
