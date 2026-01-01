@@ -76,5 +76,11 @@ class OrganizationAuctionController extends Controller
         return $this->service->rateAuction($user, (int) $id, $request->validated());
     }
 
+    public function downloadInvoice($id): \Illuminate\Http\JsonResponse
+    {
+        $user = auth()->user();
+        return $this->service->downloadInvoice((int) $id, $user);
+    }
+
     // Payment init is handled in service layer when needed.
 }

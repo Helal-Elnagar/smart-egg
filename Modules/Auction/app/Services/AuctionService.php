@@ -33,6 +33,48 @@ class AuctionService
 
     ) {}
 
+    /**
+     * Generate Invoice PDF and return URL
+     */
+    public function generateInvoicePdf(Auction $auction): string
+    {
+        $config = [
+            'title' => __('Invoice').' #'.$auction->id,
+            'show_watermark_image' => true,
+            'watermark_image_path' => public_path('supplier/images/logo.png'),
+            'watermark_image_alpha' => 0.1,
+            'watermark_image_size' => 'D',
+        ];
+
+        // Ensure relationships are loaded
+        $auction->load(['organization', 'address.city', 'address.district', 'paymentMethod', 'offers.items.product', 'offers.items.variant']);
+
+        $pdf = \Mccarlosen\LaravelMpdf\Facades\LaravelMpdf::loadView('auction::invoice', compact('auction'), [], $config);
+
+        $fileName = 'auction-invoice-'.$auction->id.'.pdf';
+        $path = 'invoices/'.$fileName;
+
+        \Illuminate\Support\Facades\Storage::disk('public')->put($path, $pdf->output());
+
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($path);
+    }
+
+    public function downloadInvoice(int $id, object $org): JsonResponse
+    {
+        $auction = $this->auctions->findForOrganization($id, $org);
+        if (! $auction) {
+            return Responder::error(__('Item Not Found'), [], 404);
+        }
+
+        try {
+            $url = $this->generateInvoicePdf($auction);
+            return Responder::success(['invoice_url' => $url], __('Invoice generated successfully'));
+        } catch (\Exception $e) {
+            \Log::error('Invoice generation failed: ' . $e->getMessage());
+            return Responder::error(__('Failed to generate invoice'), [], 500);
+        }
+    }
+
     public function listForOrganization(object $org, string $order = 'desc'): JsonResponse
     {
         $list = $this->auctions->listByOrganization($org, $order);
