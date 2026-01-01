@@ -35,7 +35,7 @@ class SettingController extends Controller
             return [
                 'id' => $faq->id,
                 'question' => $faq->question, // Translatable field
-                'answer' => strip_tags($faq->answer),     // Translatable field
+                'answer' => html_entity_decode(strip_tags($faq->answer)),     // Translatable field
             ];
         });
 
