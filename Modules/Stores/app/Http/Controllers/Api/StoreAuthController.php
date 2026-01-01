@@ -14,6 +14,7 @@ use Modules\Stores\App\Http\Requests\Api\StoreVerifyOtpRequest;
 use Modules\Stores\App\Http\Requests\Api\StoreUpdateProfileRequest;
 use Modules\Stores\App\Http\Requests\Api\StoreUpdatePasswordRequest;
 use Illuminate\Support\Arr;
+use Illuminate\Http\Request;
 
 class StoreAuthController extends Controller
 {
@@ -89,5 +90,17 @@ class StoreAuthController extends Controller
     public function deleteAccount(): JsonResponse
     {
         return $this->service->deleteAccount(auth()->user());
+    }
+
+    public function updateNotify(Request $request): JsonResponse
+    {
+        $request->validate([
+            'is_notify' => 'required|boolean',
+        ]);
+
+        $store = auth()->user();
+        $store->update(['is_notify' => $request->is_notify]);
+
+        return \App\Facades\Responder::success(new StoreResource($store), __('Updated successfully.'));
     }
 }

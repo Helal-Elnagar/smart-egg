@@ -21,6 +21,7 @@ class StoreResource extends JsonResource
             'region_id' => $this->region_id,
             'city_id' => $this->city_id,
             'otp_verified' => (bool) $this->otp_verified,
+            'is_notify' => (bool) $this->is_notify,
             'account_status' => $this->account_status,
             'city' => [
                 'name' => optional($this->city)->name,

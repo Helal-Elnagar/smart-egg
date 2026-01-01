@@ -20,6 +20,7 @@ Route::prefix('organization')->group(function () {
         Route::post('/delete-account', [OrganizationAuthController::class, 'deleteAccount'])->name('api.organization.delete_account');
         Route::get('/profile', [OrganizationAuthController::class, 'profile'])->name('api.organization.profile');
         Route::post('/update-profile', [OrganizationAuthController::class, 'updateProfile']);
+        Route::post('/update-notify', [OrganizationAuthController::class, 'updateNotify'])->name('api.organization.notify.update');
         Route::put('/update-password', [OrganizationAuthController::class, 'updatePassword'])->name('api.organization.password.update');
 
     });

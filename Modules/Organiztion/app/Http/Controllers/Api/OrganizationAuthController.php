@@ -152,4 +152,16 @@ public function updatePassword(UpdatePasswordRequest $request)
  
      return $this->service->topRatedSuppliers($limit);
  }
+
+    public function updateNotify(Request $request): JsonResponse
+    {
+        $request->validate([
+            'is_notify' => 'required|boolean',
+        ]);
+
+        $org = auth()->user();
+        $org->update(['is_notify' => $request->is_notify]);
+
+        return \App\Facades\Responder::success(new OrganizationResource($org), __('Updated successfully.'));
+    }
 }
