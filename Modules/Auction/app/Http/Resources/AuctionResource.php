@@ -77,6 +77,17 @@ class AuctionResource extends JsonResource
                     return AuctionOfferResource::collection($offers);
                 
             }),
+            'ratings' => $this->whenLoaded('ratings', function () {
+                return $this->ratings->map(function ($rating) {
+                    return [
+                        'id' => $rating->id,
+                        'rating' => $rating->rating,
+                        'comment' => $rating->comment,
+                        'type' => $rating->rated_type, // e.g. supplier, shipping_company
+                        'created_at' => $rating->created_at->format('Y-m-d H:i:s'),
+                    ];
+                });
+            }),
             
             'attachments' => $this->getMedia('attachments')->map(function ($media) {
                 return [

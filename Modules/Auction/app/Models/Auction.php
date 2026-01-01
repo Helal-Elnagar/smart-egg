@@ -130,6 +130,11 @@ class Auction extends Model implements HasMedia
         return $this->belongsTo(Reason::class, 'reason_id');
     }
 
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(AuctionRating::class);
+    }
+
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('attachments');
