@@ -4,6 +4,8 @@ namespace Modules\Auction\App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Setting\App\Http\Resource\PaymentMethodResource;
+use Modules\Company\App\Http\Resources\CompanyResource;
+use Modules\Dashboard\App\Http\Resources\BankResource;
 
 class OrganizationAuctionResource extends JsonResource
 {
@@ -21,6 +23,12 @@ class OrganizationAuctionResource extends JsonResource
             'status_label' => $this->status->label(),
             'payment_method' => $this->whenLoaded('paymentMethod', function () {
                 return new PaymentMethodResource($this->paymentMethod);
+            }),
+            'bank' => $this->whenLoaded('bank', function () {
+                return new BankResource($this->bank);
+            }),
+            'company' => $this->whenLoaded('company', function () {
+                return new CompanyResource($this->company);
             }),
         ];
     }
