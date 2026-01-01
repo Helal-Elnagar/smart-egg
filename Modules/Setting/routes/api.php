@@ -23,6 +23,7 @@ Route::group(['middleware' => ['OptionalSanctumMiddleware']], function () {
     Route::get('payment-methods',[SettingController::class, 'paymentMethods']);
      Route::get('contact-info', [SettingController::class, 'getContactInfo']);
     Route::get('social-media', [SettingController::class, 'getSocialMedia']);
+    Route::get('faq', [SettingController::class, 'getFaqs']);
 
 });
 

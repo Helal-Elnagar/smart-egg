@@ -26,6 +26,22 @@ class SettingController extends Controller
         return view('setting::faq', compact('faqs'));
     }
 
+    public function getFaqs()
+    {
+        $faqs = Faq::where('is_active', true)->orderBy('sort_order')->get();
+        
+        // Map translations manually since we are not using a resource class yet or if we want specific structure
+        $data = $faqs->map(function ($faq) {
+            return [
+                'id' => $faq->id,
+                'question' => $faq->question, // Translatable field
+                'answer' => strip_tags($faq->answer),     // Translatable field
+            ];
+        });
+
+        return Responder::success($data);
+    }
+
     public function show(string $key)
     {
         $seeting = Setting::where('key', $key)->first();
