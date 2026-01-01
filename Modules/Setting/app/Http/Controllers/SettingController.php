@@ -4,6 +4,7 @@ namespace Modules\Setting\App\Http\Controllers;
 
 use App\Facades\Responder;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\App;
 use Modules\Content\Models\Banner;
 use Illuminate\Http\Request; 
 use Modules\Dashboard\Models\Reason;
@@ -96,6 +97,20 @@ public function markNotificationAsRead($notification_id)
         auth()->user()->unreadNotifications->markAsRead();
 
         return Responder::success([], ['message' => __('apis.success')]);
+    }
+
+        public function changeLang(Request $request) {
+        $user = auth()->user();
+        $lang = in_array($request->lang, ['ar', 'en']) ? $request->lang : 'ar';
+        $user->update(['lang' => $lang]);
+        App::setLocale($lang);
+        return Responder::success([], ['message' => __('apis.updated')]);
+    }
+
+    public function switchNotificationStatus() {
+        $user = auth()->user();
+        $user->update(['is_notify' => !$user->is_notify]);
+        return Responder::success(['notify' => (bool) $user->refresh()->is_notify], ['message' => __('apis.updated')]);
     }
 
     public function banners()
