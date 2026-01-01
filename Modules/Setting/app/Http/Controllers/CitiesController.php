@@ -32,8 +32,13 @@ class CitiesController extends Controller
 
         public function Cities()
     {
-        $cities = CityResource::collection(City::latest()->get());
-        return Responder::success($cities);
+        $cities = City::query()
+            ->when(request('region_id'), fn ($q) => $q->where('region_id', request('region_id')))
+            ->get();
+
+        return Responder::success([
+            'cities' => CityResource::collection($cities),
+        ]);
     }
 
     // public function District()
