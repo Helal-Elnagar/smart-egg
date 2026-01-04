@@ -31,6 +31,10 @@ class CityController extends Controller
         $countries = Country::orderBy('name')->get(['id', 'name']);
         $regions = collect();
 
+        if (old('country_id')) {
+            $regions = Region::where('country_id', old('country_id'))->orderBy('name')->get(['id', 'name']);
+        }
+
         return view('dashboard::cities.create', compact('countries', 'regions'));
     }
 
@@ -46,7 +50,9 @@ class CityController extends Controller
     {
         $item = City::with(['country', 'region'])->findOrFail($id);
         $countries = Country::orderBy('name')->get(['id', 'name']);
-        $regions = Region::where('country_id', $item->country_id)->orderBy('name')->get(['id', 'name', 'country_id']);
+        
+        $countryId = old('country_id', $item->country_id);
+        $regions = Region::where('country_id', $countryId)->orderBy('name')->get(['id', 'name', 'country_id']);
 
         return view('dashboard::cities.edit', compact('item', 'countries', 'regions'));
     }

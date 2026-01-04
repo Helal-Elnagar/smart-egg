@@ -94,7 +94,7 @@
               <div class="form-block">
                 <label class="form-label"> كلمة المرور </label>
                 <div class="form-input-div">
-                  <input type="password" name="password" class="form-input-1" id="pass" placeholder="   " data-rules="required|minLength:8|passwordStrong">
+                  <input type="password" name="password" class="form-input-1" id="pass" placeholder="" data-rules="required|minLength:8|passwordStrong">
                   <a onclick="togglePassword()">
                     <i class="las la-eye-slash  password-icon" id="eye-slash"></i>
                     <i class=" las la-eye password-icon" id="eye"></i>

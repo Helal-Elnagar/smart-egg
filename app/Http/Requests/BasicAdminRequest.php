@@ -15,5 +15,6 @@ class BasicAdminRequest extends FormRequest
     protected function failedValidation(Validator $validator)
     {
         noty()->error($validator->errors()->first());
+        parent::failedValidation($validator);
     }
 }

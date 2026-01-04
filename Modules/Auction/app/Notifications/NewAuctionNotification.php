@@ -27,6 +27,8 @@ class NewAuctionNotification extends Notification implements ShouldQueue
             'message_ar' => "تم نشر مزاد جديد رقم #{$this->auction->id}",
             'message_en' => "A new auction has been posted #{$this->auction->id}",
             'auction_id' => $this->auction->id,
+            'order_id' => $this->auction->id,
+            'order_type' => 'auction',
             'type' => 'new_auction',
         ];
     }
@@ -53,6 +55,8 @@ class NewAuctionNotification extends Notification implements ShouldQueue
                 'message_ar' => "تم نشر مزاد جديد رقم #{$this->auction->id}",
                 'type' => 'new_auction',
                 'auction_id' => (string) $this->auction->id,
+                'order_id' => (string) $this->auction->id,
+                'order_type' => 'auction',
             ],
         ];
 

@@ -49,6 +49,7 @@ Route::middleware(['auth:supplier'])->group(function () {
 
     Route::view('/files', 'supplier::website.pages.files')->name('website.files');
     Route::get('/notifications', [NotificaionController::class, 'index'])->name('website.notifications');
+    Route::get('/notifications/{id}/read', [NotificaionController::class, 'read'])->name('website.notifications.read');
     Route::delete('/notifications/delete-all', [NotificaionController::class, 'deleteAll'])->name('website.notifications.delete_all');
     
     // Wallet Routes

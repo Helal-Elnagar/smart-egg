@@ -34,7 +34,8 @@
                         $isUnread = is_null($notification->read_at);
                         $type = $data['type'] ?? 'general';
                         $payloadData = $data['data'] ?? [];
-                        $targetId = $payloadData['id'] ?? ($data['order_id'] ?? null); // Fallback for older formats if any
+                        $targetId = $payloadData['auction_id']
+                            ?? ($data['auction_id'] ?? ($payloadData['order_id'] ?? ($data['order_id'] ?? ($payloadData['id'] ?? ($data['id'] ?? null)))));
 
                         $url = '#';
                         if ($targetId) {
@@ -44,6 +45,14 @@
                                 case 'report_order':
                                     if (Route::has('order.orders.show')) {
                                         $url = route('order.orders.show', $targetId);
+                                    }
+                                    break;
+                                case 'new_auction':
+                                case 'auction_status_changed':
+                                case 'new_offer_received':
+                                case 'payment_confirmed':
+                                    if (Route::has('dashboard.auctions.show')) {
+                                        $url = route('dashboard.auctions.show', $targetId);
                                     }
                                     break;
                                 case 'new_supplier':
@@ -191,4 +200,3 @@
     });
 </script>
 @endpush
-

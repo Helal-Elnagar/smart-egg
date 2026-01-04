@@ -1,16 +1,16 @@
 @extends('dashboard::layouts.master')
 
-@section('title', __('Edit Blog'))
+@section('title', __('تعديل خبر'))
 
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('dashboard.blogs.index') }}">{{ __('Blogs') }}</a></li>
-    <li class="breadcrumb-item active">{{ __('Edit') }}</li>
+    <li class="breadcrumb-item active">{{ __('تعديل خبر') }}</li>
 @endsection
 
 @section('content')
     <div class="card shadow-sm">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">{{ __('Edit Blog') }} #{{ $blog->id }}</h5>
+            <h5 class="mb-0">{{ __('تعديل خبر') }} #{{ $blog->id }}</h5>
             <a href="{{ route('dashboard.blogs.index') }}" class="btn btn-outline-secondary">{{ __('Back to List') }}</a>
         </div>
         <div class="card-body">
@@ -20,11 +20,17 @@
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label">{{ __('Title') }}</label>
-                        <input type="text" name="title" class="form-control" value="{{ old('title', $blog->title) }}" placeholder="{{ __('Title') }}" required>
+                        <input type="text" name="title" class="form-control @error('title') is-invalid @enderror" value="{{ old('title', $blog->title) }}" placeholder="{{ __('Title') }}" required>
+                        @error('title')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">{{ __('Image') }}</label>
-                        <input type="file" name="image" class="form-control" accept="image/*">
+                        <input type="file" name="image" class="form-control @error('image') is-invalid @enderror" accept="image/*">
+                        @error('image')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                         @if($blog->hasMedia('blogs'))
                             <div class="mt-2">
                                 <img src="{{ $blog->getFirstMediaUrl('blogs', 'thumb') }}" alt="{{ $blog->title }}" class="img-thumbnail" style="max-height: 100px;">
@@ -33,7 +39,10 @@
                     </div>
                     <div class="col-md-12">
                         <label class="form-label">{{ __('Description') }}</label>
-                        <textarea id="blog_description" name="description" class="form-control" rows="6" placeholder="{{ __('Description') }}">{{ old('description', $blog->description) }}</textarea>
+                        <textarea id="blog_description" name="description" class="form-control @error('description') is-invalid @enderror" rows="6" placeholder="{{ __('Description') }}">{{ old('description', $blog->description) }}</textarea>
+                        @error('description')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
                     {{-- <div class="col-md-4">
                         <div class="form-check mt-4">

@@ -4,6 +4,7 @@ namespace Modules\Setting\App\Http\Controllers;
 
 use App\Facades\Responder;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Modules\Setting\Models\City;
 use Modules\Setting\Models\District;
 use Modules\Setting\Models\Region;
@@ -30,16 +31,22 @@ class CitiesController extends Controller
     //     ]);
     // }
 
-public function Cities()
+public function Cities(Request $request)
 {
-    $cities = City::query()
-        ->when(request('region_id'), fn ($q) => $q->where('region_id', request('region_id')))
-        ->latest()
-        ->get();
+    $perPage = (int) ($request->get('per_page', 50));
+    if ($perPage < 1) { $perPage = 50; }
 
-    return Responder::success(
-        CityResource::collection($cities)
-    );
+    $paginator = City::query()
+        ->when($request->get('region_id'), fn ($q) => $q->where('region_id', $request->get('region_id')))
+        ->orderBy('name')
+        ->paginate($perPage);
+
+    return Responder::success([
+        'cities' => CityResource::collection($paginator->items()),
+        'has_more' => $paginator->hasMorePages(),
+        'next_page' => $paginator->hasMorePages() ? ($paginator->currentPage() + 1) : null,
+        'total' => $paginator->total(),
+    ]);
 }
 
     // public function District()

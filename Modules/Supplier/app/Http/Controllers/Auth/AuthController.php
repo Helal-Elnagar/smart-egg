@@ -52,7 +52,9 @@ class AuthController extends Controller
         ];
 
         if (! auth()->guard('supplier')->attempt($credentials)) {
-            return back()->withErrors(['phone' => __('بيانات الدخول غير صحيحة')])->withInput();
+            noty()->error('البيانات المدخله غير متطابقه مع البيانات المسجله لدينا');
+
+            return back()->withInput();
         }
 
         $user = auth()->guard('supplier')->user();
@@ -128,7 +130,12 @@ class AuthController extends Controller
             $request->session()->put('supplier.reset_verify_id', $supplier->id);
             noty()->success(__('تم إرسال رمز التفعيل لإعادة تعيين كلمة المرور'));
         } catch (\Exception $e) {
-            noty()->error($e->getMessage());
+            $message = $e->getMessage();
+            if ($e instanceof \Illuminate\Http\Exceptions\HttpResponseException) {
+                $data = $e->getResponse()->getData(true);
+                $message = $data['message'] ?? $message;
+            }
+            noty()->error($message);
             $request->session()->put('supplier.reset_verify_id', $supplier->id);
         }
 
@@ -185,7 +192,7 @@ class AuthController extends Controller
         ]);
 
         return redirect()->route('supplier.auth.login')
-            ->with('success', __('Password reset successfully.'));
+            ->with('success', __('Password reset successfully'));
     }
 
     public function registerStepOne()
@@ -306,7 +313,20 @@ class AuthController extends Controller
                 return redirect()->route('supplier.auth.forget');
             }
 
-            $supplier->verifyAndDeleteOtp($code);
+            try {
+                $supplier->verifyAndDeleteOtp($code);
+            } catch (\Exception $e) {
+                $message = $e->getMessage();
+                if ($e instanceof \Illuminate\Http\Exceptions\HttpResponseException) {
+                    $data = $e->getResponse()->getData(true);
+                    $message = $data['message'] ?? $message;
+                }
+
+                noty()->error($message);
+
+                return back()->withInput();
+            }
+
             $request->session()->forget('supplier.reset_verify_id');
             $request->session()->put('supplier.reset_verified', true);
 

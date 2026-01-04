@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -9,7 +9,9 @@
     <link rel="icon" href="{{ asset('supplier/images/fav.png') }}" type="image/png" />
     <link rel="stylesheet" href="{{ asset('supplier/css/line-awesome.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('supplier/css/bootstrap.css') }}" />
+    @if(app()->getLocale() == 'ar')
     <link rel="stylesheet" href="{{ asset('supplier/css/bootstrap-rtl.min.css') }}" />
+    @endif
     <link rel="stylesheet" href="{{ asset('supplier/css/fonts.css') }}" />
     <link rel="stylesheet" href="{{ asset('supplier/css/animate.css') }}" />
     <link rel="stylesheet" href="{{ asset('supplier/css/style.css') }}" />

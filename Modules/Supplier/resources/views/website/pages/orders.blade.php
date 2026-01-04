@@ -1,5 +1,5 @@
 @extends('supplier::website.partials.master')
-@section('title','البيضة الذكية / طلباتي')
+@section('title', __('Smart Egg / My Orders'))
 @section('header')
   @include('supplier::website.partials.top-header')
 @endsection
@@ -9,19 +9,19 @@
       @include('supplier::website.partials.sidebar')
       <div class="dashboard-content">
         <div class="dashboard-title-bar">
-          <h2 class="dashboard-title"> الطلبات </h2>
+          <h2 class="dashboard-title"> {{ __('Orders') }} </h2>
           <div class="search-div">
             <i class="las la-search search-icon"></i>
-            <input type="text" id="searchOrderInput" class="form-input-1" value="{{ request('q') }}" placeholder="البحث برقم الطلب">
+            <input type="text" id="searchOrderInput" class="form-input-1" value="{{ request('q') }}" placeholder="{{ __('Search by Order Number') }}">
           </div>
         </div>
         <div class="sorting-bar">
-          <span class="sort-note"> الترتيب حسب : </span>
+          <span class="sort-note"> {{ __('Sort By :') }} </span>
           <div class="sorting-div">
             <i class="las la-angle-down arrow-icon"></i>
             <select id="sortDirectionSelect" class="form-input-1">
-              <option value="desc" {{ request('direction', 'desc') === 'desc' ? 'selected' : '' }}>تاريخ الإنشاء من الأحدث إلى الأقدم </option>
-              <option value="asc" {{ request('direction') === 'asc' ? 'selected' : '' }}>تاريخ الإنشاء من الأقدم إلى الأحدث </option>
+              <option value="desc" {{ request('direction', 'desc') === 'desc' ? 'selected' : '' }}>{{ __('Created Date: Newest to Oldest') }}</option>
+              <option value="asc" {{ request('direction') === 'asc' ? 'selected' : '' }}>{{ __('Created Date: Oldest to Newest') }}</option>
             </select>
           </div>
         </div>
@@ -31,38 +31,35 @@
             <ul class="order-list">
               <li>
                 <label class="order-label">
-                  <i class="las la-hashtag order-list-icon"></i> رقم الطلب </label> #{{ $auction->id }}
+                  <i class="las la-hashtag order-list-icon"></i> {{ __('Order Number') }} </label> #{{ $auction->id }}
               </li>
               <li>
                 <label class="order-label">
-                  <i class="las la-calendar order-list-icon"></i> تاريخ الإنشاء </label> {{ $auction->created_at->format('Y/m/d') }}
+                  <i class="las la-calendar order-list-icon"></i> {{ __('Created Date') }} </label> {{ $auction->created_at->format('Y/m/d') }}
               </li>
             </ul>
             <ul class="order-list">
               <li>
                 <label class="order-label">
-                  <i class="las la-credit-card order-list-icon"></i> طريقة الدفع </label>
+                  <i class="las la-credit-card order-list-icon"></i> {{ __('Payment Method') }} </label>
                   @if($auction->bank)
-                    بنك - {{ $auction->bank->name }}
+                    {{ __('Bank') }} - {{ $auction->bank->name }}
                   @else
-                    {{ $auction->paymentMethod->name ?? 'غير محدد' }}
+                    {{ $auction->paymentMethod->name ?? __('Not Specified') }}
                   @endif
               </li>
               @if($auction->company)
               <li>
                 <label class="order-label">
-                  <i class="las la-building order-list-icon"></i> الشركة </label> {{ $auction->company->name }}
+                  <i class="las la-building order-list-icon"></i> {{ __('Company') }} </label> {{ $auction->company->name }}
               </li>
               @endif
               <li>
                 <label class="order-label">
-                  <i class="las la-tag order-list-icon"></i> حالة الطلب </label>
+                  <i class="las la-tag order-list-icon"></i> {{ __('Order Status') }} </label>
                   @php
                     $copy = $auction->supplierAuctions->first();
                     $label = ($copy && $copy->status) ? $copy->status->label() : $auction->status->label();
-                    if (($auction->offers_count ?? 0) > 0 && ($auction->my_offers_count ?? 0) === 0) {
-                      $label = \Modules\Auction\Enums\AuctionStatus::CLOSED->label();
-                    }
                   @endphp
                   {{ $label }}
               </li>
@@ -70,7 +67,7 @@
           </a>
           @empty
           <div class="order-block" style="justify-content: center;">
-               <p>لا توجد طلبات متاحة حالياً</p>
+               <p>{{ __('No orders available at the moment') }}</p>
           </div>
           @endforelse
           <div class="pagination-div">

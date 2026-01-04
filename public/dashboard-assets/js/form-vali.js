@@ -53,7 +53,7 @@ class TaraFormValidator {
       },
       saudiMobile: (value) => {
         const clean = (value || '').replace(/\D/g, '');
-        return /^05\d{8}$/.test(clean);
+        return /^0?5\d{8}$/.test(clean);
       },
       saudiCR: (value) => /^\d{10}$/.test((value || '').trim()),
       saudiVAT: (value) => /^3\d{14}$/.test((value || '').trim()),
@@ -85,7 +85,7 @@ class TaraFormValidator {
       required: "هذا الحقل مطلوب",
       email: "البريد الإلكتروني غير صالح",
       phone: "رقم الجوال غير صالح (يجب أن يكون بين 8-15 رقم)",
-      saudiPhone: "رقم الجوال غير صالح، يجب أن يكون 9 أرقام ويبدأ بالرقم 5",
+      saudiPhone: "رقم الجوال غير صالح، يجب أن يبدأ بـ 5 أو 05",
       minLength: "يجب أن يكون {min} أحرف على الأقل",
       maxLength: "يجب أن يكون أقل من {max} حرف",
       min: "القيمة يجب أن تكون {min} على الأقل",
@@ -99,7 +99,7 @@ class TaraFormValidator {
       equalTo: "القيمتان غير متطابقتان",
       regex: "التنسيق غير صحيح",
       match: "القيمتان غير متطابقتان",
-      saudiMobile: "رقم الجوال يجب أن يبدأ بـ 05 ويتكون من 10 أرقام",
+      saudiMobile: "رقم الجوال يجب أن يبدأ بـ 5 أو 05 ويتكون من 9 أو 10 أرقام",
       saudiCR: "رقم السجل التجاري يجب أن يكون 10 أرقام",
       saudiVAT: "الرقم الضريبي يجب أن يكون 15 رقماً ويبدأ بالرقم 3",
       baladiyaLicense: "رقم رخصة البلدية يجب أن يكون بين 8 و 12 رقماً",

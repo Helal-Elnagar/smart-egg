@@ -37,6 +37,23 @@ class NotificaionController extends Controller
         return back()->with('success', __('All notifications deleted successfully'));
     }
 
+    public function read($id)
+    {
+        $notification = auth()->user()->notifications()->findOrFail($id);
+        $notification->markAsRead();
+
+        // Redirect based on notification type/data
+        if (isset($notification->data['order_id'])) {
+            return redirect()->route('supplier.website.orders.show', $notification->data['order_id']);
+        }
+
+        if (isset($notification->data['auction_id'])) {
+            return redirect()->route('supplier.website.orders.show', $notification->data['auction_id']);
+        }
+
+        return back();
+    }
+
     /**
      * Show the form for creating a new resource.
      */

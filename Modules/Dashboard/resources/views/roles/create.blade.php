@@ -19,8 +19,11 @@
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label">@lang('Name')</label>
-                        <input type="text" name="name" class="form-control" value="{{ old('name') }}"
+                        <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}"
                             placeholder="@lang('Name')" required>
+                        @error('name')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
                 </div>
 

@@ -69,6 +69,8 @@ class AuctionStatusChangedNotification extends Notification implements ShouldQue
             'message_ar' => "تم تغيير حالة المزاد رقم #{$this->auction->id} إلى: " . $this->labelAr($this->status),
             'message_en' => "Auction #{$this->auction->id} status changed to: " . $this->labelEn($this->status),
             'auction_id' => $this->auction->id,
+            'order_id' => $this->auction->id,
+            'order_type' => 'auction',
             'status' => $this->status->value,
             'type' => 'auction_status_changed',
         ];

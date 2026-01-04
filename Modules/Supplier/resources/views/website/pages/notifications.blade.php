@@ -1,5 +1,5 @@
 @extends('supplier::website.partials.master')
-@section('title','البيضة الذكية / الإشعارات')
+@section('title', __('Smart Egg / Notifications'))
 @section('header')
   @include('supplier::website.partials.top-header')
 @endsection
@@ -10,19 +10,19 @@
         @include('supplier::website.partials.sidebar')
         <div class="dashboard-content">
           <div class="dashboard-title-bar">
-            <h2 class="dashboard-title"> الإشعارات </h2>
+            <h2 class="dashboard-title"> {{ __('Notifications') }} </h2>
             <form action="{{ route('supplier.website.notifications.delete_all') }}" method="POST" onsubmit="return confirm('{{ __('Are you sure you want to delete all notifications?') }}');">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="delete-all-btn">
-                  <i class="las la-trash trash-icon"></i> حذف الكل 
+                  <i class="las la-trash trash-icon"></i> {{ __('Delete All') }} 
                 </button>
             </form>
           </div>
           
           <div id="notifications-container">
             @if($notifications->isEmpty())
-                <p class="text-center no-notifications">لا توجد إشعارات</p>
+                <p class="text-center no-notifications">{{ __('No notifications') }}</p>
             @else
                 @include('supplier::website.pages.partials.notification_items')
             @endif
@@ -31,7 +31,7 @@
           @if($notifications->hasMorePages())
             <div class="text-center mt-4">
                 <button id="load-more-btn" class="main-btn" data-next-page="{{ $notifications->nextPageUrl() }}">
-                     عرض المزيد
+                     {{ __('Show More') }}
                 </button>
             </div>
           @endif
@@ -56,7 +56,7 @@
                 // Disable button and show loading state
                 const originalText = this.innerText;
                 this.disabled = true;
-                this.innerText = 'جاري التحميل...';
+                this.innerText = '{{ __('Loading...') }}';
 
                 fetch(url, {
                     headers: {

@@ -10,7 +10,11 @@
   }
 
   function addMethods(){
-    $.validator.addMethod('saudiMobile', function(value){ if(!value) return true; return /^05[0-9]{8}$/.test(value); }, 'الهاتف يجب أن يبدأ بـ 05 وبطول 10 أرقام');
+    $.validator.addMethod('saudiMobile', function(value){
+      if(!value) return true;
+      var clean = (value || '').replace(/\D/g,'');
+      return /^0?5[0-9]{8}$/.test(clean);
+    }, 'رقم الجوال يجب أن يبدأ بـ 5 أو 05 ويتكون من 9 أو 10 أرقام');
     $.validator.addMethod('saudiCR', function(value){ if(!value) return true; return /^[0-9]{10}$/.test(value); }, 'رقم السجل التجاري يجب أن يكون 10 أرقام');
     $.validator.addMethod('saudiVAT', function(value){ if(!value) return true; return /^3[0-9]{14}$/.test(value); }, 'الرقم الضريبي يجب أن يكون 15 رقماً ويبدأ بـ 3');
     $.validator.addMethod('baladiyaLicense', function(value){ if(!value) return true; return /^[0-9]{8,12}$/.test(value); }, 'رقم رخصة البلدية بين 8 و 12 رقماً');
@@ -82,4 +86,3 @@
     document.addEventListener('submit', function(e){ var form = e.target; if(form && form.matches('form[data-validated="true"]')){ var $f = $(form); var v = $f.data('validator') || $f.validate({ onsubmit:false }); if(!v.form()){ e.preventDefault(); e.stopPropagation(); } } }, true);
   });
 })(jQuery);
-

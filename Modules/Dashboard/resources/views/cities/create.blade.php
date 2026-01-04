@@ -1,49 +1,55 @@
 @extends('dashboard::layouts.master')
-@section('title', 'إضافة مدينة')
+@section('title', __('Add City'))
 @section('breadcrumb')
-    <li class="breadcrumb-item"><a href="{{ route('dashboard.cities.index') }}">المدن</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('dashboard.cities.index') }}">{{ __('Cities') }}</a></li>
     <li class="breadcrumb-item active">
 
-                @lang('Create')
+                {{ __('Create') }}
 
     </li>
 @endsection
 @section('content')
 <div class="card shadow-sm">
   <div class="card-header d-flex justify-content-between align-items-center">
-    <h5 class="mb-0">  @lang('Add City')</h5>
+    <h5 class="mb-0">  {{ __('Add City') }}</h5>
 
-    <a href="{{ route('dashboard.cities.index') }}" class="btn btn-outline-secondary">@lang('Back')</a>
+    <a href="{{ route('dashboard.cities.index') }}" class="btn btn-outline-secondary">{{ __('Back') }}</a>
   </div>
   <div class="card-body">
     <form class="needs-validation" novalidate action="{{ route('dashboard.cities.store') }}" method="POST">
       @csrf
       <div class="row g-3">
         <div class="col-md-6">
-          <label class="form-label">@lang('Name')</label>
-          <input type="text" name="name" class="form-control" placeholder="@lang('Name')" value="{{ old('name') }}">
+          <label class="form-label">{{ __('Name') }}</label>
+          <input type="text" name="name" class="form-control" placeholder="{{ __('Name') }}" value="{{ old('name') }}">
+          @error('name')
+            <div class="text-danger small mt-1">{{ $message }}</div>
+          @enderror
         </div>
         <div class="col-md-6">
           <label class="form-label">
-                    @lang('Country')
+                    {{ __('Country') }}
 
           </label>
           <select name="country_id" id="city-country" class="form-select">
             <option value="">
-                        @lang('Select Country')
+                        {{ __('Select Country') }}
 
             </option>
             @foreach($countries as $c)
               <option value="{{ $c->id }}" {{ old('country_id') == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
             @endforeach
           </select>
+          @error('country_id')
+            <div class="text-danger small mt-1">{{ $message }}</div>
+          @enderror
         </div>
         <div class="col-md-6">
-          <label class="form-label">@lang('Region')
+          <label class="form-label">{{ __('Region') }}
 
           </label>
           <select name="region_id" id="city-region" class="form-select" {{ old('country_id') ? '' : 'disabled' }}>
-            <option value="" >@lang('Select Region')
+            <option value="" >{{ __('Select Region') }}
 
             </option>
             @if(old('country_id') && isset($regions))
@@ -52,9 +58,12 @@
               @endforeach
             @endif
           </select>
+          @error('region_id')
+            <div class="text-danger small mt-1">{{ $message }}</div>
+          @enderror
         </div>
         <div class="col-12">
-          <button class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> @lang('Save')</button>
+          <button class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> {{ __('Save') }}</button>
         </div>
       </div>
     </form>

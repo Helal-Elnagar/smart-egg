@@ -19,7 +19,8 @@ class PushNotificationMessage extends Notification implements ShouldQueue
         public ?string $to = null,
         public array $tokens = [],
         public ?string $type = null,
-        public array $additionalData = []
+        public array $additionalData = [],
+        public ?int $auctionId = null
     ) {
         $this->onQueue('notifications');
     }
@@ -31,25 +32,28 @@ class PushNotificationMessage extends Notification implements ShouldQueue
 
     public function toFirebase(object $notifiable): array
     {
-        $payload = [
+        $baseData = [
             'title' => $this->titleEn,
             'body' => $this->messageEn,
-            'data' => [
+            'data' => array_merge([
                 'title_en' => $this->titleEn,
                 'title_ar' => $this->titleAr,
                 'message_en' => $this->messageEn,
                 'message_ar' => $this->messageAr,
                 'type' => $this->type ?? 'general',
-            ],
+                'auction_id' => $this->auctionId ?? ($this->additionalData['auction_id'] ?? null),
+                'order_id' => $this->additionalData['order_id'] ?? ($this->auctionId ?? ($this->additionalData['auction_id'] ?? null)),
+                'order_type' => $this->additionalData['order_type'] ?? 'auction',
+            ], $this->additionalData),
         ];
 
         if ($this->tokens !== []) {
-            $payload['tokens'] = $this->tokens;
+            $baseData['tokens'] = $this->tokens;
         } elseif (! is_null($this->to)) {
-            $payload['topic'] = $this->to;
+            $baseData['topic'] = $this->to;
         }
 
-        return $payload;
+        return $baseData;
     }
 
     public function toDatabase(object $notifiable): array
@@ -61,7 +65,11 @@ class PushNotificationMessage extends Notification implements ShouldQueue
             'message_ar' => $this->messageAr,
             'type' => $this->type ?? 'general',
             'sent_at' => now()->toDateTimeString(),
-            'data' => $this->additionalData,
+            'data' => array_merge([
+                'auction_id' => $this->auctionId ?? ($this->additionalData['auction_id'] ?? null),
+                'order_id' => $this->additionalData['order_id'] ?? ($this->auctionId ?? ($this->additionalData['auction_id'] ?? null)),
+                'order_type' => $this->additionalData['order_type'] ?? 'auction',
+            ], $this->additionalData),
         ];
     }
 
@@ -73,6 +81,9 @@ class PushNotificationMessage extends Notification implements ShouldQueue
             'message_en' => $this->messageEn,
             'message_ar' => $this->messageAr,
             'type' => $this->type ?? 'general',
+            'auction_id' => $this->auctionId ?? ($this->additionalData['auction_id'] ?? null),
+            'order_id' => $this->additionalData['order_id'] ?? ($this->auctionId ?? ($this->additionalData['auction_id'] ?? null)),
+            'order_type' => $this->additionalData['order_type'] ?? 'auction',
         ];
     }
 }

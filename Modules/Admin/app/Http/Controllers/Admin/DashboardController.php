@@ -176,7 +176,12 @@ class DashboardController extends Controller
 
         $current = (bool) $record->{$field};
         $record->update([$field => ! $current]);
-        noty()->success(__('Updated successfully'));
+
+        if (request()->ajax() || request()->wantsJson()) {
+            return response()->json(['status' => 'success', 'message' => __('Updated Successfully')]);
+        }
+
+        noty()->success(__('Updated Successfully'));
 
         return back();
     }

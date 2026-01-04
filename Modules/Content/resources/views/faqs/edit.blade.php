@@ -1,16 +1,16 @@
 @extends('dashboard::layouts.master')
 
-@section('title', __('Edit FAQ'))
+@section('title', __('تعديل الاساله الشائعه'))
 
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('dashboard.faqs.index') }}">{{ __('FAQs') }}</a></li>
-    <li class="breadcrumb-item active">{{ __('Edit') }}</li>
+    <li class="breadcrumb-item active">{{ __('تعديل الاساله الشائعه') }}</li>
 @endsection
 
 @section('content')
     <div class="card shadow-sm">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">{{ __('Edit FAQ') }}</h5>
+            <h5 class="mb-0">{{ __('تعديل الاساله الشائعه') }}</h5>
             <a href="{{ route('dashboard.faqs.index') }}"
                 class="btn btn-outline-secondary">{{ __('Back') }}</a>
         </div>

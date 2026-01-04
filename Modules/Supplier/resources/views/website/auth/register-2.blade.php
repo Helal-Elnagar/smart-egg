@@ -248,6 +248,8 @@
   const citySelect = document.getElementById('city_id');
   const citiesUrl = '{{ url('api/cities') }}';
   const preselectedCityId = '{{ old('city_id', $stepOne['city_id'] ?? '') }}';
+  let citiesPage = 1;
+  let citiesHasMore = false;
   document.querySelectorAll('.upload__inputfile').forEach(function(inp){
     inp.addEventListener('change', function(){
       const nameSpan = inp.closest('.upload__btn').querySelector('.file-name');
@@ -257,12 +259,25 @@
   if (regionSelect.value) {
     setTimeout(function(){ loadCities(regionSelect.value); }, 0);
   }
-  function loadCities(regionId){
-    citySelect.innerHTML = '<option value="">المدينة</option>';
+  function appendLoadMoreOption(){
+    const moreOpt = document.createElement('option');
+    moreOpt.value = '__load_more__';
+    moreOpt.textContent = 'تحميل المزيد...';
+    citySelect.appendChild(moreOpt);
+  }
+  async function loadCities(regionId, reset = true){
+    if (reset) {
+      citySelect.innerHTML = '<option value="">المدينة</option>';
+      citiesPage = 1;
+      citiesHasMore = false;
+    }
     if(!regionId){ return; }
-    const url = citiesUrl + '?region_id=' + encodeURIComponent(regionId);
-    fetch(url).then(r => r.json()).then(function(res){
-      const list = Array.isArray(res) ? res : (res?.data?.cities ?? res?.cities ?? []);
+    try{
+      const url = `${citiesUrl}?region_id=${encodeURIComponent(regionId)}&per_page=50&page=${citiesPage}`;
+      const res = await fetch(url);
+      const json = await res.json();
+      const payload = Array.isArray(json) ? { cities: json, has_more: false } : (json?.data ?? json);
+      const list = payload?.cities ?? [];
       list.forEach(function(item){
         const opt = document.createElement('option');
         opt.value = item.id;
@@ -270,15 +285,36 @@
         if (preselectedCityId && String(preselectedCityId) === String(opt.value)) { opt.selected = true; }
         citySelect.appendChild(opt);
       });
-    }).catch(function(){ citySelect.innerHTML = '<option value="">المدينة</option>'; });
+      citiesHasMore = !!payload?.has_more;
+      const nextPage = payload?.next_page;
+      if (citiesHasMore && nextPage) {
+        citiesPage = nextPage;
+        appendLoadMoreOption();
+      }
+    } catch(_) {
+      citySelect.innerHTML = '<option value="">المدينة</option>';
+    }
   }
   regionSelect.addEventListener('change', function(){
-    loadCities(regionSelect.value);
+    loadCities(regionSelect.value, true);
     if (window.TaraValidator) {
       try {
         window.TaraValidator.validateField(regionSelect);
         window.TaraValidator.updateSubmitButton(regionSelect.form);
       } catch(e) {}
+    }
+  });
+  citySelect.addEventListener('change', function(e){
+    if (citySelect.value === '__load_more__') {
+      e.preventDefault();
+      // remove the sentinel before loading next chunk
+      const idx = Array.from(citySelect.options).findIndex(o => o.value === '__load_more__');
+      if (idx >= 0) { citySelect.remove(idx); }
+      // load next page and reopen dropdown
+      loadCities(regionSelect.value, false).then(function(){
+        citySelect.focus();
+        try { citySelect.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); } catch(_) {}
+      });
     }
   });
   let mapInst;

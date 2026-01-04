@@ -17,11 +17,17 @@
             @csrf
             <div class="mb-3">
                 <label for="name" class="form-label">{{ __('Name') }}</label>
-                <input type="text" class="form-control" id="name" name="name" required>
+                <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name" required value="{{ old('name') }}">
+                @error('name')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
             <div class="mb-3">
                 <label for="image" class="form-label">{{ __('Image') }}</label>
-                <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                <input type="file" class="form-control @error('image') is-invalid @enderror" id="image" name="image" accept="image/*">
+                @error('image')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
             <div class="form-check mb-3">
                 <input class="form-check-input" type="checkbox" value="1" id="is_active" name="is_active" checked>

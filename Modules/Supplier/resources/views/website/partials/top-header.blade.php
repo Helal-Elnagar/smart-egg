@@ -35,7 +35,7 @@
               <i class="las la-bars top-header-list-icon menu-id"></i>
             </li>
           </ul>
-          <a href="#" class="language-anchor hidden-xs hidden-sm">English</a>
+          <a href="{{ request()->fullUrlWithQuery(['locale' => app()->getLocale() == 'ar' ? 'en' : 'ar']) }}" class="language-anchor hidden-xs hidden-sm">{{ app()->getLocale() == 'ar' ? 'English' : 'عربي' }}</a>
         </div>
       </div>
     </div>

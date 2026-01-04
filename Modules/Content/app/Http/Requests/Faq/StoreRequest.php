@@ -17,8 +17,17 @@ class StoreRequest extends BasicAdminRequest
             'answer' => 'required|array',
             "answer.$default" => 'required|string',
             'answer.*' => 'nullable|string',
-            'sort_order' => 'nullable|integer|min:0',
+            'sort_order' => 'nullable|integer|min:0|unique:faqs,sort_order',
             'is_active' => 'nullable|boolean',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'question.ar.required' => __('السؤال عربي مطلوب'),
+            'answer.ar.required' => __('الاجابه عربي مطلوب'),
+            'sort_order.unique' => __('الترتيب موجود'),
         ];
     }
 }

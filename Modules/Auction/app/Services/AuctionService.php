@@ -47,7 +47,7 @@ class AuctionService
         ];
 
         // Ensure relationships are loaded
-        $auction->load(['organization', 'address.city', 'address.district', 'paymentMethod', 'offers.items.product', 'offers.items.variant']);
+        $auction->load(['organization', 'address', 'paymentMethod', 'offers.items.product', 'offers.items.variant']);
 
         $pdf = \Mccarlosen\LaravelMpdf\Facades\LaravelMpdf::loadView('auction::invoice', compact('auction'), [], $config);
 
@@ -65,14 +65,12 @@ class AuctionService
         if (! $auction) {
             return Responder::error(__('Item Not Found'), [], 404);
         }
-
-        try {
-            $url = $this->generateInvoicePdf($auction);
-            return Responder::success(['invoice_url' => $url], __('Invoice generated successfully'));
-        } catch (\Exception $e) {
-            \Log::error('Invoice generation failed: ' . $e->getMessage());
-            return Responder::error(__('Failed to generate invoice'), [], 500);
-        }
+        $url = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'auction.invoice',
+            now()->addMinutes(30),
+            ['id' => $auction->id]
+        );
+        return Responder::success(['invoice_url' => $url], __('Invoice link generated successfully'));
     }
 
     public function listForOrganization(object $org, string $order = 'desc'): JsonResponse
@@ -604,6 +602,25 @@ class AuctionService
                 'reason_notes' => $reasonNotes,
                 'closed_at' => now(),
             ]);
+
+            \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)
+                ->update([
+                    'status' => AuctionStatus::CANCELLED,
+                    'closed_at' => now(),
+                ]);
+
+            if ($auction->supplier_id) {
+                if ($auction->supplier) {
+                    $auction->supplier->notify(new AuctionStatusChangedNotification($auction, AuctionStatus::CANCELLED));
+                }
+            } else {
+                $auctionSuppliers = \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)->get();
+                foreach ($auctionSuppliers as $auctionSupplier) {
+                    if ($auctionSupplier->supplier) {
+                        $auctionSupplier->supplier->notify(new AuctionStatusChangedNotification($auction, AuctionStatus::CANCELLED));
+                    }
+                }
+            }
 
             DB::commit();
 

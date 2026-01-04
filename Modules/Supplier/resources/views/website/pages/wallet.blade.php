@@ -1,5 +1,5 @@
 @extends('supplier::website.partials.master')
-@section('title','البيضة الذكية / المحفظة الإلكترونية')
+@section('title', __('Smart Egg / E-Wallet'))
 @section('header')
   @include('supplier::website.partials.top-header')
 @endsection
@@ -10,21 +10,21 @@
          @include('supplier::website.partials.sidebar')
          <div class="dashboard-content">
             <div class="dashboard-title-bar">
-               <h2 class="dashboard-title"> المحفظة الإلكترونية </h2>
+               <h2 class="dashboard-title"> {{ __('E-Wallet') }} </h2>
             </div>
             <div class="wallet-info-bar">
                <div class="wallet-info-text">
                   {{ __('Total Wallet Balance') }}
                   <span class="wallet-info-answer">
-                  {{ number_format($balance, 2) }} SAR
+                  {{ number_format($balance, 2) }} {{ __('SAR') }}
                   </span>
                </div>
                <div class="wallet-actions" style="display: flex; gap: 10px;">
                    <button type="button" class="charge-link btn btn-primary" data-toggle="modal" data-target="#depositModal">
-                   شحن الرصيد
+                   {{ __('Deposit Balance') }}
                    </button>
                    <button type="button" class="charge-link btn btn-outline-danger" data-toggle="modal" data-target="#withdrawModal">
-                   طلب سحب رصيد
+                   {{ __('Withdraw Balance Request') }}
                    </button>
                </div>
             </div>
@@ -58,7 +58,7 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="depositModalLabel">شحن المحفظة</h5>
+                    <h5 class="modal-title" id="depositModalLabel">{{ __('Deposit to Wallet') }}</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -84,7 +84,7 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="withdrawModalLabel">طلب سحب رصيد</h5>
+                    <h5 class="modal-title" id="withdrawModalLabel">{{ __('Withdraw Request') }}</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -92,30 +92,30 @@
                 <form id="withdrawForm">
                     <div class="modal-body">
                         <div class="form-group">
-                            <label for="withdrawAmount">المبلغ (ر.س)</label>
+                            <label for="withdrawAmount">{{ __('Amount (SAR)') }}</label>
                             <input type="number" class="form-control" id="withdrawAmount" name="amount" min="1" step="0.01" required>
-                            <small class="text-muted">الرصيد المتاح: {{ number_format($balance, 2) }} ر.س</small>
+                            <small class="text-muted">{{ __('Available Balance:') }} {{ number_format($balance, 2) }} {{ __('SAR') }}</small>
                         </div>
                         @if(($withdrawTaxPercent ?? 0) > 0)
                         <div class="form-group border-top pt-2 mt-2" id="withdrawFeeSection" style="display:none;">
                             <div class="d-flex justify-content-between mb-1">
-                                <span class="text-muted">المبلغ المطلوب:</span>
+                                <span class="text-muted">{{ __('Requested Amount:') }}</span>
                                 <span id="withdrawAmountDisplay">0.00</span>
                             </div>
                             <div class="d-flex justify-content-between mb-1">
-                                <span class="text-danger">رسوم السحب ({{ $withdrawTaxPercent }}%):</span>
+                                <span class="text-danger">{{ __('Withdrawal Fee') }} ({{ $withdrawTaxPercent }}%):</span>
                                 <span id="withdrawFeeDisplay" class="text-danger">0.00</span>
                             </div>
                             <div class="d-flex justify-content-between font-weight-bold border-top pt-1">
-                                <span>الإجمالي للخصم من المحفظة:</span>
+                                <span>{{ __('Total to deduct from wallet:') }}</span>
                                 <span id="withdrawTotalDisplay">0.00</span>
                             </div>
                         </div>
                         @endif
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">إلغاء</button>
-                        <button type="submit" class="btn btn-danger">تأكيد الطلب</button>
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-danger">{{ __('Confirm Request') }}</button>
                     </div>
                 </form>
             </div>

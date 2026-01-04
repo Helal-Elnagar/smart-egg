@@ -29,6 +29,8 @@ class NewOfferReceivedNotification extends Notification implements ShouldQueue
             'title' => 'عرض سعر جديد',
             'body' => "تم استلام عرض سعر جديد للمزاد رقم #{$this->offer->auction_id} بقيمة {$this->offer->price}",
             'auction_id' => $this->offer->auction_id,
+            'order_id' => $this->offer->auction_id,
+            'order_type' => 'auction',
             'offer_id' => $this->offer->id,
             'type' => 'new_offer_received',
         ];
