@@ -23,12 +23,23 @@ class StoreRequest extends FormRequest
     }
 
     public function messages(): array
-    {
-        return [
-            'title_ar.required' => __('Arabic title is required'),
-            'title_en.required' => __('English title is required'),
-            'message_ar.required' => __('Arabic message is required'),
-            'message_en.required' => __('English message is required'),
-        ];
-    }
+{
+    return [
+        'title_ar.required'   => 'العنوان باللغة العربية مطلوب',
+        'title_ar.max'        => 'العنوان باللغة العربية يجب ألا يزيد عن 60 حرفاً',
+
+        'title_en.required'   => 'العنوان باللغة الإنجليزية مطلوب',
+        'title_en.max'        => 'العنوان باللغة الإنجليزية يجب ألا يزيد عن 60 حرفاً',
+
+        'message_ar.required' => 'نص الرسالة باللغة العربية مطلوب',
+        'message_ar.max'      => 'نص الرسالة باللغة العربية يجب ألا يزيد عن 500 حرف',
+
+        'message_en.required' => 'نص الرسالة باللغة الإنجليزية مطلوب',
+        'message_en.max'      => 'نص الرسالة باللغة الإنجليزية يجب ألا يزيد عن 500 حرف',
+
+        'audience.required'   => 'نوع الفئة المستهدفة مطلوب',
+        'audience.in'         => 'نوع الفئة المستهدفة غير صحيح',
+    ];
+}
+
 }

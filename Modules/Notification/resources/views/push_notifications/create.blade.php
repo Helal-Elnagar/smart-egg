@@ -27,29 +27,25 @@
                 <div class="card-body">
                     <div class="mb-3">
                         <label for="title_en" class="form-label">@lang('Notification Title (EN)')</label>
-                        <input type="text" id="title_en" name="title_en" class="form-control" maxlength="60" value="{{ old('title_en') }}" required>
-                        <div class="form-text">@lang('Maximum 60 characters')</div>
+                        <input type="text" id="title_en" name="title_en" class="form-control" value="{{ old('title_en') }}" required>
                         @error('title_en')<div class="text-danger small">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="mb-3">
                         <label for="title_ar" class="form-label">@lang('Notification Title (AR)')</label>
-                        <input type="text" id="title_ar" name="title_ar" class="form-control" maxlength="60" value="{{ old('title_ar') }}" required>
-                        <div class="form-text">@lang('Maximum 60 characters')</div>
+                        <input type="text" id="title_ar" name="title_ar" class="form-control" value="{{ old('title_ar') }}" required>
                         @error('title_ar')<div class="text-danger small">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="mb-3">
                         <label for="message_en" class="form-label">@lang('Notification Message (EN)')</label>
-                        <textarea id="message_en" name="message_en" rows="4" class="form-control" maxlength="500" required>{{ old('message_en') }}</textarea>
-                        <div class="form-text">@lang('Maximum 500 characters')</div>
+                        <textarea id="message_en" name="message_en" rows="4" class="form-control" required>{{ old('message_en') }}</textarea>
                         @error('message_en')<div class="text-danger small">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="mb-3">
                         <label for="message_ar" class="form-label">@lang('Notification Message (AR)')</label>
-                        <textarea id="message_ar" name="message_ar" rows="4" class="form-control" maxlength="500" required>{{ old('message_ar') }}</textarea>
-                        <div class="form-text">@lang('Maximum 500 characters')</div>
+                        <textarea id="message_ar" name="message_ar" rows="4" class="form-control" required>{{ old('message_ar') }}</textarea>
                         @error('message_ar')<div class="text-danger small">{{ $message }}</div>@enderror
                     </div>
                 </div>
@@ -80,4 +76,3 @@
     </div>
 </form>
 @endsection
-
