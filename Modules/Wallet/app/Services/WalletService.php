@@ -378,41 +378,38 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
             }
 
             if ($status === TransactionStatus::COMPLETED) {
-                // Accept withdrawal - deduct from user wallet
+                // Accept withdrawal
+                // Balance was already deducted when withdrawal was requested (status PENDING)
+                // So we do NOT deduct again.
+                
+                $transaction->update([
+                    'status' => $status,
+                ]);
+
+            } else {
+                // Reject withdrawal - refund the amount
                 $wallet = Wallet::query()
                     ->lockForUpdate()
                     ->where('walletable_type', $transaction->transactionable_type)
                     ->where('walletable_id', $transaction->transactionable_id)
                     ->first();
 
-                if (! $wallet) {
-                    $wallet = Wallet::create([
-                        'walletable_type' => $transaction->transactionable_type,
-                        'walletable_id' => $transaction->transactionable_id,
-                        'balance' => 0,
+                if ($wallet) {
+                    $balanceBefore = $wallet->balance;
+                    $balanceAfter = $balanceBefore + $transaction->amount; // Refund the original amount (tax handling might be needed if tax was deducted)
+                    
+                    // If tax was deducted, we should refund it too?
+                    // Currently 'amount' in transaction includes tax? No, amount is what user sees.
+                    // In withdraw(): $totalDeduction = $amount + $taxAmount;
+                    // And transaction amount is $totalDeduction.
+                    // So refunding $transaction->amount refunds the total deduction. Correct.
+
+                    $wallet->update(['balance' => $balanceAfter]);
+                    
+                    $transaction->update([
+                        'status' => $status,
                     ]);
                 }
-
-                $balanceBefore = $wallet->balance;
-
-                if ($balanceBefore < $transaction->amount) {
-                    throw new \Exception(__('User has insufficient balance'), 400);
-                }
-
-                $balanceAfter = $balanceBefore - $transaction->amount;
-
-                $transaction->update([
-                    'status' => $status,
-                    'balance_before' => $balanceBefore,
-                    'balance_after' => $balanceAfter,
-                ]);
-
-                $wallet->update(['balance' => $balanceAfter]);
-            } else {
-                // Reject withdrawal - just update status
-                $transaction->update([
-                    'status' => $status,
-                ]);
             }
 
             return $transaction->fresh();

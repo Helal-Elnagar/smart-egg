@@ -7,7 +7,6 @@
                 <th>{{ __('User') }}</th>
                 <th>{{ __('Type') }}</th>
                 <th>{{ __('Owner') }}</th>
-                <th>{{ __('Wallet Balance') }}</th>
                 <th>{{ __('Amount') }}</th>
                 <th>{{ __('Balance After') }}</th>
                 <th>{{ __('Status') }}</th>
@@ -47,7 +46,17 @@
                     </td>
                     <td>
                         <div class="small text-muted">
-                            <div>{{ __(class_basename($item->transactionable_type)) }}</div>
+                            <div>
+                                @if($item->transactionable_type == 'Modules\Stores\App\Models\Store')
+                                    {{ __('Store') }}
+                                @elseif($item->transactionable_type == 'Modules\Supplier\App\Models\Supplier')
+                                    {{ __('Supplier') }}
+                                @elseif($item->transactionable_type == 'Modules\Organiztion\App\Models\Organization')
+                                    {{ __('Organization') }}
+                                @else
+                                    {{ __(class_basename($item->transactionable_type)) }}
+                                @endif
+                            </div>
                             <div>{{ __('ID') }}: {{ $item->transactionable_id }}</div>
                         </div>
                     </td>

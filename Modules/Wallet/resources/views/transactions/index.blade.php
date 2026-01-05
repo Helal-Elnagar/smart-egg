@@ -19,8 +19,14 @@
     $typeOptions = [
         '' => __('All Types'),
     ];
+    $excludedTypes = [
+        \Modules\Wallet\Enums\TransactionType::TRANSFER->value,
+        \Modules\Wallet\Enums\TransactionType::REFUND->value,
+    ];
     foreach (\Modules\Wallet\Enums\TransactionType::cases() as $type) {
-        $typeOptions[$type->value] = $type->label();
+        if (!in_array($type->value, $excludedTypes)) {
+            $typeOptions[$type->value] = $type->label();
+        }
     }
 
     $ownerTypeOptions = [

@@ -4,8 +4,8 @@
             <tr>
                 <th>{{ __('ID') }}</th>
                 <th>{{ __('Reference') }}</th>
+                <th>{{ __('Related') }}</th>
                 <th>{{ __('User') }}</th>
-                <th>{{ __('Owner') }}</th>
                 <th>{{ __('Type') }}</th>
                 <th>{{ __('Amount') }}</th>
                 <th>{{ __('Balance After') }}</th>

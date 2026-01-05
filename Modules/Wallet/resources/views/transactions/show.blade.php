@@ -104,29 +104,61 @@
     </div>
     
     <div class="col-md-4">
-        <div class="card shadow-sm">
-            <div class="card-header">
-                <h6 class="mb-0">{{ __('User Information') }}</h6>
-            </div>
-            <div class="card-body">
-                <div class="mb-3">
-                    <label class="form-label text-muted small">{{ __('Name') }}</label>
-                    <div class="fw-bold">{{ $transaction->user?->name }}</div>
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h6 class="mb-0">{{ __('User / Owner Information') }}</h6>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label text-muted small">{{ __('Email') }}</label>
-                    <div>{{ $transaction->user?->email }}</div>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label text-muted small">{{ __('Phone') }}</label>
-                    <div>{{ $transaction->user?->phone }}</div>
-                </div>
-                <div>
-                    <label class="form-label text-muted small">{{ __('Current Balance') }}</label>
-                    <div class="fs-5 fw-bold text-success">{{ number_format($transaction->user?->balance ?? 0, 2) }}</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">{{ __('Name') }}</label>
+                        <div class="fw-bold">
+                            @if($transaction->user)
+                                {{ $transaction->user->name }}
+                            @elseif($transaction->transactionable)
+                                {{ $transaction->transactionable->full_name ?? $transaction->transactionable->name ?? __('N/A') }}
+                            @else
+                                {{ __('N/A') }}
+                            @endif
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">{{ __('Email') }}</label>
+                        <div>
+                            @if($transaction->user)
+                                {{ $transaction->user->email }}
+                            @elseif($transaction->transactionable)
+                                {{ $transaction->transactionable->email ?? __('N/A') }}
+                            @else
+                                {{ __('N/A') }}
+                            @endif
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">{{ __('Phone') }}</label>
+                        <div>
+                            @if($transaction->user)
+                                {{ $transaction->user->phone }}
+                            @elseif($transaction->transactionable)
+                                {{ $transaction->transactionable->mobile_number ?? $transaction->transactionable->phone ?? __('N/A') }}
+                            @else
+                                {{ __('N/A') }}
+                            @endif
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label text-muted small">{{ __('Current Balance') }}</label>
+                        <div class="fs-5 fw-bold text-success">
+                            @if($transaction->user)
+                                {{ number_format($transaction->user->balance ?? 0, 2) }}
+                            @elseif($transaction->transactionable)
+                                {{ number_format($transaction->transactionable->wallet?->balance ?? 0, 2) }}
+                            @else
+                                0.00
+                            @endif
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
 </div>
 @endsection

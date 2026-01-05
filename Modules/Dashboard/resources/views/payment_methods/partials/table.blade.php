@@ -45,7 +45,7 @@
                         @endif
                     </td>
                     <td>
-                        {!! toggleBooleanView($i, route('dashboard.model.toggle', ['model' => 'PaymentMethod', 'id' => $i->id, 'field' => 'is_active']), 'is_active', 1) !!}
+                        {!! toggleBooleanView($i, route('dashboard.model.toggle', ['model' => 'PaymentMethod', 'id' => $i->id, 'field' => 'is_active', 'module' => 'Dashboard']), 'is_active', 1) !!}
                     </td>
                     <td>{{ $i->created_at->format('Y-m-d H:i') }}</td>
                     <td class="text-center">

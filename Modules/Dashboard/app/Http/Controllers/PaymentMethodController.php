@@ -79,10 +79,14 @@ class PaymentMethodController extends Controller
 
         noty()->success($message);
 
+        if ($request->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => $message,
+                'redirect' => route('dashboard.payment_methods.index')
+            ]);
+        }
+
         return redirect()->route('dashboard.payment_methods.index');
-        // return response()->json([
-        //     'ok' => true,
-        //     'message' => $message
-        // ]);
     }
 }
