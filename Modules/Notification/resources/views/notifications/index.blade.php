@@ -37,6 +37,20 @@
                         $targetId = $payloadData['auction_id']
                             ?? ($data['auction_id'] ?? ($payloadData['order_id'] ?? ($data['order_id'] ?? ($payloadData['id'] ?? ($data['id'] ?? null)))));
 
+                        $typeLabel = match ($type) {
+                            'new_store' => __('New Store'),
+                            'new_organization' => __('New Organization'),
+                            'new_supplier' => __('New Supplier'),
+                            'new_order' => __('New Order'),
+                            'cancel_order' => __('Cancel Order'),
+                            'report_order' => __('Reported Order'),
+                            'new_auction' => __('New Auction'),
+                            'auction_status_changed' => __('Auction Status Changed'),
+                            'payment_confirmed' => __('Payment Confirmed'),
+                            'push_notification' => __('Push Notification'),
+                            default => __($type),
+                        };
+
                         $url = '#';
                         if ($targetId) {
                             switch ($type) {
@@ -73,7 +87,7 @@
                             }
                         }
                     @endphp
-                    <div class="notification-item {{ $isUnread ? 'unread' : 'read' }} p-3 mb-3 rounded-3 border bg-white" data-id="{{ $notification->id }}">
+                    <div class="notification-item {{ $isUnread ? 'unread' : 'read' }} p-3 mb-3 rounded-3 border bg-white" data-id="{{ $notification->id }}" data-mark-url="{{ route('dashboard.notifications.mark-read', $notification->id) }}">
                         <div class="d-flex align-items-start">
                             @if($isUnread)
                                 <span class="notif-dot bg-primary rounded-circle me-2" style="width: 8px; height: 8px; margin-top: 8px;"></span>
@@ -81,10 +95,10 @@
                             <div class="flex-grow-1">
                                 <div class="d-flex justify-content-between align-items-start">
                                     <div class="flex-grow-1 position-relative">
-                                        <a href="{{ $url }}" class="text-decoration-none text-reset stretched-link">
+                                        <a href="{{ $url }}" class="text-decoration-none text-reset stretched-link js-open-notification" data-id="{{ $notification->id }}" data-url="{{ $url }}">
                                             <div class="d-flex align-items-center gap-2 mb-2">
                                                 <span class="badge bg-{{ $isUnread ? 'primary' : 'secondary' }}">
-                                                    {{ $data['type'] ?? 'general' }}
+                                                    {{ $typeLabel }}
                                                 </span>
                                                 <small class="text-muted">
                                                     <i class="bi bi-clock me-1"></i>
@@ -170,12 +184,33 @@
         } catch (error) { console.error('Error:', error); }
     });
 
+    document.querySelectorAll('.js-open-notification').forEach(link => {
+        link.addEventListener('click', async function(e) {
+            const parent = this.closest('.notification-item');
+            const markUrl = parent?.dataset.markUrl;
+            const targetUrl = this.dataset.url || this.getAttribute('href') || '#';
+            if (markUrl) {
+                try {
+                    await fetch(markUrl, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' } });
+                    parent?.classList.remove('unread');
+                    const dot = parent?.querySelector('.notif-dot');
+                    if (dot) dot.remove();
+                } catch (error) { /* noop */ }
+            }
+            // Proceed to target page
+            if (targetUrl && targetUrl !== '#') {
+                e.preventDefault();
+                window.location.href = targetUrl;
+            }
+        });
+    });
+
     document.querySelectorAll('.js-mark-read').forEach(btn => {
         btn.addEventListener('click', async function(e) {
             e.preventDefault();
             const id = this.dataset.id;
             try {
-                const response = await fetch(`/dashboard/notifications/${id}/mark-read`, {
+                const response = await fetch(`{{ route('dashboard.notifications.mark-read', ':id') }}`.replace(':id', id), {
                     method: 'POST',
                     headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' }
                 });
@@ -190,7 +225,7 @@
             if (!confirm('@lang("Delete this notification?")')) return;
             const id = this.dataset.id;
             try {
-                const response = await fetch(`/dashboard/notifications/${id}`, {
+                const response = await fetch(`{{ route('dashboard.notifications.destroy', ':id') }}`.replace(':id', id), {
                     method: 'DELETE',
                     headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' }
                 });

@@ -396,7 +396,7 @@
                         </li>
                         @endrouteExists
                         @endcanViewResource
-                        @routeExists('dashboard.contact')
+                        {{-- @routeExists('dashboard.contact')
                         <li class="nav-item">
                             <a href="{{ route('dashboard.contact') }}" class="nav-link text-white {{ request()->routeIs('dashboard.contact') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
                                 <i class="bi bi-envelope"></i>
@@ -404,13 +404,13 @@
                                 <span class="badge bg-danger rounded-pill">3</span>
                             </a>
                         </li>
-                        @endrouteExists
+                        @endrouteExists --}}
                         @routeExists('dashboard.notifications')
                         <li class="nav-item">
                             <a href="{{ route('dashboard.notifications') }}" class="nav-link text-white {{ request()->routeIs('dashboard.notifications') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
                                 <i class="bi bi-bell"></i>
                                 <span class="me-2">@lang('Notifications')</span>
-                                <span class="badge bg-warning rounded-pill">5</span>
+                                {{-- <span class="badge bg-warning rounded-pill">5</span> --}}
                             </a>
                         </li>
                         @endrouteExists
