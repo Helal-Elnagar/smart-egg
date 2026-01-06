@@ -16,14 +16,14 @@ class StoreRequest extends BasicAdminRequest
                 'unique:suppliers,email',
             ],
 
-     'phone' => [
-    'required',
-    'regex:/^5[0-9]{8}$/',
-    'unique:suppliers,phone',
-],
+            'phone' => [
+                'required',
+                'regex:/^0?5[0-9]{8}$/',
+                'unique:suppliers,phone',
+            ],
 
 
-            'password' => ['required', 'string', 'min:6'],
+            'password' => ['required', 'string', 'min:8'],
 
             'account_type' => ['required', 'string', 'in:farm,factory,supplier'],
 
@@ -82,7 +82,7 @@ class StoreRequest extends BasicAdminRequest
             // ---------------------------------------------
             'region_id' => ['required', 'integer', 'exists:regions,id'],
             'city_id' => ['required', 'integer', 'exists:cities,id'],
-            'district_id' => ['required', 'integer', 'exists:districts,id'],
+            'district_id' => ['nullable', 'integer', 'exists:districts,id'],
             'map_location' => ['required', 'string', 'max:1000'],
 
             // ---------------------------------------------
@@ -104,7 +104,7 @@ class StoreRequest extends BasicAdminRequest
             // ---------------------------------------------
             // STATUS
             // ---------------------------------------------
-            'is_active' => ['required', 'boolean'],
+            'is_active' => ['nullable', 'boolean'],
         ];
     }
 
@@ -122,7 +122,7 @@ class StoreRequest extends BasicAdminRequest
             'iban.regex' => 'رقم الآيبان يجب أن يبدأ بـ SA ويكون مكوناً من 24 حرفاً',
             'commercial_expiry_date.after' => 'تاريخ انتهاء السجل التجاري يجب أن يكون بعد تاريخ الإصدار',
             'municipality_expiry_date.after' => 'تاريخ انتهاء البلدية يجب أن يكون بعد تاريخ الإصدار',
-            'password.min' => 'يجب ألا تقل كلمة المرور عن 6 أحرف',
+            'password.min' => 'يجب ألا تقل كلمة المرور عن 8 أحرف',
         ];
     }
 

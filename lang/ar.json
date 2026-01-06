@@ -1094,5 +1094,6 @@
       "insurance": "تأمين"
     }
   },
-  "Profile updated successfully": "تم تحديث بيانات الملف الشخصي بنجاح"
+  "Profile updated successfully": "تم تحديث بيانات الملف الشخصي بنجاح",
+  "All notifications deleted successfully": "تم حذف جميع الإشعارات بنجاح"
 }

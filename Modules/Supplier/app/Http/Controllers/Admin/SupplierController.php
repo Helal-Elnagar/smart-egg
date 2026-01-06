@@ -50,6 +50,13 @@ class SupplierController extends Controller
     {
         $data = $request->validated();
 
+        $digits = preg_replace('/\D+/', '', $data['phone'] ?? '');
+        if (preg_match('/^5\d{8}$/', $digits)) {
+            $data['phone'] = '0'.$digits;
+        } elseif (preg_match('/^0?5\d{8}$/', $digits)) {
+            $data['phone'] = $digits[0] === '0' ? $digits : ('0'.$digits);
+        }
+
         foreach ([
             'logo',
             'commercial_document',
@@ -78,6 +85,13 @@ class SupplierController extends Controller
         $originalIsActive = (bool) $supplier->is_active;
         $originalReviewStatus = (string) $supplier->review_status;
         $data = $request->validated();
+
+        $digits = preg_replace('/\D+/', '', $data['phone'] ?? '');
+        if (preg_match('/^5\d{8}$/', $digits)) {
+            $data['phone'] = '0'.$digits;
+        } elseif (preg_match('/^0?5\d{8}$/', $digits)) {
+            $data['phone'] = $digits[0] === '0' ? $digits : ('0'.$digits);
+        }
 
         foreach ([
             'logo',

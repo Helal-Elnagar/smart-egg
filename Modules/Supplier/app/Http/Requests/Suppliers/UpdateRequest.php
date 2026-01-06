@@ -12,13 +12,13 @@ class UpdateRequest extends BasicAdminRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('suppliers', 'email')->ignore($this->route('supplier'))],
-'phone' => [
-    'required',
-    'string',
-    'regex:/^5[0-9]{8}$/', 
-    Rule::unique('suppliers', 'phone')->ignore($this->route('supplier')),
-],
-            'password' => ['nullable', 'string', 'min:6'],
+            'phone' => [
+                'required',
+                'string',
+                'regex:/^0?5[0-9]{8}$/',
+                Rule::unique('suppliers', 'phone')->ignore($this->route('supplier')),
+            ],
+            'password' => ['nullable', 'string', 'min:8'],
             'account_type' => ['required', 'string', 'in:farm,factory,supplier'],
             'product_types' => ['nullable', 'array'],
             'product_types.*' => ['string', 'in:poultry_meat,eggs,organic'],
