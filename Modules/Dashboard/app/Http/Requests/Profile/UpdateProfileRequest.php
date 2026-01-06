@@ -16,7 +16,7 @@ class UpdateProfileRequest extends BasicAdminRequest
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('admins', 'email')->ignore($adminId)],
             'phone' => ['required', 'string', 'max:20', Rule::unique('admins', 'phone')->ignore($adminId)],
             'country_code' => ['nullable', 'string', 'max:6'],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'password' => ['nullable', 'string', 'min:6', 'confirmed'],
         ];
     }
 }

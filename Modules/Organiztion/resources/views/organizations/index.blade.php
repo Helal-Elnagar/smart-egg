@@ -45,7 +45,7 @@
             'options' => [
                 '' => __('All'),
                 'pending' => __('Pending Review'),
-                'reviewed' => __('Reviewed'),
+                {{-- 'reviewed' => __('Reviewed'), --}}
                 'approved' => __('Approved'),
                 'rejected' => __('Rejected'),
             ]

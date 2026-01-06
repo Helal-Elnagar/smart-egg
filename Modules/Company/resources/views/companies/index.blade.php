@@ -30,7 +30,13 @@
         'type' => [
             'type' => 'select',
             'label' => __('Type'),
-            'options' => array_merge(['' => __('All')], array_combine(\Modules\Company\App\Models\Company::types(), \Modules\Company\App\Models\Company::types()))
+            'options' => array_merge(
+                ['' => __('All')],
+                array_combine(
+                    \Modules\Company\App\Models\Company::types(),
+                    array_map(function ($t) { return __('company.types.' . $t); }, \Modules\Company\App\Models\Company::types())
+                )
+            )
         ],
         'is_active' => [
             'type' => 'select',
@@ -46,4 +52,3 @@
     @include('company::companies.partials.table', ['companies' => $companies])
 </x-dashboard::data-table>
 @endsection
-

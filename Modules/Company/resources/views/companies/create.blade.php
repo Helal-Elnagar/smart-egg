@@ -21,18 +21,24 @@
                         <label class="form-label">{{ __('Name') }}</label>
                         <input type="text" name="name" class="form-control" value="{{ old('name') }}" placeholder="{{ __('Name') }}" required>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label">{{ __('Type') }}</label>
-                        <select name="type" class="form-select" required>
-                            <option value="">{{ __('Select') }}</option>
-                            @foreach($types as $t)
-                                <option value="{{ $t }}" {{ old('type') === $t ? 'selected' : '' }}>{{ ucfirst($t) }}</option>
-                            @endforeach
-                        </select>
-                    </div>
+                  <div class="col-md-6">
+    <label class="form-label">{{ __('Type') }}</label>
+    <select name="type" class="form-select" required>
+        <option value="">{{ __('Select') }}</option>
+        @foreach($types as $t)
+            <option value="{{ $t }}" {{ old('type') === $t ? 'selected' : '' }}>
+                {{ __('company.types.' . $t) }}
+            </option>
+        @endforeach
+    </select>
+</div>
+
                     <div class="col-md-6">
                         <label class="form-label">{{ __('Fees') }}</label>
-                        <input type="number" step="0.01" min="0" name="fees" class="form-control" value="{{ old('fees', 0) }}" placeholder="{{ __('Fees') }}">
+                        <input type="number" step="0.01" min="0" name="fees" class="form-control" value="{{ old('fees', 0) }}" placeholder="{{ __('Fees') }}" required>
+                        @error('fees')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
 
 

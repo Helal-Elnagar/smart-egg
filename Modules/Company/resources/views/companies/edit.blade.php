@@ -27,7 +27,7 @@
                         <select name="type" class="form-select" required>
                             <option value="">{{ __('Select') }}</option>
                             @foreach($types as $t)
-                                <option value="{{ $t }}" {{ old('type', $company->type) === $t ? 'selected' : '' }}>{{ ucfirst($t) }}</option>
+                                <option value="{{ $t }}" {{ old('type', $company->type) === $t ? 'selected' : '' }}>{{ __('company.types.' . $t) }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -57,4 +57,3 @@
         </div>
     </div>
 @endsection
-

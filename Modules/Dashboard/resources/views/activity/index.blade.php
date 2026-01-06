@@ -28,9 +28,9 @@
             'label' => __('Event'),
             'options' => [
                 '' => __('All'),
-                'created' => 'created',
-                'updated' => 'updated',
-                'deleted' => 'deleted',
+                'created' => __('created'),
+                'updated' => __('updated'),
+                'deleted' => __('deleted'),
             ]
         ]
     ]"
@@ -38,4 +38,3 @@
     @include('dashboard::activity.partials.table', ['items' => $items])
 </x-dashboard::data-table>
 @endsection
-

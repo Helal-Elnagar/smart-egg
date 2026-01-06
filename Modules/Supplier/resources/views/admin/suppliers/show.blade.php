@@ -81,7 +81,7 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label text-muted">{{ __('Account Type') }}</label>
-                        <div class="fw-semibold text-capitalize">{{ $supplier->account_type }}</div>
+                        <div class="fw-semibold text-capitalize">{{ __($supplier->account_type) }}</div>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label text-muted">{{ __('Review Status') }}</label>
@@ -93,7 +93,7 @@
                     </div>
                     <div class="col-md-12">
                         <label class="form-label text-muted">{{ __('Product Types') }}</label>
-                        <div class="fw-semibold">{{ implode(', ', (array) ($supplier->product_types ?? [])) }}</div>
+                        <div class="fw-semibold">{{ implode(', ', array_map(fn($type) => __($type), (array) ($supplier->product_types ?? []))) }}</div>
                     </div>
                 </div>
             </div>

@@ -20,11 +20,11 @@ class StoreRequest extends BasicRequest
         if (Auth::check()) {
             $rules['name'] = 'nullable|string|max:255';
             $rules['email'] = 'nullable|email|max:255';
-            $rules['phone'] = 'nullable|string|max:20';
+            $rules['phone'] = ['nullable', 'string', 'regex:/^\d{9,15}$/'];
         } else {
             $rules['name'] = 'required|string|min:2|max:255';
             $rules['email'] = 'required|email|max:255';
-            $rules['phone'] = 'required|string|regex:/^([0-9\s\-\+\(\)]*)$/|min:9';
+            $rules['phone'] = ['required', 'string', 'regex:/^\d{9,15}$/'];
         }
 
         return $rules;

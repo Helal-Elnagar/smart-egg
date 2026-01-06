@@ -61,5 +61,11 @@
     "Fresh": "طازج",
     "Frozen": "مجمّد",
     "Marinated": "متبّل",
-    "Feed Bag": "كيس علف"
+    "Feed Bag": "كيس علف",
+    "company.types.shipping": "شحن",
+    "company.types.finance": "تمويل",
+    "company.types.insurance": "تأمين",
+    "Deleted Successfully": "تم الحذف بنجاح",
+    "No Items Selected": "لم يتم تحديد أي عناصر",
+    "Delete Failed": "فشل الحذف"
 }

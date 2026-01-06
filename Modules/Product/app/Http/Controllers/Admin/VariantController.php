@@ -4,6 +4,7 @@ namespace Modules\Product\App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Modules\Product\Models\Product;
 use Modules\Product\Models\ProductVariant;
 use Modules\Product\Models\Variant;
@@ -53,46 +54,51 @@ class VariantController extends Controller
 
         $validated = $request->validate($rules);
 
-        // Check uniqueness: Product cannot have same variant twice
-        if ($product->variants()->whereNull('supplier_id')->where('variant_id', $validated['variant_id'])->exists()) {
-            return response()->json(['errors' => ['variant_id' => [__('This variant already exists for this product.')]]], 422);
-        }
+        return DB::transaction(function () use ($request, $product, $validated) {
+            // Lock the product to serialize variant additions
+            $lockedProduct = Product::where('id', $product->id)->lockForUpdate()->firstOrFail();
 
-        // Calculation
-        $totalPrice = 0;
-        if ($product->product_type === 'egg') {
-            $totalPrice = $validated['price']; // Price is per carton
-        } elseif ($product->product_type === 'meat') {
-            $totalPrice = $validated['price']; // Price is Total
-        } elseif ($product->product_type === 'organics') {
-            $totalPrice = $validated['price']; // Price is Total
-        }
+            // Check uniqueness: Product cannot have same variant twice
+            if ($lockedProduct->variants()->whereNull('supplier_id')->where('variant_id', $validated['variant_id'])->exists()) {
+                return response()->json(['errors' => ['variant_id' => [__('This variant already exists for this product.')]]], 422);
+            }
 
-        $product->variants()->create([
-            'variant_id' => $validated['variant_id'],
-            'weight' => $validated['weight'] ?? null,
-            'units_per_package' => $validated['units_per_package'] ?? null,
-            'items_per_unit' => $validated['items_per_unit'] ?? null,
-            'price' => $validated['price'],
-            'total_price' => $totalPrice,
-            'is_active' => $request->boolean('is_active', true),
-            'is_available' => $request->boolean('is_available', true),
-        ]);
+            // Calculation
+            $totalPrice = 0;
+            if ($lockedProduct->product_type === 'egg') {
+                $totalPrice = $validated['price']; // Price is per carton
+            } elseif ($lockedProduct->product_type === 'meat') {
+                $totalPrice = $validated['price']; // Price is Total
+            } elseif ($lockedProduct->product_type === 'organics') {
+                $totalPrice = $validated['price']; // Price is Total
+            }
 
-        // Re-fetch used IDs after creation
-        $usedVariantIds = $product->variants()->whereNull('supplier_id')->pluck('variant_id');
+            $lockedProduct->variants()->create([
+                'variant_id' => $validated['variant_id'],
+                'weight' => $validated['weight'] ?? null,
+                'units_per_package' => $validated['units_per_package'] ?? null,
+                'items_per_unit' => $validated['items_per_unit'] ?? null,
+                'price' => $validated['price'],
+                'total_price' => $totalPrice,
+                'is_active' => $request->boolean('is_active', true),
+                'is_available' => $request->boolean('is_available', true),
+            ]);
 
-        return response()->json([
-            'message' => __('Variant added successfully'),
-            'html' => view('product::products.partials.variants-list', [
-                'product' => $product,
-                'variants' => $product->variants()->whereNull('supplier_id')->with('variant')->latest()->get(),
-                'availableVariants' => Variant::where('type', $product->product_type)
-                    ->where('is_active', true)
-                    ->whereNotIn('id', $usedVariantIds)
-                    ->get(),
-            ])->render(),
-        ]);
+            // Re-fetch used IDs after creation
+            $usedVariantIds = $lockedProduct->variants()->whereNull('supplier_id')->pluck('variant_id');
+
+            return response()->json([
+                'message' => __('Variant added successfully'),
+                'html' => view('product::products.partials.variants-list', [
+                    'product' => $lockedProduct,
+                    'variants' => $lockedProduct->variants()->whereNull('supplier_id')->with('variant')->latest()->get(),
+                    'availableVariants' => Variant::where('type', $lockedProduct->product_type)
+                        ->where('is_active', true)
+                        ->whereNotIn('id', $usedVariantIds)
+                        ->get(),
+                ])->render(),
+            ]);
+        });
     }
 
     /**

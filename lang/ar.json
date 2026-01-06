@@ -113,6 +113,9 @@
   "Auction marked as received": "تم تأكيد استلام المزاد",
   "Daily Limit Exceeded": "تعديت الحد الأقصي اليومي",
   "System": "النظام",
+  "system": "النظام",
+  "Event": "الحدث",
+  "Admin": "المدير",
   "Logs": "السجلات",
   "Activity Log": "سجل النشاطات",
   "Error Log": "سجل الأخطاء",
@@ -280,6 +283,7 @@
   "Role": "الدور",
   "Permission": "الصلاحية",
   "Permissions": "الصلاحيات",
+  "This role is linked to an admin and cannot be deleted": "هذا الدور مرتبط بمدير ولا يمكن حذفه",
   "Type": "النوع",
   "Category": "الفئة",
   "Tag": "الوسم",
@@ -465,7 +469,6 @@
   "Total Due": "الإجمالي المستحق",
   "SAR": "ر.س",
   "Bank": "بنك",
-
   "supplier": "المورد",
   "shipping_company": "شركة الشحن",
   "insurance_company": "شركة التأمين",
@@ -473,7 +476,6 @@
   "customer_service": "خدمة العملاء",
   "services": "الخدمات",
   "Your account has been suspended by the administration.": "تم تعليق حسابك من قبل الادارة",
-
   "Dashboard Settings": "إعدادات لوحة التحكم",
   "Contact Information": "معلومات الاتصال",
   "Logos & Images": "الشعارات والصور",
@@ -1074,5 +1076,23 @@
   "Invalid Status Transition": "انتقال حالة غير صالح",
   "Payment confirmed": "تم تأكيد الدفع",
   "Auction cancelled successfully": "تم إلغاء المزاد بنجاح",
-  "Ratings submitted successfully": "تم إرسال التقييمات بنجاح"
+  "Ratings submitted successfully": "تم إرسال التقييمات بنجاح",
+  "Variant updated successfully": "تم تحديث المتغير بنجاح",
+  "Variant deleted successfully": "تم حذف المتغير بنجاح",
+  "Variant added successfully": "تم إضافة المتغير بنجاح",
+  "Description is required": "وصف المنتج مطلوب",
+  "Prices updated successfully for :count items": "تم تحديث الأسعار بنجاح لـ :count عنصر",
+  "Supplier Rejected": "مورد مرفوض",
+  "Supplier Approved": "مورد موافق",
+  "Organization updated successfully": "تم تحديث بيانات المؤسسة بنجاح",
+  "Organization added successfully.": "تم إضافة بيانات المؤسسة بنجاح.",
+  "Supplier updated successfully": "تم تحديث بيانات المورد بنجاح",
+  "company": {
+    "types": {
+      "shipping": "شحن",
+      "finance": "تمويل",
+      "insurance": "تأمين"
+    }
+  },
+  "Profile updated successfully": "تم تحديث بيانات الملف الشخصي بنجاح"
 }

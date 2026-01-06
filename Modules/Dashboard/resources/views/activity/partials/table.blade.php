@@ -33,18 +33,18 @@
     @forelse($items as $a)
       <tr>
         <td>{{ $a->id }}</td>
-        <td>{{ $a->log_name }}</td>
+        <td>{{ __($a->log_name) }}</td>
         <td><span class="badge bg-info text-dark">{{ __("{$a->event}") }}</span></td>
         <td>{{ $a->description }}</td>
         <td>
-          {{ class_basename($a->subject_type) }}
+          {{ __(class_basename($a->subject_type)) }}
           @if($a->subject_id)
             #{{ $a->subject_id }}
           @endif
         </td>
         <td>
           @if($a->causer)
-            {{ class_basename($a->causer_type) }} #{{ $a->causer_id }}
+            {{ __(class_basename($a->causer_type)) }} #{{ $a->causer_id }}
             @if(method_exists($a->causer, 'getAttribute'))
               - {{ $a->causer->getAttribute('name') ?? $a->causer->getAttribute('email') ?? '' }}
             @endif
@@ -64,4 +64,3 @@
 </div>
 
 <x-dashboard::pagination :items="$items" />
-

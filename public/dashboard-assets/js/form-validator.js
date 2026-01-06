@@ -19,7 +19,7 @@
     $.validator.addMethod('saudiVAT', function(value){ if(!value) return true; return /^3[0-9]{14}$/.test(value); }, 'الرقم الضريبي يجب أن يكون 15 رقماً ويبدأ بـ 3');
     $.validator.addMethod('baladiyaLicense', function(value){ if(!value) return true; return /^[0-9]{8,12}$/.test(value); }, 'رقم رخصة البلدية بين 8 و 12 رقماً');
     $.validator.addMethod('accountNumber', function(value){ if(!value) return true; return /^[0-9]{8,20}$/.test(value); }, 'رقم الحساب بين 8 و 20 رقماً');
-    $.validator.addMethod('saudiIBAN', function(value){ if(!value) return true; return /^SA[0-9]{22}$/.test(value); }, 'رقم الآيبان يجب أن يبدأ بـ SA وبطول 24 حرفاً');
+    $.validator.addMethod('saudiIBAN', function(value){ if(!value) return true; return /^SA[0-9]{22}$/i.test(value); }, 'رقم الآيبان يجب أن يبدأ بـ SA وبطول 24 حرفاً');
     $.validator.addMethod('afterField', function(value, element, selector){ var other = $(selector).val(); if(!value || !other) return true; return new Date(value) > new Date(other); }, 'التاريخ يجب أن يكون بعد التاريخ السابق');
     $.validator.addMethod('inList', function(value, element, list){ if(!value) return true; var arr = Array.isArray(list) ? list : (''+list).split(',').map(function(v){ return v.trim(); }); if(Array.isArray(value)){ return value.every(function(v){ return arr.includes(v); }); } return arr.includes(value); }, 'اختيار غير صالح');
     $.validator.addMethod('filesize', function(value, element, maxBytes){ if(element.files && element.files.length > 0){ return element.files[0].size <= maxBytes; } return true; }, function(params){ var mb = Math.round(parseInt(params,10)/(1024*1024)); return 'يجب أن يكون حجم الملف أقل من '+mb+' ميغابايت'; });

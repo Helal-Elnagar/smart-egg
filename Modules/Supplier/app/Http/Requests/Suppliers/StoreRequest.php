@@ -16,94 +16,95 @@ class StoreRequest extends BasicAdminRequest
                 'unique:suppliers,email',
             ],
 
-            'phone' => [
-                'required', 'string',
-                'regex:/^0?5[0-9]{8}$/',
-                'unique:suppliers,phone',
-            ],
+     'phone' => [
+    'required',
+    'regex:/^5[0-9]{8}$/',
+    'unique:suppliers,phone',
+],
 
-            'password' => ['required', 'string', 'min:8'],
+
+            'password' => ['required', 'string', 'min:6'],
 
             'account_type' => ['required', 'string', 'in:farm,factory,supplier'],
 
-            'product_types' => ['nullable', 'array'],
+            'product_types' => ['required', 'array'],
             'product_types.*' => ['string', 'in:poultry_meat,eggs,organic'],
 
-            'logo' => ['nullable', 'image', 'max:4096'],
+            'logo' => ['required', 'image', 'max:4096'],
 
             // ---------------------------------------------
             // COMMERCIAL REGISTRATION (CR)
             // ---------------------------------------------
             'commercial_registration_number' => [
-                'nullable', 'string',
+                'required', 'string',
                 'regex:/^[0-9]{10}$/',   // Saudi CR = 10 digits
             ],
 
-            'commercial_issue_date' => ['nullable', 'date'],
+            'commercial_issue_date' => ['required', 'date'],
             'commercial_expiry_date' => [
-                'nullable', 'date', 'after:commercial_issue_date',
+                'required', 'date', 'after:commercial_issue_date',
             ],
 
-            'commercial_document' => ['nullable', 'image', 'max:8192'],
+            'commercial_document' => ['required', 'image', 'max:8192'],
 
             // ---------------------------------------------
             // TAX CERTIFICATE
             // ---------------------------------------------
             'tax_number' => [
-                'nullable', 'string',
+                'required', 'string',
                 'regex:/^[3][0-9]{14}$/',  // Saudi VAT number = starts with 3 + 14 digits (15 total)
             ],
 
-            'tax_certificate_image' => ['nullable', 'image', 'max:8192'],
+            'tax_certificate_image' => ['required', 'image', 'max:8192'],
 
             // ---------------------------------------------
             // MUNICIPALITY LICENSE
             // ---------------------------------------------
             'municipality_license_number' => [
-                'nullable', 'string',
+                'required', 'string',
                 'regex:/^[0-9]{8,12}$/',  // typical Baladiya license numbers
             ],
 
-            'municipality_issue_date' => ['nullable', 'date'],
+            'municipality_issue_date' => ['required', 'date'],
             'municipality_expiry_date' => [
-                'nullable', 'date', 'after:municipality_issue_date',
+                'required', 'date', 'after:municipality_issue_date',
             ],
 
-            'municipality_license_image' => ['nullable', 'image', 'max:8192'],
+            'municipality_license_image' => ['required', 'image', 'max:8192'],
 
             // ---------------------------------------------
             // PHONE OWNERSHIP PROOF
             // ---------------------------------------------
-            'phone_ownership_image' => ['nullable', 'image', 'max:8192'],
+            'phone_ownership_image' => ['required', 'image', 'max:8192'],
 
             // ---------------------------------------------
             // LOCATION
             // ---------------------------------------------
-            'region_id' => ['nullable', 'integer', 'exists:regions,id'],
-            'city_id' => ['nullable', 'integer', 'exists:cities,id'],
-            'district_id' => ['nullable', 'integer', 'exists:districts,id'],
-            'map_location' => ['nullable', 'string', 'max:1000'],
+            'region_id' => ['required', 'integer', 'exists:regions,id'],
+            'city_id' => ['required', 'integer', 'exists:cities,id'],
+            'district_id' => ['required', 'integer', 'exists:districts,id'],
+            'map_location' => ['required', 'string', 'max:1000'],
 
             // ---------------------------------------------
             // BANK INFORMATION
             // ---------------------------------------------
-            'bank_name' => ['nullable', 'string', 'max:255'],
-            'beneficiary_name' => ['nullable', 'string', 'max:255'],
+            'bank_name' => ['required', 'string', 'max:255'],
+            'beneficiary_name' => ['required', 'string', 'max:255'],
 
             'account_number' => [
-                'nullable', 'string',
+                'required', 'string',
                 'regex:/^[0-9]{8,20}$/', // Saudi account numbers vary by bank
             ],
 
             'iban' => [
-                'nullable', 'string',
+                'required', 'string',
                 'regex:/^SA[0-9]{22}$/', // SA + 22 digits = 24 chars total
             ],
 
             // ---------------------------------------------
             // STATUS
             // ---------------------------------------------
-            'is_active' => ['nullable', 'boolean'],
+            'is_active' => ['required', 'boolean'],
         ];
     }
 
@@ -121,7 +122,7 @@ class StoreRequest extends BasicAdminRequest
             'iban.regex' => 'رقم الآيبان يجب أن يبدأ بـ SA ويكون مكوناً من 24 حرفاً',
             'commercial_expiry_date.after' => 'تاريخ انتهاء السجل التجاري يجب أن يكون بعد تاريخ الإصدار',
             'municipality_expiry_date.after' => 'تاريخ انتهاء البلدية يجب أن يكون بعد تاريخ الإصدار',
-            'password.min' => 'يجب ألا تقل كلمة المرور عن 8 أحرف',
+            'password.min' => 'يجب ألا تقل كلمة المرور عن 6 أحرف',
         ];
     }
 

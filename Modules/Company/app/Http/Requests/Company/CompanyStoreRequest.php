@@ -18,7 +18,7 @@ class CompanyStoreRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'type' => ['required', 'string', Rule::in(Company::types())],
-            'fees' => ['nullable', 'numeric', 'min:0'],
+            'fees' => ['required', 'numeric', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
             'company_logo' => 'nullable|image',
 

@@ -73,18 +73,11 @@ class AdminController extends Controller
 
     public function destroy($id)
     {
-        Admin::findOrFail($id)->delete();
-        noty()->success('تم حذف المدير بنجاح');
-
-        return to_route('dashboard.admins.index');
+        return $this->handleDelete($id, Admin::class);
     }
 
     public function bulkDestroy(Request $request)
     {
-        $ids = $request->input('ids', []);
-        Admin::whereIn('id', (array) $ids)->delete();
-        noty()->success('تم حذف المديرين المحددين بنجاح');
-
-        return to_route('dashboard.admins.index');
+        return $this->handleBulkDelete($request, Admin::class);
     }
 }

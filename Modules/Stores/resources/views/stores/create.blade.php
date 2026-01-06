@@ -36,7 +36,7 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">{{ __('Password') }}</label>
-                    <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" autocomplete="new-password" required data-rules="required|minLength:8">
+                    <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" autocomplete="new-password" required data-rules="required|minLength:6">
                     <div class="invalid-feedback">@error('password'){{ $message }}@enderror</div>
                 </div>
 

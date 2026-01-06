@@ -39,7 +39,7 @@
         <td><input type="checkbox" class="row-select" value="{{ $c->id }}" /></td>
         <td>{{ $c->id }}</td>
         <td>{{ $c->name }}</td>
-        <td>{{ $c->type }}</td>
+        <td>{{ __('company.types.' . $c->type) }}</td>
         <td>{{ number_format($c->fees, 2) }}</td>
          <td>
                         {!! toggleBooleanView($c, route('dashboard.model.toggle', ['model' => 'Company', 'id' => $c->id, 'field' => 'is_active', 'module' => 'Company']), 'is_active', 1) !!}
@@ -65,4 +65,3 @@
   </div>
 
 <x-dashboard::pagination :items="$companies" />
-

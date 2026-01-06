@@ -1,4 +1,4 @@
-﻿@php
+@php
   // expects $admins (LengthAwarePaginator)
   $headers = [
     ['label' => '', 'key' => 'select', 'sortable' => false],
@@ -43,7 +43,7 @@
         <td>{{ $u->phone }}</td>
         <td>{{ $u->email }}</td>
         <td>
-          <span class="badge {{ $u->is_active ? 'bg-success' : 'bg-danger' }}">{{ $u->is_active ? 'نشط' : 'غير نشط' }}</span>
+          {!! toggleBooleanView($u, route('dashboard.model.toggle', ['model' => 'Admin', 'id' => $u->id, 'field' => 'is_active', 'module' => 'Admin']), 'is_active', 1) !!}
         </td>
         <td class="text-center">
           <div class="btn-group" role="group">

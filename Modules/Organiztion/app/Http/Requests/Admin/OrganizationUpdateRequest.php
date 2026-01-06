@@ -20,7 +20,7 @@ class OrganizationUpdateRequest extends FormRequest
             'full_name' => ['sometimes', 'string', 'max:255'],
             'mobile_number' => ['sometimes', 'string', 'max:30', 'unique:organizations,mobile_number,'.$id],
             'email' => ['sometimes', 'email', 'unique:organizations,email,'.$id],
-            'password' => ['nullable', 'string', 'min:8'],
+            'password' => ['nullable', 'string', 'min:6'],
             'establishment_name' => ['sometimes', 'string', 'max:255'],
             'establishment_logo' => ['sometimes', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'commercial_registration_number' => ['nullable', 'string', 'max:255'],

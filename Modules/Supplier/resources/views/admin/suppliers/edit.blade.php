@@ -248,10 +248,13 @@ $(function(){
         setRegionByCity($(this).val());
     });
 
-    $.validator.addMethod('saudiMobile', function(value){
-        if(!value) return true;
-        return /^05[0-9]{8}$/.test(value);
-    }, '{{ __('Phone must be 10 digits starting with 05') }}');
+    
+
+   // مثال على تعديل rule
+$.validator.addMethod("saudiMobile", function(value, element) {
+    return this.optional(element) || /^5[0-9]{8}$/.test(value); 
+}, "رقم الجوال يجب أن يكون رقم سعودي صحيح (5XXXXXXXX)");
+
     $.validator.addMethod('saudiCR', function(value){
         if(!value) return true;
         return /^[0-9]{10}$/.test(value);
@@ -279,7 +282,25 @@ $(function(){
     }, '{{ __('Date must be after previous date') }}');
 
     const $form = $('#supplier_form');
-    const validator = $form.data('validator') || $form.validate();
+    const validator = $form.data('validator') || $form.validate({
+        ignore: [],
+        focusInvalid: false,
+        errorElement: 'div',
+        errorClass: 'invalid-feedback d-block',
+        highlight: function(el){
+            $(el).addClass('is-invalid').removeClass('is-valid');
+        },
+        unhighlight: function(el){
+            $(el).removeClass('is-invalid').addClass('is-valid');
+        },
+        errorPlacement: function(error, element){
+            var name = element.attr('name');
+            var $named = $form.find('[data-error-for="'+name+'"]').first();
+            if($named.length){ $named.html(error); return; }
+            var $container = element.closest('.col-md-6, .col-md-4, .col-12, .form-group').find('.invalid-feedback').first();
+            if($container.length){ $container.html(error); } else { error.insertAfter(element); }
+        }
+    });
     $form.on('submit', function(e){
         if(!$form.valid()){
             e.preventDefault();

@@ -61,5 +61,11 @@
     "Fresh": "Fresh",
     "Frozen": "Frozen",
     "Marinated": "Marinated",
-    "Feed Bag": "Feed Bag"
+    "Feed Bag": "Feed Bag",
+    "company.types.shipping": "Shipping",
+    "company.types.finance": "Finance",
+    "company.types.insurance": "Insurance",
+    "Deleted Successfully": "Deleted Successfully",
+    "No Items Selected": "No Items Selected",
+    "Delete Failed": "Delete Failed"
 }

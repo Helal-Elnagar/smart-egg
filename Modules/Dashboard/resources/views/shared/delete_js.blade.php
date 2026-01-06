@@ -1,4 +1,4 @@
-﻿<script>
+<script>
 // Generic DeleteManager for single and bulk deletions using AJAX and Bootstrap modals
 (function(){
   window.DeleteManager = function(config){
@@ -73,21 +73,28 @@
     }
 
     function deleteOne(id){
-      return fetch(`${baseUrl}/${id}`, {
+      // Ensure we do not append ID after query string
+      const base = (baseUrl || '').split('?')[0].replace(/\/$/, '');
+      return fetch(`${base}/${id}`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
           'X-Requested-With': 'XMLHttpRequest',
           ...(csrf ? {'X-CSRF-TOKEN': csrf} : {})
         }
-      }).then(r => {
-        if(!r.ok) throw new Error('Network error');
-        return r.json();
+      }).then(async r => {
+        const data = await r.json().catch(() => ({}));
+        if(!r.ok || (data && data.ok === false)) {
+          const msg = (data && data.message) ? data.message : 'تعذر حذف العنصر';
+          throw new Error(msg);
+        }
+        return data;
       });
     }
 
     function deleteBulk(ids){
-      return fetch(bulkUrl, {
+      const bulk = (bulkUrl || '').split('?')[0];
+      return fetch(bulk, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
@@ -95,9 +102,13 @@
           ...(csrf ? {'X-CSRF-TOKEN': csrf} : {})
         },
         body: JSON.stringify({ ids })
-      }).then(r => {
-        if(!r.ok) throw new Error('Network error');
-        return r.json();
+      }).then(async r => {
+        const data = await r.json().catch(() => ({}));
+        if(!r.ok || (data && data.ok === false)) {
+          const msg = (data && data.message) ? data.message : 'تعذر حذف المحدد';
+          throw new Error(msg);
+        }
+        return data;
       });
     }
 
@@ -139,7 +150,7 @@
             notifySuccess(res?.message || 'تم حذف العنصر بنجاح');
             refreshFn && refreshFn();
           } catch(err) {
-            notifyError('تعذر حذف العنصر');
+            notifyError(err?.message || 'تعذر حذف العنصر');
           }
         });
         singleConfirm.dataset.dmBound = '1';
@@ -170,7 +181,7 @@
             notifySuccess(res?.message || 'تم حذف المحدد بنجاح');
             refreshFn && refreshFn();
           } catch(err) {
-            notifyError('تعذر حذف المحدد');
+            notifyError(err?.message || 'تعذر حذف المحدد');
           }
         });
         bulkConfirm.dataset.dmBound = '1';

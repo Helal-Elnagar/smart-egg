@@ -83,6 +83,42 @@
             });
         }
 
+        $('form.needs-validation').each(function(){
+            var $form = $(this);
+            var validator = $form.data('validator') || $form.validate({
+                ignore: [],
+                focusInvalid: false,
+                errorElement: 'div',
+                errorClass: 'invalid-feedback d-block',
+                highlight: function(el){
+                    $(el).addClass('is-invalid').removeClass('is-valid');
+                },
+                unhighlight: function(el){
+                    $(el).removeClass('is-invalid').addClass('is-valid');
+                },
+                errorPlacement: function(error, element){
+                    var col = element.closest('.col-md-6, .col-md-4, .col-12, .form-group');
+                    var container = col.find('[data-error-for="'+ element.attr('name') +'"]').first();
+                    if (container.length){
+                        container.html(error);
+                        return;
+                    }
+                    var invalidFeedback = col.find('.invalid-feedback').first();
+                    if (invalidFeedback.length){
+                        invalidFeedback.text(error.text()).addClass('d-block');
+                        return;
+                    }
+                    error.insertAfter(element);
+                }
+            });
+            $form.on('submit', function(e){
+                if(!$form.valid()){
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            });
+        });
+
         // Initialize Tooltips
         var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
         var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {

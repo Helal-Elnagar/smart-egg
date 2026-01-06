@@ -3,6 +3,7 @@
 namespace Modules\Stores\App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreUpdateRequest extends FormRequest
 {
@@ -13,21 +14,64 @@ class StoreUpdateRequest extends FormRequest
 
     public function rules(): array
     {
-        $id = $this->route('id');
+        /**
+         * مهم جداً:
+         * لو Route بالشكل:
+         * Route::put('stores/{store}', ...)
+         * يبقى route parameter = store
+         */
+        $storeId = $this->route('store');
 
         return [
             'full_name' => ['sometimes', 'string', 'min:3', 'max:255'],
-            'mobile_number' => ['sometimes', 'string', 'max:30', 'unique:stores,mobile_number,'.$id, 'regex:/^5[0-9]{8}$/'],
-            'email' => ['sometimes', 'email', 'regex:/^.+@.+\..+$/', 'unique:stores,email,'.$id],
+
+            'mobile_number' => [
+                'sometimes',
+                'string',
+                'max:30',
+                'regex:/^5[0-9]{8}$/',
+                Rule::unique('stores', 'mobile_number')->ignore($storeId),
+            ],
+
+            'email' => [
+                'sometimes',
+                'email',
+                'regex:/^.+@.+\..+$/',
+                Rule::unique('stores', 'email')->ignore($storeId),
+            ],
+
             'password' => ['sometimes', 'string', 'min:6'],
+
             'region_id' => ['sometimes', 'integer', 'exists:regions,id'],
             'city_id' => ['sometimes', 'integer', 'exists:cities,id'],
+
             'account_type' => ['sometimes', 'in:grocery,poultry_shop,supermarket'],
-            'commercial_registration_number' => ['sometimes', 'numeric', 'digits:10', 'unique:stores,commercial_registration_number,'.$id],
-            'commercial_registration_image' => ['sometimes', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+
+            'commercial_registration_number' => [
+                'sometimes',
+                'numeric',
+                'digits:10',
+                Rule::unique('stores', 'commercial_registration_number')->ignore($storeId),
+            ],
+
+            'commercial_registration_image' => [
+                'sometimes',
+                'file',
+                'mimes:pdf,jpg,jpeg,png',
+                'max:5120',
+            ],
+
             'registration_issue_date' => ['sometimes', 'date'],
             'registration_expiry_date' => ['sometimes', 'date', 'after:registration_issue_date'],
-            'tax_number' => ['sometimes', 'numeric', 'digits:15', 'starts_with:3', 'unique:stores,tax_number,'.$id],
+
+            'tax_number' => [
+                'sometimes',
+                'numeric',
+                'digits:15',
+                'starts_with:3',
+                Rule::unique('stores', 'tax_number')->ignore($storeId),
+            ],
+
             'account_status' => ['sometimes', 'in:pending,reviewed,approved,rejected'],
             'is_active' => ['nullable', 'boolean', 'sometimes'],
         ];
@@ -37,17 +81,22 @@ class StoreUpdateRequest extends FormRequest
     {
         return [
             'mobile_number.regex' => 'رقم الهاتف السعودي غير صحيح، يرجى إدخال رقم يبدأ بـ 5 ويتكون من 9 أرقام',
+
             'email.email' => 'يجب إدخال بريد إلكتروني صالح',
             'email.regex' => 'يجب إدخال بريد إلكتروني صالح',
-            'full_name.min' => 'يجب ان يكون الاسم من 3 حروف علي الأقل',
-            'commercial_registration_number.digits' => 'يجب ان يكون رقم السجل مكون من 10 أرقام',
-            'commercial_registration_number.numeric' => 'يجب ان يكون رقم السجل مكون من أرقام فقط',
+
+            'full_name.min' => 'يجب أن يكون الاسم من 3 حروف على الأقل',
+
+            'commercial_registration_number.digits' => 'يجب أن يكون رقم السجل مكون من 10 أرقام',
+            'commercial_registration_number.numeric' => 'يجب أن يكون رقم السجل مكون من أرقام فقط',
             'commercial_registration_number.unique' => 'رقم السجل التجاري مستخدم من قبل',
-            'tax_number.digits' => 'يجب أن يكون الرقم الضريبي مكون من 15 رقم ويبدأ ب3',
-            'tax_number.starts_with' => 'يجب أن يكون الرقم الضريبي مكون من 15 رقم ويبدأ ب3',
+
+            'tax_number.digits' => 'يجب أن يكون الرقم الضريبي مكون من 15 رقم ويبدأ بـ 3',
+            'tax_number.starts_with' => 'يجب أن يكون الرقم الضريبي مكون من 15 رقم ويبدأ بـ 3',
             'tax_number.numeric' => 'يجب أن يكون الرقم الضريبي مكون من أرقام فقط',
             'tax_number.unique' => 'الرقم الضريبي مستخدم من قبل',
-            'password.min' => 'يجب ان تتكون كلمه المرور من 6 أرقام أو حروف علي الأقل',
+
+            'password.min' => 'يجب أن تتكون كلمة المرور من 6 أحرف أو أرقام على الأقل',
         ];
     }
 

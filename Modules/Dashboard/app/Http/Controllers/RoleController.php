@@ -7,6 +7,7 @@ use App\Traits\HasDataTable;
 use Illuminate\Http\Request;
 use Modules\Dashboard\App\Http\Requests\Roles\RoleStoreRequest;
 use Modules\Dashboard\App\Http\Requests\Roles\RoleUpdateRequest;
+use Modules\Admin\Models\Admin;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -126,10 +127,14 @@ class RoleController extends Controller
             if (! $role) {
                 return response()->json(['ok' => false, 'message' => 'المجموعه غير موجودة'], 404);
             }
+            $hasAdmins = Admin::role($role->name, 'dashboard')->exists();
+            if ($hasAdmins) {
+                return response()->json(['ok' => false, 'message' => __('This role is linked to an admin and cannot be deleted')], 422);
+            }
             $role->syncPermissions([]);
             $role->delete();
 
-            return response()->json(['ok' => true]);
+            return response()->json(['ok' => true, 'message' => 'تم حذف المجموعه بنجاح']);
         } catch (\Exception $e) {
             return response()->json(['ok' => false, 'message' => 'فشل الحذف'], 500);
         }
@@ -137,7 +142,21 @@ class RoleController extends Controller
 
     public function bulkDestroy(Request $request)
     {
-        return $this->handleBulkDelete($request, Role::class);
+        $ids = (array) $request->input('ids', []);
+        if (empty($ids)) {
+            return response()->json(['ok' => false, 'message' => __('No Items Selected')], 400);
+        }
+        $roles = Role::whereIn('id', $ids)->get();
+        foreach ($roles as $role) {
+            if (Admin::role($role->name, 'dashboard')->exists()) {
+                return response()->json(['ok' => false, 'message' => __('This role is linked to an admin and cannot be deleted')], 422);
+            }
+        }
+        foreach ($roles as $role) {
+            $role->syncPermissions([]);
+            $role->delete();
+        }
+        return response()->json(['ok' => true, 'message' => __('Deleted Successfully')]);
     }
 
     /**

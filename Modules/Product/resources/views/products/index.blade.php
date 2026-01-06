@@ -148,24 +148,47 @@
         });
 
         // Delete Variant
-        $(document).on('click', '.delete-variant-btn', function() {
-            if (!confirm('{{ __("Are you sure?") }}')) return;
-            var btn = $(this);
-            var url = btn.data('url');
-            var container = btn.closest('.variant-manager');
-            
-            $.ajax({
-                url: url,
-                method: 'DELETE',
-                data: { _token: '{{ csrf_token() }}' },
-                success: function(response) {
-                     container.closest('td').html(response.html);
-                     if (typeof showToast === 'function') {
-                        showToast('success', response.message);
-                    }
-                }
+        (function(){
+            var variantDeleteUrl = null;
+            var variantDeleteContainer = null;
+            $(document).on('click', '.delete-variant-btn', function() {
+                var btn = $(this);
+                variantDeleteUrl = btn.data('url');
+                variantDeleteContainer = btn.closest('.variant-manager');
+                var modalEl = document.getElementById('deleteOneModal');
+                var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                modal.show();
             });
-        });
+            $(document).off('click.confirmVariantDelete').on('click.confirmVariantDelete', '#confirmDeleteOne', function() {
+                if (!variantDeleteUrl) return;
+                var modalEl = document.getElementById('deleteOneModal');
+                var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                $.ajax({
+                    url: variantDeleteUrl,
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    success: function(response) {
+                        modal.hide();
+                        if (variantDeleteContainer) {
+                            variantDeleteContainer.closest('td').html(response.html);
+                        }
+                        if (typeof showToast === 'function') {
+                            showToast('success', response.message);
+                        }
+                        variantDeleteUrl = null;
+                        variantDeleteContainer = null;
+                    },
+                    error: function() {
+                        modal.hide();
+                        variantDeleteUrl = null;
+                        variantDeleteContainer = null;
+                    }
+                });
+            });
+        })();
 
         // Update Variant (Single Row)
         $(document).on('click', '.update-variant-btn', function() {

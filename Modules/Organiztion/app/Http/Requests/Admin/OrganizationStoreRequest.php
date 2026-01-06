@@ -18,7 +18,7 @@ class OrganizationStoreRequest extends FormRequest
             'full_name' => ['required', 'string', 'max:255'],
             'mobile_number' => ['required', 'string', 'max:30', 'unique:organizations,mobile_number'],
             'email' => ['required', 'email', 'unique:organizations,email'],
-            'password' => ['required', 'string', 'min:8'],
+            'password' => ['required', 'string', 'min:6'],
             'establishment_name' => ['required', 'string', 'max:255'],
             'establishment_logo' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'commercial_registration_number' => ['required', 'string', 'max:255'],

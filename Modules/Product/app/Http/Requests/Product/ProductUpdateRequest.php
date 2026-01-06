@@ -11,10 +11,18 @@ class ProductUpdateRequest extends BasicAdminRequest
 
         return [
             'name' => ['sometimes', 'string', 'max:191'],
-            'description' => ['sometimes', 'string'],
+            'description' => ['required', 'string'],
             'is_active' => ['nullable', 'boolean', 'sometimes'],
             'image' => 'nullable|image',
             'product_type' => ['sometimes', 'in:egg,meat,organics'],
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'product_type.in' => __('Invalid product type'),
+            'description.required' => __('Description is required'), 
         ];
     }
 }
