@@ -123,9 +123,10 @@ class WalletTest extends TestCase
             'amount' => 200,
             'type' => TransactionType::WITHDRAWAL->value,
             'status' => TransactionStatus::PENDING->value,
+            'balance_after' => 1000, // Should be same as before since not deducted
         ]);
 
-        // Balance should NOT be deducted yet (based on current logic)
+        // Balance should NOT be deducted yet (it waits for Admin approval)
         $this->assertDatabaseHas('wallets', [
             'walletable_id' => $this->supplier->id,
             'balance' => 1000,

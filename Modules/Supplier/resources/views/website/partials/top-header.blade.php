@@ -13,7 +13,10 @@
               <a href="{{ route('supplier.website.notifications') }}">
                 <div class="notification-icon">
                   <i class="las la-bell top-header-list-icon"></i>
+                  @php($unreadCount = auth('supplier')->check() ? auth('supplier')->user()->unreadNotifications()->count() : 0)
+                  @if($unreadCount > 0)
                   <span class="notification-no"></span>
+                  @endif
                 </div>
               </a>
             </li>
@@ -60,4 +63,3 @@
     </div>
   </div>
 </div>
-

@@ -207,9 +207,14 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
                 throw new \Exception(__('User has insufficient balance'), 400);
             }
 
-            $balanceAfter = $balanceBefore - $totalDeduction;
+            // For pending withdrawal, balance is not deducted yet, so balance_after reflects current balance.
+            // It will be updated when the transaction is completed (approved).
+            $balanceAfter = $balanceBefore;
 
             $transaction = $this->generateTransaction($user, $totalDeduction, TransactionType::WITHDRAWAL, TransactionStatus::PENDING, $balanceBefore, $balanceAfter, $description, $meta);
+
+            // Balance is NOT deducted here. It will be deducted upon Admin approval.
+            // $wallet->update(['balance' => $balanceAfter]);
 
             return $transaction;
         });
@@ -367,7 +372,7 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
     public function updateWithdrawalStatus($transactionId, TransactionStatus $status): Transaction
     {
         return DB::transaction(function () use ($transactionId, $status) {
-            $transaction = $this->transactionRepository->model->findOrFail($transactionId);
+            $transaction = $this->transactionRepository->model->lockForUpdate()->findOrFail($transactionId);
 
             if ($transaction->type !== TransactionType::WITHDRAWAL) {
                 throw new \Exception(__('Transaction is not a withdrawal'), 400);
@@ -378,38 +383,37 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
             }
 
             if ($status === TransactionStatus::COMPLETED) {
-                // Accept withdrawal
-                // Balance was already deducted when withdrawal was requested (status PENDING)
-                // So we do NOT deduct again.
-                
-                $transaction->update([
-                    'status' => $status,
-                ]);
-
-            } else {
-                // Reject withdrawal - refund the amount
+                // Accept withdrawal - Deduct Balance NOW
                 $wallet = Wallet::query()
                     ->lockForUpdate()
                     ->where('walletable_type', $transaction->transactionable_type)
                     ->where('walletable_id', $transaction->transactionable_id)
                     ->first();
 
-                if ($wallet) {
-                    $balanceBefore = $wallet->balance;
-                    $balanceAfter = $balanceBefore + $transaction->amount; // Refund the original amount (tax handling might be needed if tax was deducted)
-                    
-                    // If tax was deducted, we should refund it too?
-                    // Currently 'amount' in transaction includes tax? No, amount is what user sees.
-                    // In withdraw(): $totalDeduction = $amount + $taxAmount;
-                    // And transaction amount is $totalDeduction.
-                    // So refunding $transaction->amount refunds the total deduction. Correct.
-
-                    $wallet->update(['balance' => $balanceAfter]);
-                    
-                    $transaction->update([
-                        'status' => $status,
-                    ]);
+                if (! $wallet) {
+                    throw new \Exception(__('Wallet not found'), 404);
                 }
+
+                if ($wallet->balance < $transaction->amount) {
+                    throw new \Exception(__('Insufficient balance'), 400);
+                }
+
+                $balanceBefore = $wallet->balance;
+                $balanceAfter = $balanceBefore - $transaction->amount;
+
+                $wallet->update(['balance' => $balanceAfter]);
+
+                $transaction->update([
+                    'status' => $status,
+                    'balance_before' => $balanceBefore,
+                    'balance_after' => $balanceAfter,
+                ]);
+
+            } else {
+                // Reject withdrawal - No refund needed as it wasn't deducted yet
+                $transaction->update([
+                    'status' => $status,
+                ]);
             }
 
             return $transaction->fresh();

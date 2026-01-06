@@ -5,6 +5,7 @@ namespace Modules\Supplier\Http\Controllers\Supplier;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
+
 class NotificaionController extends Controller
 {
     /**
@@ -32,12 +33,17 @@ class NotificaionController extends Controller
 
     public function deleteAll()
     {
-        auth()->user()->notifications()->delete();
-
-        return back()->with('success', __('All notifications deleted successfully'));
+        $user = auth()->user();
+        if ($user) {
+            $user->notifications()->delete();
+        }
+        return redirect()->route('supplier.website.notifications');
     }
 
-    public function read($id)
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function read(string $id)
     {
         $notification = auth()->user()->notifications()->findOrFail($id);
         $notification->markAsRead();
@@ -52,6 +58,17 @@ class NotificaionController extends Controller
         }
 
         return back();
+    }
+
+    public function readAll(Request $request)
+    {
+        auth()->user()->unreadNotifications->markAsRead();
+
+        if ($request->ajax()) {
+            return response()->json(['success' => true, 'message' => __('All notifications marked as read')]);
+        }
+
+        return back()->with('success', __('All notifications marked as read'));
     }
 
     /**

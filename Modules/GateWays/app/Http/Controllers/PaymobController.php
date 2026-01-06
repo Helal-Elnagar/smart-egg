@@ -89,13 +89,24 @@ class PaymobController extends Controller
                             ->first();
 
                         if ($transaction) {
-                            \Illuminate\Support\Facades\DB::transaction(function () use ($transaction) {
-                                $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
+                        \Illuminate\Support\Facades\DB::transaction(function () use ($transaction) {
                                 $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
                                     ->where('walletable_id', $transaction->transactionable_id)
+                                    ->lockForUpdate()
                                     ->first();
                                 if ($wallet) {
-                                    $wallet->increment('balance', $transaction->amount);
+                                    $balanceBefore = $wallet->balance;
+                                    $balanceAfter = $balanceBefore + $transaction->amount;
+
+                                    $wallet->update(['balance' => $balanceAfter]);
+
+                                    $transaction->update([
+                                        'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                                        'balance_before' => $balanceBefore,
+                                        'balance_after' => $balanceAfter
+                                    ]);
+                                } else {
+                                    $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
                                 }
                             });
                         }

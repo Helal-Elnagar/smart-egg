@@ -98,12 +98,25 @@ class MyFatoorahController extends Controller
                     
                     if ($transaction) {
                         \Illuminate\Support\Facades\DB::transaction(function() use ($transaction) {
-                             $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
                              $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
                                 ->where('walletable_id', $transaction->transactionable_id)
+                                ->lockForUpdate()
                                 ->first();
+                             
                              if ($wallet) {
-                                 $wallet->increment('balance', $transaction->amount);
+                                 $balanceBefore = $wallet->balance;
+                                 $balanceAfter = $balanceBefore + $transaction->amount;
+                                 
+                                 $wallet->update(['balance' => $balanceAfter]);
+                                 
+                                 $transaction->update([
+                                     'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                                     'balance_before' => $balanceBefore,
+                                     'balance_after' => $balanceAfter
+                                 ]);
+                             } else {
+                                 // Fallback if wallet somehow doesn't exist (shouldn't happen for deposit usually as it's created on init)
+                                  $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
                              }
                         });
                     }
@@ -207,14 +220,26 @@ class MyFatoorahController extends Controller
                         
                         if ($transaction) {
                             \Illuminate\Support\Facades\DB::transaction(function() use ($transaction) {
-                                 $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
-                                 $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
-                                    ->where('walletable_id', $transaction->transactionable_id)
-                                    ->first();
-                                 if ($wallet) {
-                                     $wallet->increment('balance', $transaction->amount);
-                                 }
-                            });
+                             $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
+                                ->where('walletable_id', $transaction->transactionable_id)
+                                ->lockForUpdate()
+                                ->first();
+                             
+                             if ($wallet) {
+                                 $balanceBefore = $wallet->balance;
+                                 $balanceAfter = $balanceBefore + $transaction->amount;
+                                 
+                                 $wallet->update(['balance' => $balanceAfter]);
+                                 
+                                 $transaction->update([
+                                     'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                                     'balance_before' => $balanceBefore,
+                                     'balance_after' => $balanceAfter
+                                 ]);
+                             } else {
+                                  $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
+                             }
+                        });
 
                             if (isset($transaction->meta['source']) && $transaction->meta['source'] === 'website') {
                                 $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
@@ -286,12 +311,24 @@ class MyFatoorahController extends Controller
                     
                     if ($transaction) {
                         \Illuminate\Support\Facades\DB::transaction(function() use ($transaction) {
-                             $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
                              $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
                                 ->where('walletable_id', $transaction->transactionable_id)
+                                ->lockForUpdate()
                                 ->first();
+                             
                              if ($wallet) {
-                                 $wallet->increment('balance', $transaction->amount);
+                                 $balanceBefore = $wallet->balance;
+                                 $balanceAfter = $balanceBefore + $transaction->amount;
+                                 
+                                 $wallet->update(['balance' => $balanceAfter]);
+                                 
+                                 $transaction->update([
+                                     'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                                     'balance_before' => $balanceBefore,
+                                     'balance_after' => $balanceAfter
+                                 ]);
+                             } else {
+                                  $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
                              }
                         });
 

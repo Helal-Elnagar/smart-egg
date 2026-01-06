@@ -35,7 +35,7 @@ class AuctionController extends Controller
                          ->where('supplier_type', get_class($user));
                   });
             })
-            ->orWhereIn('status', [AuctionStatus::CANCELLED])
+            // Removed blanket CANCELLED permission
             ->orWhereHas('offers', function ($q2) use ($user) {
                 $q2->where('supplier_id', $user->id)
                     ->where('supplier_type', get_class($user));

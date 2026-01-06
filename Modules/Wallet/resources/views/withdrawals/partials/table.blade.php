@@ -7,6 +7,7 @@
                 <th>{{ __('User') }}</th>
                 <th>{{ __('Type') }}</th>
                 <th>{{ __('Owner') }}</th>
+                                <th>{{ __('Balance Before') }}</th>
                 <th>{{ __('Amount') }}</th>
                 <th>{{ __('Balance After') }}</th>
                 <th>{{ __('Status') }}</th>
@@ -46,28 +47,12 @@
                     </td>
                     <td>
                         <div class="small text-muted">
-                            <div>
-                                @if($item->transactionable_type == 'Modules\Stores\App\Models\Store')
-                                    {{ __('Store') }}
-                                @elseif($item->transactionable_type == 'Modules\Supplier\App\Models\Supplier')
-                                    {{ __('Supplier') }}
-                                @elseif($item->transactionable_type == 'Modules\Organiztion\App\Models\Organization')
-                                    {{ __('Organization') }}
-                                @else
-                                    {{ __(class_basename($item->transactionable_type)) }}
-                                @endif
-                            </div>
+                            <div>{{ __(class_basename($item->transactionable_type)) }}</div>
                             <div>{{ __('ID') }}: {{ $item->transactionable_id }}</div>
                         </div>
                     </td>
                     <td>
-                        @php
-                            $balance = \Modules\Wallet\Models\Wallet::query()
-                                ->where('walletable_type', $item->transactionable_type)
-                                ->where('walletable_id', $item->transactionable_id)
-                                ->value('balance');
-                        @endphp
-                        {{ number_format($balance ?? 0, 2) }}
+                        {{ number_format($item->balance_before, 2) }}
                     </td>
                     <td>
                         @if($item->type->isCredit())

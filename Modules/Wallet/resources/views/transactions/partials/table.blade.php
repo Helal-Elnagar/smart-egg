@@ -4,9 +4,10 @@
             <tr>
                 <th>{{ __('ID') }}</th>
                 <th>{{ __('Reference') }}</th>
-                <th>{{ __('Related') }}</th>
                 <th>{{ __('User') }}</th>
                 <th>{{ __('Type') }}</th>
+                <th>{{ __('Related') }}</th>
+                <th>{{ __('Balance Before') }}</th>
                 <th>{{ __('Amount') }}</th>
                 <th>{{ __('Balance After') }}</th>
                 <th>{{ __('Status') }}</th>
@@ -20,12 +21,6 @@
                     <td>{{ $item->id }}</td>
                     <td>
                         <code>{{ $item->reference }}</code>
-                    </td>
-                    <td>
-                        <div class="small text-muted">
-                            <div>{{ class_basename($item->transactionable_type) }}</div>
-                            <div>{{ __('ID') }}: {{ $item->transactionable_id }}</div>
-                        </div>
                     </td>
                     <td>
                         <div class="d-flex align-items-center">
@@ -49,6 +44,15 @@
                         <span class="badge bg-{{ $typeColor }}">
                             {{ __($item->type->label()) }}
                         </span>
+                    </td>
+                    <td>
+                        <div class="small text-muted">
+                            <div>{{ class_basename($item->transactionable_type) }}</div>
+                            <div>{{ __('ID') }}: {{ $item->transactionable_id }}</div>
+                        </div>
+                    </td>
+                    <td>
+                        {{ number_format($item->balance_before, 2) }}
                     </td>
                     <td>
                         @if($item->type->isCredit())
