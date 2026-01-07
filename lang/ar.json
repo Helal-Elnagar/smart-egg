@@ -1097,5 +1097,11 @@
   "Profile updated successfully": "تم تحديث بيانات الملف الشخصي بنجاح",
   "All notifications deleted successfully": "تم حذف جميع الإشعارات بنجاح",
   "Mark all as read": "علامة جميع الإشعارات كمقروءة",
-  "Wallet Balance": "رصيد المحفظة"
+  "Wallet Balance": "رصيد المحفظة",
+  "Shipping Company": "شركة الشحن",
+  "Insurance Company": "شركة التأمين",
+  "Total Products Cost": "إجمالي تكلفة المنتجات",
+  "notes": "ملاحظات",
+  "Cost Details": "تفاصيل تكلفة المنتجات",
+  "Invoice link generated successfully": "تم توليد رابط الفاتورة بنجاح"
 }

@@ -19,11 +19,13 @@
         .date{color:#777; font-size:13px}
         h2{margin:0 0 20px; text-align:center; font-size:18px}
         table{width:100%; border-collapse:collapse; text-align:center; font-size:13px; table-layout:auto}
-        thead th{background:#000; color:#fff; padding:10px 6px; white-space:nowrap}
-        tbody td{padding:10px 6px; border-bottom:1px solid #eee}
+        thead th{background:#000; color:#fff; padding:10px 6px; white-space:nowrap; border-right:1px solid rgba(0,0,0,0.25)}
+        tbody td{padding:10px 6px; border-bottom:1px solid #eee; border-right:1px solid rgba(0,0,0,0.18)}
         tbody tr:nth-child(even){background:#fafafa}
         .highlight-row{background:#e57373; color:#fff; font-weight:700}
         .total-row{background:#f2d7d7; font-weight:700}
+        .items-table tbody td{border-bottom:2px solid #ddd}
+        .section-title{margin:18px 0 8px; font-weight:700; text-align:right}
         @page{size:A4 landscape; margin:8mm}
         @media print {
             body { margin:0; padding:8mm; }
@@ -31,6 +33,7 @@
             thead th { background:#000 !important; color:#fff !important; }
             .highlight-row { background:#e57373 !important; color:#fff !important; }
             .total-row { background:#f2d7d7 !important; }
+            .items-table tbody td{border-bottom:2px solid #ddd !important}
         }
     </style>
     <link href="https://fonts.bunny.net/css?family=cairo:400,700&display=swap" rel="stylesheet" />
@@ -51,7 +54,8 @@
         $farmOffer = $acceptedOffer ? (float) $acceptedOffer->price : null;
         $finalValue = $auction->total_amount ?? null;
         $shipping = $auction->fees_shipping ?? null;
-        $insurance = null;
+        $insuranceCompany = $auction->relationLoaded('insuranceCompany') ? $auction->insuranceCompany : (\Modules\Company\App\Models\Company::find($auction->insurance_company_id));
+        $insurance = ($insuranceCompany && $insuranceCompany->type === \Modules\Company\App\Models\Company::TYPE_INSURANCE) ? (float) $insuranceCompany->fees : null;
         $boursePrice = null;
         $orderDetails = null;
         $cartonPrice = $finalValue;
@@ -62,15 +66,12 @@
             'تفاصيل الطلب',
             'سعر البورصة',
             'الكمية',
-            'عرض السعر من المزرعة شامل أرباح المضيف + الضريبة',
+            'عرض السعر من المزرعة (شامل الضريبة)',
             'قيمة التأمين',
             'قيمة الشحن',
-            'نسبة الأرباح',
-            'مدة العقد',
-            'القسط الشهري',
             'القيمة النهائية',
         ];
-        $farmOfferHeader = 'عرض السعر من المزرعة شامل أرباح المضيف + الضريبة';
+        $farmOfferHeader = 'عرض السعر من المزرعة (شامل الضريبة)';
 
         $rowData = [
             '#'.$auction->id,
@@ -80,9 +81,6 @@
             $farmOffer !== null ? number_format($farmOffer, 2) : '-',
             $insurance !== null ? number_format($insurance, 2) : '-',
             $shipping !== null ? number_format($shipping, 2) : '-',
-            '-', // نسبة الأرباح غير متوفرة
-            '-', // مدة العقد غير متوفرة
-            '-', // القسط الشهري غير متوفر
             $finalValue !== null ? number_format($finalValue, 2) : '-',
         ];
     @endphp
@@ -92,10 +90,7 @@
             <col style="width:10%">
             <col style="width:6%">
             <col style="width:6%">
-            <col style="width:28%">
-            <col style="width:6%">
-            <col style="width:8%">
-            <col style="width:6%">
+            <col style="width:30%">
             <col style="width:6%">
             <col style="width:8%">
             <col style="width:8%">
