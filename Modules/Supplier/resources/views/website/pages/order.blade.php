@@ -280,6 +280,56 @@
           </div>
           @endif
 
+          @if($myOffer)
+          @php
+              $base = (float) ($myOffer->price ?? 0.0);
+              $shippingCompany = \Modules\Company\App\Models\Company::find($myOffer->shipping_company_id);
+              $insuranceCompany = \Modules\Company\App\Models\Company::find($myOffer->insurance_company_id);
+              $shippingFees = ($shippingCompany && $shippingCompany->type === \Modules\Company\App\Models\Company::TYPE_SHIPPING) ? (float) $shippingCompany->fees : 0.0;
+              $minOrder = (float) setting('fees_minimum_order', 0);
+              $subtotal = $base + $shippingFees;
+              $minAdjust = ($minOrder > 0 && $subtotal < $minOrder) ? round($minOrder - $subtotal, 2) : 0.0;
+              $vatPercent = (float) setting('fees_vat_percent', 15);
+              $vatAmount = round((($base + $minAdjust) * $vatPercent) / 100, 2);
+              $totalDue = $subtotal + $minAdjust + $vatAmount;
+          @endphp
+          <div class="order-status-block">
+            <label class="order-label">
+              <i class="las la-calculator order-list-icon"></i> {{ __('Cost Details') }} </label>
+            <ul class="total-list">
+              <li>
+                <span class="total-list-text"> {{ __('Total Products Cost') }} </span>
+                <span class="total-list-text"> {{ number_format($base, 2) }} {{ __('SAR') }} </span>
+              </li>
+              <li>
+                <span class="total-list-text"> {{ __('Total Shipping Fees') }} </span>
+                <span class="total-list-text"> {{ number_format($shippingFees, 2) }} {{ __('SAR') }} </span>
+              </li>
+              <li>
+                <span class="total-list-text"> {{ __('VAT') }} </span>
+                <span class="total-list-text"> {{ number_format($vatAmount, 2) }} {{ __('SAR') }} </span>
+              </li>
+              <li>
+                <span class="total-list-text"> {{ __('Total Cost After Tax') }} </span>
+                <span class="total-list-text"> {{ number_format($totalDue, 2) }} {{ __('SAR') }} </span>
+              </li>
+              <li>
+                <span class="total-list-text"> {{ __('Shipping Company') }} </span>
+                <span class="total-list-text"> {{ $shippingCompany?->name ?? __('Not Specified') }} </span>
+              </li>
+              <li>
+                <span class="total-list-text"> {{ __('Insurance Company') }} </span>
+                <span class="total-list-text"> {{ $insuranceCompany?->name ?? __('Not Specified') }} </span>
+              </li>
+            </ul>
+            <br>
+            @if($myOffer->notes)
+             <span class="total-list-text"> {{ __('notes') }} </span>
+            <p class="order-text" style="margin-top: 10px;"> {{ $myOffer->notes }} </p>
+            @endif
+          </div>
+          @endif
+
           @if($auction->status !== \Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE)
           <div class="order-status-block">
             <label class="order-label">
