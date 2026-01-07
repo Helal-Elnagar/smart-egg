@@ -113,34 +113,44 @@ class OrderController extends Controller
             ], 422);
         }
 
-        $item = Order::find($id);
-        if (! $item) {
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($request, $id) {
+            $item = Order::lockForUpdate()->find($id);
+            if (! $item) {
+                return response()->json([
+                    'ok' => false,
+                    'message' => __('Order Not Found'),
+                ], 404);
+            }
+
+            // Check if status is already the same to prevent duplicates
+            if ($item->status === $request->status) {
+                return response()->json([
+                    'ok' => true,
+                    'message' => __('Order Status Updated Successfully'),
+                ]);
+            }
+
+            $updateData = ['status' => $request->status];
+
+            if (in_array($request->status, ['delivered', 'completed', 'refunded']) && ! $item->paid_at) {
+                $updateData['paid_at'] = now();
+            }
+
+            $item->update($updateData);
+
+            // Notify user about status change
+            try {
+                app(\Modules\Order\App\Services\OrderNotificationService::class)
+                    ->notifyOrderStatusChange($item, $request->status);
+            } catch (\Throwable $e) {
+                \Log::error('Failed to send order status notification: '.$e->getMessage());
+            }
+
             return response()->json([
-                'ok' => false,
-                'message' => __('Order Not Found'),
-            ], 404);
-        }
-
-        $updateData = ['status' => $request->status];
-
-        if (in_array($request->status, ['delivered', 'completed', 'refunded']) && ! $item->paid_at) {
-            $updateData['paid_at'] = now();
-        }
-
-        $item->update($updateData);
-
-        // Notify user about status change
-        try {
-            app(\Modules\Order\App\Services\OrderNotificationService::class)
-                ->notifyOrderStatusChange($item, $request->status);
-        } catch (\Throwable $e) {
-            \Log::error('Failed to send order status notification: '.$e->getMessage());
-        }
-
-        return response()->json([
-            'ok' => true,
-            'message' => __('Order Status Updated Successfully'),
-        ]);
+                'ok' => true,
+                'message' => __('Order Status Updated Successfully'),
+            ]);
+        });
     }
 
     public function resolveRequest(Request $request, $id)

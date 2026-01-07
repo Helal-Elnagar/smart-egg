@@ -14,6 +14,7 @@ use Modules\Product\Models\ProductVariant;
 use Modules\Wallet\Enums\TransactionStatus;
 use Modules\Wallet\Enums\TransactionType;
 use Modules\Wallet\Services\WalletService;
+use Illuminate\Support\Facades\DB;
 
 class OrderService
 {
@@ -50,6 +51,7 @@ class OrderService
 
     public function createOrder($user, array $data): Order
     {
+        DB::beginTransaction();
         try {
             // Get User Cart
             $cart = Cart::where('user_id', $user->id)
@@ -243,13 +245,18 @@ class OrderService
             }
 
             // Reload order with relationships
-            return $order->load([
+            $order->load([
                 'orderItems.product',
                 'coupon',
                 'paymentMethod',
                 'reason',
             ]);
+
+            DB::commit();
+
+            return $order;
         } catch (\Exception $e) {
+            DB::rollBack();
             throw new \Exception('Failed to create order: '.$e->getMessage());
         }
     }

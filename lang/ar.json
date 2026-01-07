@@ -1103,5 +1103,12 @@
   "Total Products Cost": "إجمالي تكلفة المنتجات",
   "notes": "ملاحظات",
   "Cost Details": "تفاصيل تكلفة المنتجات",
-  "Invoice link generated successfully": "تم توليد رابط الفاتورة بنجاح"
+  "Invoice link generated successfully": "تم توليد رابط الفاتورة بنجاح",
+  "OTP verified successfully.": "تم التحقق من الرمز بنجاح.",
+  "password_required": "كلمه المرور مطلوبه ",
+  "old_password_required": " كلمه المرور القديمه مطلوبه   ",
+  "password_min": "كلمه المرور يجب ان تكون اكثر من 6 احرف",
+  "password_max": "كلمه المرور يجب ان تكون اقل من 100 احرف",
+  "Your message has been received. We will get back to you shortly.": "تم استلام رسالتك. سنعود إليك قريباً.",
+  "Contact Us Message": "رسالة التواصل معنا"
 }

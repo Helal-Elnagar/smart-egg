@@ -17,6 +17,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
+            'has_new_notifications' => $this->unreadNotifications()->exists(),
         ];
     }
 }

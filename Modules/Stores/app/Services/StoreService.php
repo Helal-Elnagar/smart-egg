@@ -73,7 +73,12 @@ class StoreService
     {
         $store = $this->repository->getByMobile($credentials['mobile_number']);
         
-        if (!$store || !Hash::check($credentials['password'], $store->password)) {
+        try {
+            if (!$store || !Hash::check($credentials['password'], $store->password)) {
+                return Responder::error(__('Input data does not match our records'), [], 403);
+            }
+        } catch (\RuntimeException $e) {
+            // Handle cases where password is not a valid bcrypt hash
             return Responder::error(__('Input data does not match our records'), [], 403);
         }
 

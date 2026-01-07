@@ -47,6 +47,7 @@
                             'new_auction' => __('New Auction'),
                             'auction_status_changed' => __('Auction Status Changed'),
                             'payment_confirmed' => __('Payment Confirmed'),
+                            'contact_us' => __('Contact Us Message'),
                             'push_notification' => __('Push Notification'),
                             default => __($type),
                         };
@@ -54,6 +55,11 @@
                         $url = '#';
                         if ($targetId) {
                             switch ($type) {
+                                case 'contact_us':
+                                    if (Route::has('dashboard.contact-us.show')) {
+                                        $url = route('dashboard.contact-us.show', $targetId);
+                                    }
+                                    break;
                                 case 'new_order':
                                 case 'cancel_order':
                                 case 'report_order':

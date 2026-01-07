@@ -4,6 +4,8 @@ namespace Modules\Stores\App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+use Illuminate\Validation\Rule;
+
 class StoreStoreRequest extends FormRequest
 {
     public function authorize(): bool
@@ -15,17 +17,17 @@ class StoreStoreRequest extends FormRequest
     {
         return [
             'full_name' => ['required', 'string', 'min:3', 'max:255'],
-            'mobile_number' => ['required', 'string', 'max:30', 'unique:stores,mobile_number', 'regex:/^5[0-9]{8}$/'],
-            'email' => ['required', 'email', 'regex:/^.+@.+\..+$/', 'unique:stores,email'],
+            'mobile_number' => ['required', 'string', 'max:30', Rule::unique('stores', 'mobile_number')->withoutTrashed(), 'regex:/^5[0-9]{8}$/'],
+            'email' => ['required', 'email', 'regex:/^.+@.+\..+$/', Rule::unique('stores', 'email')->withoutTrashed()],
             'password' => ['required', 'string', 'min:6'],
             'region_id' => ['required', 'integer', 'exists:regions,id'],
             'city_id' => ['required', 'integer', 'exists:cities,id'],
             'account_type' => ['required', 'in:grocery,poultry_shop,supermarket'],
-            'commercial_registration_number' => ['required', 'numeric', 'digits:10', 'unique:stores,commercial_registration_number'],
+            'commercial_registration_number' => ['required', 'numeric', 'digits:10', Rule::unique('stores', 'commercial_registration_number')->withoutTrashed()],
             'commercial_registration_image' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'registration_issue_date' => ['required', 'date'],
             'registration_expiry_date' => ['required', 'date', 'after:registration_issue_date'],
-            'tax_number' => ['required', 'numeric', 'digits:15', 'starts_with:3', 'unique:stores,tax_number'],
+            'tax_number' => ['required', 'numeric', 'digits:15', 'starts_with:3', Rule::unique('stores', 'tax_number')->withoutTrashed()],
             'is_active' => ['nullable', 'boolean', 'sometimes'],
         ];
     }

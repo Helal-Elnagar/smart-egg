@@ -173,7 +173,7 @@
                                     <h6 class="card-title">{{ __('Status History') }}</h6>
                                     <div class="timeline">
                                         <ul class="list-group list-group-flush bg-transparent">
-                                            @forelse($item->statusHistory as $history)
+                                            @forelse($item->statusHistory->unique('status') as $history)
                                                 <li class="list-group-item bg-transparent px-0 py-2 d-flex justify-content-between align-items-center">
                                                     <div>
                                                         @php
@@ -309,6 +309,8 @@
             });
 
             $('#confirmStatusChange').on('click', function() {
+                const $btn = $(this);
+                $btn.prop('disabled', true);
                 isConfirmed = true;
                 statusModal.hide();
 
@@ -327,6 +329,7 @@
                         }, 1000);
                     },
                     error: function(xhr) {
+                        $btn.prop('disabled', false);
                         toastr.error(xhr.responseJSON?.message || "{{ __('Error updating status') }}");
                         // Revert on error
                         $selectElement.val($selectElement.data('current-status'));
