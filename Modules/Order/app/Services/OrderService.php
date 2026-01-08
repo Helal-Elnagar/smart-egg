@@ -199,6 +199,7 @@ class OrderService
                             [
                                 'order_id' => $order->id,
                                 'order_number' => $order->order_number,
+                                'payment_method_name' => $paymentMethod->name,
                                 'payment_date' => now()->toDateTimeString(),
                             ]
                         );
