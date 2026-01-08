@@ -52,6 +52,7 @@ class OrderDetailsResource extends JsonResource
             ] : null,
             'status' => $this->status,
             'status_label' => OrderStatus::tryFrom($this->status)?->label(),
+            'payment_status' => $this->paid_at ? 'complete' : 'pending',
             'subtotal' => (float) $this->subtotal,
             'discount' => (float) $this->discount,
             'subtotal_after_discount' => (float) ($this->subtotal - $this->discount),

@@ -198,9 +198,9 @@ class OrderService
                             "دفع قيمة الطلب رقم {$order->order_number}"
                         );
                         
-                        // Mark order as paid
+                        // Mark order as paid but keep status as pending
                         $order->update([
-                            'status' => OrderStatus::PROCESSING->value,
+                            'status' => OrderStatus::PENDING->value,
                             'paid_at' => now(),
                         ]);
 
@@ -488,9 +488,9 @@ class OrderService
                 return;
             }
 
-            // Skip cash-like methods
+            // Skip cash-like methods and Wallet
             $name = strtolower(trim($paymentMethod->name));
-            if (in_array($name, ['cash', 'cod', 'cash on delivery'], true)) {
+            if (in_array($name, ['cash', 'cod', 'cash on delivery', 'wallet'], true)) {
                 return;
             }
 
