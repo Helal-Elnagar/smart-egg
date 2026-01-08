@@ -88,7 +88,7 @@ public function transactions(Request $request)
             $transaction = $this->walletService->deposit(
                 $user,
                 $request->amount,
-                __('Wallet deposit successful'),
+                __('Wallet deposit request'),
                 'online_pending',
                 $paymentMethodId,
                 null,

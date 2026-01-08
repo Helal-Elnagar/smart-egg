@@ -102,11 +102,15 @@ class PaymobController extends Controller
 
                                     $transaction->update([
                                         'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                                        'description' => __('Wallet deposit successful'),
                                         'balance_before' => $balanceBefore,
                                         'balance_after' => $balanceAfter
                                     ]);
                                 } else {
-                                    $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
+                                    $transaction->update([
+                                        'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                                        'description' => __('Wallet deposit successful')
+                                    ]);
                                 }
                             });
                         }

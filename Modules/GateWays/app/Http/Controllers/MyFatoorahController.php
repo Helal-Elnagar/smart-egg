@@ -111,12 +111,16 @@ class MyFatoorahController extends Controller
                                  
                                  $transaction->update([
                                      'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                                     'description' => __('Wallet deposit successful'),
                                      'balance_before' => $balanceBefore,
                                      'balance_after' => $balanceAfter
                                  ]);
                              } else {
                                  // Fallback if wallet somehow doesn't exist (shouldn't happen for deposit usually as it's created on init)
-                                  $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
+                                  $transaction->update([
+                                      'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                                      'description' => __('Wallet deposit successful')
+                                  ]);
                              }
                         });
                     }
@@ -233,11 +237,15 @@ class MyFatoorahController extends Controller
                                  
                                  $transaction->update([
                                      'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                                     'description' => __('Wallet deposit successful'),
                                      'balance_before' => $balanceBefore,
                                      'balance_after' => $balanceAfter
                                  ]);
                              } else {
-                                  $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
+                                  $transaction->update([
+                                      'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                                      'description' => __('Wallet deposit successful')
+                                  ]);
                              }
                         });
 
