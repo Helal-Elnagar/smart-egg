@@ -99,9 +99,9 @@ public function index()
                 $request->coupon_code
             );
 
-            return Responder::success(
-                new CartResource($cart)
-            );
+            $cart = $this->cartService->getCartWithRelations(auth('sanctum')->user());
+
+            return Responder::success(new CartResource($cart));
         } catch (\Exception $e) {
             return Responder::error($e->getMessage());
         }
@@ -112,7 +112,8 @@ public function index()
      */
     public function removeCoupon()
     {
-        $cart = $this->cartService->removeCoupon(auth('sanctum')->user());
+        $this->cartService->removeCoupon(auth('sanctum')->user());
+        $cart = $this->cartService->getCartWithRelations(auth('sanctum')->user());
 
         return Responder::success(new CartResource($cart));
     }
