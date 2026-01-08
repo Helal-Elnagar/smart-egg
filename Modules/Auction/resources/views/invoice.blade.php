@@ -52,16 +52,13 @@
         $rowCount = $items ? $items->count() : 0;
         $totalQty = $items ? (int) $items->sum('quantity') : 0;
         
-        $farmOffer = $acceptedOffer ? (float) $acceptedOffer->price : null;
+        $farmOffer = $acceptedOffer ? ((float) $acceptedOffer->price + ($auction->fees_vat ?? 0)) : null;
         $finalValue = $auction->total_amount ?? null;
         $shipping = $auction->fees_shipping ?? null;
         $insuranceCompany = $auction->relationLoaded('insuranceCompany') ? $auction->insuranceCompany : (\Modules\Company\App\Models\Company::find($auction->insurance_company_id));
         $insurance = ($insuranceCompany && $insuranceCompany->type === \Modules\Company\App\Models\Company::TYPE_INSURANCE) ? (float) $insuranceCompany->fees : null;
         
         $supplierId = $acceptedOffer ? $acceptedOffer->supplier_id : $auction->supplier_id;
-
-        $cartonPrice = $finalValue;
-        $platePrice = ($finalValue && $totalQty > 0) ? round(($finalValue / $totalQty), 2) : null;
 
         $headers = [
             'رقم الطلب',
@@ -137,13 +134,6 @@
                 <td colspan="8">لا يوجد تفاصيل</td>
              </tr>
         @endif
-        
-        <tr class="highlight-row">
-            <td colspan="8">{{ $cartonPrice !== null ? 'سعر الكرتون — ' . number_format($cartonPrice, 2) . ' ريال' : 'سعر الكرتون — -' }}</td>
-        </tr>
-        <tr class="total-row">
-            <td colspan="8">{{ $platePrice !== null ? 'سعر الطبق — ' . number_format($platePrice, 2) . ' ريال' : 'سعر الطبق — -' }}</td>
-        </tr>
         </tbody>
     </table>
 </div>
