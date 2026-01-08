@@ -19,24 +19,7 @@
                 @csrf
                 @method('PUT')
                 <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label">{{ __('Title (Arabic)') }}</label>
-                        <input type="text" name="title[ar]" class="form-control @error('title.ar') is-invalid @enderror"
-                            placeholder="{{ __('Title (Arabic)') }}"
-                            value="{{ old('title.ar', $item->getTranslation('title', 'ar')) }}" required>
-                        @error('title.ar')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">{{ __('Title (English)') }}</label>
-                        <input type="text" name="title[en]" class="form-control @error('title.en') is-invalid @enderror"
-                            placeholder="{{ __('Title (English)') }}"
-                            value="{{ old('title.en', $item->getTranslation('title', 'en')) }}">
-                        @error('title.en')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
+        
 
                     <div class="col-md-12">
                         <label class="form-label">{{ __('Content (Arabic)') }}</label>
