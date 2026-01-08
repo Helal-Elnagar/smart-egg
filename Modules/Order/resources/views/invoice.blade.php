@@ -63,7 +63,8 @@
         }
         
         th {
-            background-color: #f8f9fa;
+            background-color: #000;
+            color: #fff;
             font-weight: bold;
         }
         
@@ -132,6 +133,9 @@
         .badge-success { background-color: #28a745; }
         .badge-warning { background-color: #ffc107; color: #333; }
         .badge-danger { background-color: #dc3545; }
+
+        .highlight-row { background:#e57373; color:#fff; }
+        .total-row { background:#f2d7d7; }
     </style>
 </head>
 <body>
@@ -167,102 +171,76 @@
             </div>
             <div class="clear"></div>
         </div>
-        
+        @php
+            $totalQty = (int) ($order->orderItems?->sum('quantity') ?? 0);
+            $finalValue = (float) ($order->total ?? 0);
+            $shipping = (float) ($order->shipping_price ?? 0);
+            $insurance = $order->purchase_fee ?? null;
+            // Get bourse price from the first order item's product variant
+            $firstItem = $order->orderItems->first();
+            $boursePrice = $firstItem && $firstItem->productVariant ? $firstItem->productVariant->price : null;
+            $orderDetails = null;
+            $farmOffer = (float) ((($order->subtotal ?? 0) - ($order->discount ?? 0)) + ($order->vat_amount ?? 0));
+            $cartonPrice = $finalValue;
+            $platePrice = ($totalQty > 0) ? round(($finalValue / $totalQty), 2) : null;
+            $headers = [
+                'رقم الطلب',
+                'تفاصيل الطلب',
+                'سعر البورصة',
+                'الكمية',
+                'عرض السعر من المزرعة (شامل الضريبة)',
+                'قيمة التأمين',
+                'قيمة الشحن',
+                'القيمة النهائية',
+            ];
+            $farmOfferHeader = 'عرض السعر من المزرعة (شامل الضريبة)';
+            $rowData = [
+                '#'.$order->order_number,
+                $orderDetails ?? '-',
+                $boursePrice !== null ? number_format($boursePrice, 2) : '-',
+                $totalQty > 0 ? $totalQty : '-',
+                $farmOffer > 0 ? number_format($farmOffer, 2) : '-',
+                $insurance !== null ? number_format($insurance, 2) : '-',
+                number_format($shipping, 2),
+                $finalValue > 0 ? number_format($finalValue, 2) : '-',
+            ];
+        @endphp
         <table>
+            <colgroup>
+                <col style="width:12%">
+                <col style="width:12%">
+                <col style="width:10%">
+                <col style="width:10%">
+                <col style="width:28%">
+                <col style="width:10%">
+                <col style="width:10%">
+                <col style="width:8%">
+            </colgroup>
             <thead>
                 <tr>
-                    <th>#</th>
-                    <th>{{ __('Product') }}</th>
-                    <th>{{ __('Unit Price') }}</th>
-                    <th>{{ __('Quantity') }}</th>
-                    <th>{{ __('Total') }}</th>
+                    @foreach($headers as $h)
+                        @if($h === $farmOfferHeader)
+                            <th class="farm-offer">{{ $h }}</th>
+                        @else
+                            <th>{{ $h }}</th>
+                        @endif
+                    @endforeach
                 </tr>
             </thead>
             <tbody>
-                @foreach($order->orderItems as $index => $item)
-                    <tr>
-                        <td>{{ $index + 1 }}</td>
-                        <td>
-                            {{ $item->product->name ?? $item->product_name ?? '-' }}
-                            @if($item->productVariant)
-                                <br>
-                                <small class="text-muted">
-                                    {{ $item->productVariant->variant->name ?? '' }}
-                                    @if($item->productVariant->units_per_package)
-                                        - {{ $item->productVariant->units_per_package }} {{ __('Units') }}
-                                    @endif
-                                </small>
-                            @endif
-                        </td>
-                        <td>{{ number_format($item->price, 2) }}</td>
-                        <td>{{ $item->quantity }}</td>
-                        <td>{{ number_format($item->total, 2) }}</td>
-                    </tr>
-                @endforeach
+                <tr>
+                    @foreach($rowData as $cell)
+                        <td>{{ $cell }}</td>
+                    @endforeach
+                </tr>
+                <tr class="highlight-row">
+                    <td colspan="11">{{ $cartonPrice !== null ? 'سعر الكرتون — ' . number_format($cartonPrice, 2) . ' ريال' : 'سعر الكرتون — -' }}</td>
+                </tr>
+                <tr class="total-row">
+                    <td colspan="11">{{ $platePrice !== null ? 'سعر الطبق — ' . number_format($platePrice, 2) . ' ريال' : 'سعر الطبق — -' }}</td>
+                </tr>
             </tbody>
         </table>
-        
-        <div class="totals">
-            <div class="totals-table">
-                <table>
-                    <!-- Product Total -->
-                    <tr>
-                        <th>{{ __('Products Total') }}</th>
-                        <td>{{ number_format($order->subtotal, 2) }} {{ __('SAR') }}</td>
-                    </tr>
-                    
-                    <!-- Coupon Discount -->
-                    @if($order->discount > 0)
-                        <tr>
-                            <th>{{ __('Coupon Discount') }}</th>
-                            <td>{{ number_format($order->discount, 2) }} {{ __('SAR') }}</td>
-                        </tr>
-                    @endif
-
-                    <!-- Total After Discount (Subtotal - Discount) -->
-                    @if($order->discount > 0)
-                        <tr>
-                            <th>{{ __('Total After Discount') }}</th>
-                            <td>{{ number_format($order->subtotal - $order->discount, 2) }} {{ __('SAR') }}</td>
-                        </tr>
-                    @endif
-
-                    <!-- Shipping Fees -->
-                    <tr>
-                        <th>{{ __('Shipping Fees') }}</th>
-                        <td>{{ number_format($order->shipping_price ?? 0, 2) }} {{ __('SAR') }}</td>
-                    </tr>
-
-                    <!-- VAT -->
-                    <tr>
-                        <th>{{ __('VAT') }}</th>
-                        <td>{{ number_format($order->vat_amount, 2) }} {{ __('SAR') }}</td>
-                    </tr>
-
-                    <!-- Total After Tax (Subtotal - Discount + Shipping + VAT) -->
-                    <tr>
-                        <th>{{ __('Total After Tax') }}</th>
-                        <td>{{ number_format(($order->subtotal - $order->discount) + ($order->shipping_price ?? 0) + $order->vat_amount, 2) }} {{ __('SAR') }}</td>
-                    </tr>
-
-                    <!-- Wallet Deduction -->
-                    @if($order->wallet_deduction > 0)
-                        <tr>
-                            <th>{{ __('Wallet Deduction') }}</th>
-                            <td>{{ number_format($order->wallet_deduction, 2) }} {{ __('SAR') }}</td>
-                        </tr>
-                    @endif
-
-                    <!-- Final Total Due -->
-                    <tr class="total-row">
-                        <th>{{ __('Total Due') }}</th>
-                        <td>{{ number_format($order->total, 2) }} {{ __('SAR') }}</td>
-                    </tr>
-                </table>
-            </div>
-            <div class="clear"></div>
-        </div>
-        <div class="clear"></div>
         
         <div class="footer">
             <p>{{ __('Thank you for your business!') }}</p>
