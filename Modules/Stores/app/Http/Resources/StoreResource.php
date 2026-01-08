@@ -22,6 +22,7 @@ class StoreResource extends JsonResource
             'city_id' => $this->city_id,
             'otp_verified' => (bool) $this->otp_verified,
             'is_notify' => (bool) $this->is_notify,
+            'has_new_notifications' => method_exists($this->resource, 'unreadNotifications') ? $this->resource->unreadNotifications()->exists() : false,
             'account_status' => $this->account_status,
             'city' => [
                 'name' => optional($this->city)->name,
