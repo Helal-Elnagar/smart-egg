@@ -57,6 +57,7 @@ class LandingController extends Controller
         // Map URL slugs to database slugs
         $slugMap = [
             'privacy' => 'policy',
+            'refund' => 'refund-policy',
             'about' => 'about-us',
         ];
         $mapped = $slugMap[$slug] ?? $slug;

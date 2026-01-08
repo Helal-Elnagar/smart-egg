@@ -59,11 +59,6 @@ class PageController extends Controller
         $data = $request->validated();
         $data['is_active'] = $request->has('is_active');
 
-        // Generate slug from Arabic title
-        $default_lang = config('app.locale', 'ar');
-        $title = $data['title'][$default_lang] ?? $data['title']['en'] ?? '';
-        $data['slug'] = \Str::slug($title);
-
         $item->update($data);
 
         noty()->success(__('Page Updated Successfully'));

@@ -83,7 +83,7 @@ class StoreService
         }
 
         if (! $store->otp_verified) {
-            return Responder::error(__('Your account is not verified yet.'), [], 403);
+            return Responder::error(__('Your account is not verified yet.'), [], 413);
         }
 
         if ($store->account_status == 'pending') {
