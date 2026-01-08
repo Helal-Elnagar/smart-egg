@@ -195,7 +195,12 @@ class OrderService
                         $walletService->payment(
                             $user,
                             $order->total,
-                            "دفع قيمة الطلب رقم {$order->order_number}"
+                            "دفع قيمة الطلب رقم {$order->order_number}",
+                            [
+                                'order_id' => $order->id,
+                                'order_number' => $order->order_number,
+                                'payment_date' => now()->toDateTimeString(),
+                            ]
                         );
                         
                         // Mark order as paid but keep status as pending
