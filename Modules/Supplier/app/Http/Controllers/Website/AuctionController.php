@@ -146,7 +146,7 @@ class AuctionController extends Controller
             'notes' => 'الملاحظات',
         ]);
 
-        $auction = Auction::with('organization', 'items')->findOrFail($id);
+        $auction = Auction::with('organization', 'items.product', 'items.variant')->findOrFail($id);
         $user = auth()->user();
 
         // Validation: Check if offer price is lower than supplier's product pricing
@@ -170,7 +170,8 @@ class AuctionController extends Controller
                         // Assuming supplier price is the ceiling/max price? Or simply a reference?
                         // "price must be lower that the price that the supplier added" -> Strict check.
                         if ($offerUnitPrice >= $supplierVariant->price) {
-                            return back()->withErrors(['prices' => "سعر العرض للمنتج {$item->product->name} يجب أن يكون أقل من سعرك المحدد ({$supplierVariant->price})"])->withInput();
+                            $variantName = $item->variant ? ' - ' . __($item->variant->name) : '';
+                            return back()->withErrors(['prices' => "سعر العرض للمنتج {$item->product->name}{$variantName} يجب أن يكون أقل من سعرك المحدد ({$supplierVariant->price})"])->withInput();
                         }
                     } else {
                         // If product not in supplier pricing, they shouldn't have received this auction.

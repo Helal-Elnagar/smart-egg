@@ -28,7 +28,7 @@ class MarketController extends Controller
 
         $columns = $allVariants->map(fn ($v) => [
             'id' => $v->id,
-            'label' => $v->name,
+            'label' => __($v->name),
             'type' => $v->type,
         ]);
 
@@ -84,6 +84,7 @@ class MarketController extends Controller
             return [
                 'supplier_id' => $s->id,
                 'supplier_name' => $s->name,
+                'logo_url' => $s->image_url,
                 'cells' => $cells,
             ];
         });
@@ -135,7 +136,7 @@ class MarketController extends Controller
 
                     return [
                         'variant_id' => $pv->variant_id,
-                        'variant_name' => $pv->variant?->name,
+                        'variant_name' => $pv->variant?->name ? __($pv->variant->name) : null,
                         'price' => (float) ($current ?? $pv->price),
                         'direction' => $direction,
                         'units_per_package' => $pv->units_per_package,
@@ -154,6 +155,7 @@ class MarketController extends Controller
             return [
                 'supplier_id' => $s->id,
                 'supplier_name' => $s->name,
+                'logo_url' => $s->image_url,
                 'products' => $products,
             ];
         });
