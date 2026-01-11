@@ -1,6 +1,5 @@
 ---
-description: Comprehensive project rules, architecture, and design patterns for Trae
-globs: **/*.php, **/*.blade.php, **/*.js, **/*.json, **/*.md
+alwaysApply: true
 ---
 # Trae Project Context & Rules
 

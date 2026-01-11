@@ -18,7 +18,7 @@ class ProductVariantResource extends JsonResource
             'price' => $this->price,
             'weight' => $this->weight,
             'total_price' => $this->total_price,
-            'img' => $this->getFirstMediaUrl('image') ?: ($this->product?->getFirstMediaUrl('products') ?: asset('storage/images/default.png')),
+            'img' => $this->image,
             'product_type' => $this->product?->product_type,
             'is_favorite' => $this->is_favorite,
         ];
