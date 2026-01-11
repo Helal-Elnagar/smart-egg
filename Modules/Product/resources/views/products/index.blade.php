@@ -55,12 +55,12 @@
 <script>
     $(document).ready(function() {
         // Trigger Image Upload
-        $(document).on('click', '.trigger-image-upload', function() {
+        $(document).off('click.triggerImageUpload').on('click.triggerImageUpload', '.trigger-image-upload', function() {
             $(this).siblings('input[type="file"]').click();
         });
 
         // Change button style on selection
-        $(document).on('change', '.variant-image-input', function() {
+        $(document).off('change.variantImageInput').on('change.variantImageInput', '.variant-image-input', function() {
             var btn = $(this).siblings('.trigger-image-upload');
             if (this.files.length > 0) {
                 btn.removeClass('btn-outline-secondary').addClass('btn-outline-primary');
@@ -129,7 +129,7 @@
         });
 
         // Add Variant Form Submit
-        $(document).on('submit', '.add-variant-form', function(e) {
+        $(document).off('submit.addVariantForm').on('submit.addVariantForm', '.add-variant-form', function(e) {
             e.preventDefault();
             var form = $(this);
             var container = form.closest('.variant-manager');
@@ -170,7 +170,7 @@
         (function(){
             var variantDeleteUrl = null;
             var variantDeleteContainer = null;
-            $(document).on('click', '.delete-variant-btn', function() {
+            $(document).off('click.deleteVariantBtn').on('click.deleteVariantBtn', '.delete-variant-btn', function() {
                 var btn = $(this);
                 variantDeleteUrl = btn.data('url');
                 variantDeleteContainer = btn.closest('.variant-manager');
@@ -210,7 +210,7 @@
         })();
 
         // Update Variant (Single Row)
-        $(document).on('click', '.update-variant-btn', function() {
+        $(document).off('click.updateVariantBtn').on('click.updateVariantBtn', '.update-variant-btn', function() {
             var btn = $(this);
             var url = btn.data('url');
             var row = btn.closest('.variant-row');
