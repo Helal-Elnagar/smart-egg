@@ -155,7 +155,7 @@ return Responder::success(__('OTP_verified_successfully'));
        }
 
         if (! $org->otp_verified) {
-            return Responder::error(__('Your account is not verified yet.'), [], 403);
+            return Responder::error(__('Your account is not verified yet.'), [], 413);
         }
 
         if ($org->account_status == 'pending') {
