@@ -29,7 +29,11 @@
             </div>
             <div class="col-md-2">
                 <label class="small text-muted">{{ __('Price/Carton') }}</label>
-                <input type="number" step="0.01" name="price" placeholder="{{ __('SAR') }}" class="form-control form-control-sm" required>
+                <input type="number" step="0.01" name="price" placeholder="{{ __('Price') }}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-md-2">
+                <label class="small text-muted">{{ __('Image') }}</label>
+                <input type="file" name="image" class="form-control form-control-sm" accept="image/*">
             </div>
         @elseif($product->product_type == 'meat')
             <div class="col-md-2">
@@ -41,8 +45,12 @@
                 <input type="number" name="units_per_package" placeholder="{{ __('Count') }}" class="form-control form-control-sm" required>
             </div>
             <div class="col-md-2">
-                <label class="small text-muted">{{ __('Price') }}</label>
-                <input type="number" step="0.01" name="price" placeholder="{{ __('SAR') }}" class="form-control form-control-sm" required>
+                <label class="small text-muted">{{ __('Price/Kg') }}</label>
+                <input type="number" step="0.01" name="price" placeholder="{{ __('Price') }}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-md-2">
+                <label class="small text-muted">{{ __('Image') }}</label>
+                <input type="file" name="image" class="form-control form-control-sm" accept="image/*">
             </div>
         @elseif($product->product_type == 'organics')
             <div class="col-md-2">
@@ -50,8 +58,12 @@
                 <input type="number" step="0.001" name="weight" placeholder="{{ __('Weight') }}" class="form-control form-control-sm" required>
             </div>
             <div class="col-md-2">
-                <label class="small text-muted">{{ __('Price') }}</label>
-                <input type="number" step="0.01" name="price" placeholder="{{ __('SAR') }}" class="form-control form-control-sm" required>
+                <label class="small text-muted">{{ __('Price/Kg') }}</label>
+                <input type="number" step="0.01" name="price" placeholder="{{ __('Price') }}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-md-2">
+                <label class="small text-muted">{{ __('Image') }}</label>
+                <input type="file" name="image" class="form-control form-control-sm" accept="image/*">
             </div>
         @endif
         
@@ -85,6 +97,7 @@
                         <th>{{ __('Price') }}</th>
                         <th>{{ __('Total Price') }}</th>
                     @endif
+                    <th class="text-center">{{ __('Image') }}</th>
                     <th>{{ __('Availability') }}</th>
                     <th class="text-center">{{ __('Actions') }}</th>
                 </tr>
@@ -108,6 +121,19 @@
                         <td><input type="number" step="0.01" class="form-control form-control-sm" name="price" value="{{ $v->price }}" disabled></td>
                         <td class="align-middle">{{ number_format($v->total_price, 2) }}</td>
                     @endif
+                    <td class="align-middle text-center">
+                        <div class="image-upload-wrapper">
+                            <input type="file" name="image" class="d-none variant-image-input" accept="image/*">
+                            <button type="button" class="btn btn-sm btn-outline-secondary trigger-image-upload" title="{{ __('Upload Image') }}">
+                                <i class="bi bi-image"></i>
+                            </button>
+                            @if($v->hasMedia('image'))
+                                <a href="{{ $v->getFirstMediaUrl('image') }}" target="_blank">
+                                    <img src="{{ $v->getFirstMediaUrl('image') }}" class="mt-1 rounded" style="width: 24px; height: 24px;">
+                                </a>
+                            @endif
+                        </div>
+                    </td>
                     <td class="align-middle text-center">
                         {!! toggleBooleanView($v, route('dashboard.model.toggle', ['model' => 'ProductVariant', 'id' => $v->id, 'field' => 'is_active', 'module' => 'Product']), 'is_active') !!}
                     </td>

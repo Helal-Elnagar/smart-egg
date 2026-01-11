@@ -5,6 +5,7 @@ namespace Modules\Product\App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Modules\Product\App\Http\Requests\VariantUpdateRequest;
 use Modules\Product\Models\Product;
 use Modules\Product\Models\ProductVariant;
 use Modules\Product\Models\Variant;
@@ -104,30 +105,10 @@ class VariantController extends Controller
     /**
      * Update an existing variant.
      */
-    public function update(Request $request, ProductVariant $variant)
+    public function update(VariantUpdateRequest $request, ProductVariant $variant)
     {
         $product = $variant->product;
-
-        // Validation
-        $rules = [
-            'is_active' => 'nullable|boolean',
-            'is_available' => 'nullable|boolean',
-        ];
-
-        if ($product->product_type === 'egg') {
-            $rules['units_per_package'] = 'required|integer'; // Trays per carton
-            $rules['items_per_unit'] = 'required|integer'; // Eggs per tray
-            $rules['price'] = 'required|numeric|min:0'; // Price per carton
-        } elseif ($product->product_type === 'meat') {
-            $rules['weight'] = 'required|numeric|min:0'; // Carton Weight
-            $rules['units_per_package'] = 'required|integer'; // Trays/Bags count
-            $rules['price'] = 'required|numeric|min:0'; // Price per Kg
-        } elseif ($product->product_type === 'organics') {
-            $rules['weight'] = 'required|numeric|min:0'; // Bag Weight
-            $rules['price'] = 'required|numeric|min:0'; // Price per Kg
-        }
-
-        $validated = $request->validate($rules);
+        $validated = $request->validated();
 
         // Calculation
         $totalPrice = 0;
@@ -145,8 +126,6 @@ class VariantController extends Controller
             'items_per_unit' => $validated['items_per_unit'] ?? null,
             'price' => $validated['price'],
             'total_price' => $totalPrice,
-            // Only update these if present? No, the row update likely sends everything or nothing.
-            // But usually toggles are separate. Let's assume this is just for data update.
         ]);
 
         return response()->json([
