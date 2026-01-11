@@ -8,7 +8,7 @@ use Illuminate\Notifications\Notification;
 use Modules\Auction\Models\AuctionOffer;
 use App\Notifications\Channels\FirebaseChannel;
 
-class OfferAcceptedNotification extends Notification implements ShouldQueue
+class OfferAcceptedNotification extends Notification
 {
     use Queueable;
 
