@@ -81,6 +81,10 @@ class AddressService
             return false;
         }
 
+        if (\Modules\Auction\Models\Auction::where('address_id', $id)->exists() || \Modules\Order\Models\Order::where('address_id', $id)->exists()) {
+            throw new \Exception(__('This address cannot be deleted because it is associated with an order or auction.'));
+        }
+
         return (bool) $this->repo->delete($id);
     }
 }
