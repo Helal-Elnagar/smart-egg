@@ -12,6 +12,9 @@ class BankResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'is_active' => (bool) $this->is_active,
+            'account_number' => $this->account_number,
+            'branch_address' => $this->branch_address,
+            'iban' => $this->iban,
             'image_url' => $this->image_url, // Using the accessor defined in model
         ];
     }

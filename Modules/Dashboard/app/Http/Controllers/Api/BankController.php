@@ -14,6 +14,9 @@ class BankController extends Controller
         $data = $items->map(fn (Bank $bank) => [
             'id' => $bank->id,
             'name' => $bank->name,
+            'account_number' => $bank->account_number,
+            'branch_address' => $bank->branch_address,
+            'iban' => $bank->iban,
             'image_url' => $bank->image_url,
         ]);
 

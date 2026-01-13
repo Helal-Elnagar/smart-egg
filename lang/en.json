@@ -399,5 +399,20 @@
     "notifications.order_cancellation_rejected_title": "Order Cancellation Rejected",
     "notifications.order_cancellation_rejected_message": "Your cancellation request for order #:order_id has been rejected.",
     "notifications.new_coupon_title": "New Coupon Available!",
-    "notifications.new_coupon_message": "Use code :code to get :discount discount."
+    "notifications.new_coupon_message": "Use code :code to get :discount discount.",
+    "bank.validation.name.required": "The bank name field is required.",
+    "bank.validation.name.string": "The bank name must be a string.",
+    "bank.validation.name.max": "The bank name must not be greater than 255 characters.",
+    "bank.validation.is_active.boolean": "The status field must be true or false.",
+    "bank.validation.image.image": "The image must be a valid image file.",
+    "bank.validation.image.max": "The image must not be greater than 4096 kilobytes.",
+    "bank.validation.account_number.required": "The account number field is required.",
+    "bank.validation.account_number.string": "The account number must be a string.",
+    "bank.validation.account_number.max": "The account number must not be greater than 255 characters.",
+    "bank.validation.branch_address.required": "The branch address field is required.",
+    "bank.validation.branch_address.string": "The branch address must be a string.",
+    "bank.validation.branch_address.max": "The branch address must not be greater than 255 characters.",
+    "bank.validation.iban.required": "The IBAN field is required.",
+    "bank.validation.iban.string": "The IBAN must be a string.",
+    "bank.validation.iban.regex": "The IBAN must start with SA and contain exactly 24 characters."
 }
