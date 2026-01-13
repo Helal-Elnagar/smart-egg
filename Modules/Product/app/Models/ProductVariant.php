@@ -5,10 +5,14 @@ namespace Modules\Product\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Traits\HasAutoMedia;
+use Spatie\MediaLibrary\HasMedia;
 
-class ProductVariant extends Model
+class ProductVariant extends Model implements HasMedia
 {
-    use HasFactory;
+    use HasFactory, HasAutoMedia;
+
+    protected $autoMedia = ['image' => 'image'];
 
     protected $fillable = [
         'product_id',
@@ -56,6 +60,11 @@ class ProductVariant extends Model
     public function favorites()
     {
         return $this->hasMany(Favorite::class);
+    }
+
+     public function getImageAttribute()
+    {
+        return $this->getFirstMediaUrl('image') ?: asset('supplier/images/01.png');
     }
 
     public function getIsFavoriteAttribute()

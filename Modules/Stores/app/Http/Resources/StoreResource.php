@@ -18,10 +18,11 @@ class StoreResource extends JsonResource
             'registration_issue_date' => optional($this->registration_issue_date)->format('Y-m-d'),
             'registration_expiry_date' => optional($this->registration_expiry_date)->format('Y-m-d'),
             'tax_number' => $this->tax_number,
-            'region_id' => $this->region_id,
-            'city_id' => $this->city_id,
+            'region_id' =>(int) $this->region_id,
+            'city_id' => (int) $this->city_id,
             'otp_verified' => (bool) $this->otp_verified,
             'is_notify' => (bool) $this->is_notify,
+            'has_new_notifications' => method_exists($this->resource, 'unreadNotifications') ? $this->resource->unreadNotifications()->exists() : false,
             'account_status' => $this->account_status,
             'city' => [
                 'name' => optional($this->city)->name,

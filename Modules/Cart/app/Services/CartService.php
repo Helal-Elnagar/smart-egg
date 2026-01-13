@@ -169,10 +169,10 @@ class CartService
     /**
      * Apply coupon to cart
      */
-public function applyCoupon($user, string $couponCode): Cart
-{
-    $cart = $this->getOrCreateCart($user);
-    $coupon = Coupon::where('code', $couponCode)->firstOrFail();
+    public function applyCoupon($user, string $couponCode): Cart
+    {
+        $cart = $this->getOrCreateCart($user);
+        $coupon = Coupon::where('code', $couponCode)->firstOrFail();
 
     if (! $coupon->isValid()) {
         throw new \Exception(__('cart.coupon_invalid'));
@@ -215,7 +215,7 @@ public function applyCoupon($user, string $couponCode): Cart
 
         $this->recalculateCartTotals($cart);
 
-        return $cart->fresh(['cartItems.product', 'coupon']);
+        return $this->getCartWithRelations($user);
     }
 
     /**

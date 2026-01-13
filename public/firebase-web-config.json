@@ -1,11 +1,12 @@
 {
   "config": {
-     "apiKey": "AIzaSyASQMOklxgh-FlO_V0NQqwGWrpWjMaAdFI",
-  "authDomain": "smart-egg-bb5a4.firebaseapp.com",
-  "projectId": "smart-egg-bb5a4",
-  "storageBucket": "smart-egg-bb5a4.firebasestorage.app",
-  "messagingSenderId": "207277441326",
-  "appId": "1:207277441326:web:070c74034384a26a8ababf"
+     "apiKey": "AIzaSyDc_hW4sXqWffPnGFgDmxbjtLmlJIUT6Xg",
+  "authDomain": "smart-egg-2568f.firebaseapp.com",
+  "projectId": "smart-egg-2568f",
+  "storageBucket": "smart-egg-2568f.firebasestorage.app",
+  "messagingSenderId": "892758502514",
+  "appId": "1:892758502514:web:ab28fc466064797f8ae6eb"
   },
-  "vapidKey": "BFF_BbSJEgqzDlxQb61TH0GgrzCTVC42wURLEKRqPgzuCHJNJlEDLQjlpnclxO7N5d-MjRbm_mURHV1KMlnqxak"
+  "vapidKey": "BENvxigsKoif58r_S1iXRAQftqI9dbABSjZ4rG4PzrNu1ZV-nPzyBB_-EUEvLRPT_8NUrbIb8aIRlvpczzwsQxQ"
 }
+

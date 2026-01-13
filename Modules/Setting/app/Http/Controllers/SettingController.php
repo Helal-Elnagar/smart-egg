@@ -69,6 +69,19 @@ class SettingController extends Controller
         return $this->renderPage('terms', __('Terms and Conditions'));
     }
 
+    public function privacy()
+    {
+        $page = Page::where('slug', 'privacy-policy')->where('is_active', true)->first();
+        if (!$page) {
+            $page = Page::where('slug', 'privacy')->where('is_active', true)->first();
+        }
+        if (!$page) {
+            $page = Page::where('slug', 'policy')->where('is_active', true)->first();
+        }
+        
+        return $this->renderPageView($page, __('Privacy Policy'));
+    }
+
     private function renderPage($slug, $defaultTitle)
     {
         $page = Page::where('slug', $slug)->where('is_active', true)->first();

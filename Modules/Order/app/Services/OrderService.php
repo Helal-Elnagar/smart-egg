@@ -14,6 +14,7 @@ use Modules\Product\Models\ProductVariant;
 use Modules\Wallet\Enums\TransactionStatus;
 use Modules\Wallet\Enums\TransactionType;
 use Modules\Wallet\Services\WalletService;
+use Illuminate\Support\Facades\DB;
 
 class OrderService
 {
@@ -50,6 +51,7 @@ class OrderService
 
     public function createOrder($user, array $data): Order
     {
+        DB::beginTransaction();
         try {
             // Get User Cart
             $cart = Cart::where('user_id', $user->id)
@@ -184,6 +186,7 @@ class OrderService
                 if ($paymentMethod) {
                     $walletService = app(WalletService::class);
                     $balance = $walletService->getUserBalance($user);
+                    $paymentTx = null;
 
                     if ($paymentMethod->name === 'Wallet') {
                         if ($balance < $order->total) {
@@ -193,23 +196,29 @@ class OrderService
                         $walletService->payment(
                             $user,
                             $order->total,
-                            "دفع قيمة الطلب رقم {$order->order_number}"
+                            "دفع قيمة الطلب رقم {$order->order_number}",
+                            [
+                                'order_id' => $order->id,
+                                'order_number' => $order->order_number,
+                                'payment_method_name' => $paymentMethod->name,
+                                'payment_date' => now()->toDateTimeString(),
+                            ]
                         );
                         
-                        // Mark order as paid
+                        // Mark order as paid but keep status as pending
                         $order->update([
-                            'status' => OrderStatus::PROCESSING->value,
+                            'status' => OrderStatus::PENDING->value,
                             'paid_at' => now(),
                         ]);
 
                     } else {
-                        $walletService->generateTransaction(
+                        $paymentTx = $walletService->generateTransaction(
                             $user,
                             $order->total,
                             TransactionType::PAYMENT,
-                            TransactionStatus::COMPLETED,
+                            TransactionStatus::PENDING,
                             $balance,
-                            $balance, // Balance doesn't change for external payments
+                            $balance,
                             "دفع قيمة الطلب رقم {$order->order_number} بواسطة {$paymentMethod->name}",
                             [
                                 'payment_method_id' => $paymentMethod->id,
@@ -240,16 +249,28 @@ class OrderService
             // Initialize payment if method requires online payment
             if ($data['payment_method_id'] != 1) {
                 $this->initializePayment($order);
+                if (isset($paymentTx)) {
+                    $order->refresh();
+                    $meta = $paymentTx->meta ?? [];
+                    $meta['gateway_order_id'] = (string) ($order->gateway_order_id ?? '');
+                    $meta['payment_redirect_url'] = (string) ($order->payment_redirect_url ?? '');
+                    $paymentTx->update(['meta' => $meta]);
+                }
             }
 
             // Reload order with relationships
-            return $order->load([
+            $order->load([
                 'orderItems.product',
                 'coupon',
                 'paymentMethod',
                 'reason',
             ]);
+
+            DB::commit();
+
+            return $order;
         } catch (\Exception $e) {
+            DB::rollBack();
             throw new \Exception('Failed to create order: '.$e->getMessage());
         }
     }
@@ -481,9 +502,9 @@ class OrderService
                 return;
             }
 
-            // Skip cash-like methods
+            // Skip cash-like methods and Wallet
             $name = strtolower(trim($paymentMethod->name));
-            if (in_array($name, ['cash', 'cod', 'cash on delivery'], true)) {
+            if (in_array($name, ['cash', 'cod', 'cash on delivery', 'wallet'], true)) {
                 return;
             }
 

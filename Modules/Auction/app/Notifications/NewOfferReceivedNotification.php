@@ -7,7 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 use Modules\Auction\Models\AuctionOffer;
 
-class NewOfferReceivedNotification extends Notification implements ShouldQueue
+class NewOfferReceivedNotification extends Notification
 {
     use Queueable;
 

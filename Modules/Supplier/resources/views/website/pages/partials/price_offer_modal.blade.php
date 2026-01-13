@@ -27,14 +27,14 @@
                     <img class="img-responsive" src="{{ $item->product->image_url ?? asset('images/01.png') }}" alt="product image">
                   </div>
                   <div class="product-text">
-                    <h3 class="product-title">{{ $item->product->name }} @if($item->variant) - {{ $item->variant->name }} @endif</h3>
+                    <h3 class="product-title">{{ $item->product->name }} @if($item->variant) - {{ __($item->variant->name) }} @endif</h3>
                     <ul class="product-details-list">
                       <li>
                         <i class="las la-border-all product-details-list-icon"></i> {{ __($item->product->product_type) }}
                       </li>
                       @if($item->variant)
                       <li>
-                        <i class="las la-weight-hanging product-details-list-icon"></i> {{ $item->variant->name }}
+                        <i class="las la-weight-hanging product-details-list-icon"></i> {{ __($item->variant->name) }}
                       </li>
                       @endif
                     </ul>

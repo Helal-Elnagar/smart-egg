@@ -4,6 +4,9 @@ namespace Modules\Setting\Services;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
+use Modules\Admin\Models\Admin;
+use Modules\Notification\Notifications\PushNotificationMessage;
 use Modules\Setting\Models\ContactUs;
 
 class ContactUsService
@@ -51,6 +54,27 @@ class ContactUsService
             'user_id' => $contactUs->user_id,
             'ip' => request()->ip(),
         ]);
+
+        // Send notification to admins
+        try {
+            $admins = Admin::where('is_active', true)->get();
+            
+            if ($admins->isNotEmpty()) {
+                Notification::send($admins, new PushNotificationMessage(
+                    titleAr: 'رسالة تواصل جديدة',
+                    titleEn: 'New Contact Us Message',
+                    messageAr: 'تم استلام رسالة جديدة من ' . ($contactUs->name ?? 'زائر'),
+                    messageEn: 'New message received from ' . ($contactUs->name ?? 'Guest'),
+                    type: 'contact_us',
+                    additionalData: [
+                        'id' => $contactUs->id,
+                        'type' => 'contact_us'
+                    ]
+                ));
+            }
+        } catch (\Exception $e) {
+            Log::error('Failed to send contact us notification to admins', ['error' => $e->getMessage()]);
+        }
 
         return $contactUs;
     }

@@ -308,11 +308,11 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
         });
     }
 
-    public function payment($user, $amount, $description = null)
+    public function payment($user, $amount, $description = null, $meta = null)
     {
         [$type, $id] = $this->extractWalletable($user);
 
-        return DB::transaction(function () use ($type, $id, $amount, $description, $user) {
+        return DB::transaction(function () use ($type, $id, $amount, $description, $user, $meta) {
             $wallet = Wallet::query()
                 ->lockForUpdate()
                 ->where('walletable_type', $type)
@@ -335,7 +335,7 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
 
             $balanceAfter = $balanceBefore - $amount;
 
-            $transaction = $this->generateTransaction($user, $amount, TransactionType::PAYMENT, TransactionStatus::COMPLETED, $balanceBefore, $balanceAfter, $description);
+            $transaction = $this->generateTransaction($user, $amount, TransactionType::PAYMENT, TransactionStatus::COMPLETED, $balanceBefore, $balanceAfter, $description, $meta);
 
             $wallet->update(['balance' => $balanceAfter]);
 

@@ -11,7 +11,7 @@ class DepositRequest extends BasicRequest
         return [
             'amount' => 'required|numeric|min:1',
             'description' => 'nullable|string|max:255',
-            'payment_method_id' => 'nullable|exists:payment_methods,id',
+            'payment_method_id' => 'required|exists:payment_methods,id',
         ];
     }
 

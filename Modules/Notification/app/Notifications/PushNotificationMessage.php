@@ -7,7 +7,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class PushNotificationMessage extends Notification implements ShouldQueue
+class PushNotificationMessage extends Notification
 {
     use Queueable;
 

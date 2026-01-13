@@ -8,7 +8,7 @@ use Illuminate\Notifications\Notification;
 use Modules\Auction\Enums\AuctionStatus;
 use Modules\Auction\Models\Auction;
 
-class AuctionStatusChangedNotification extends Notification implements ShouldQueue
+class AuctionStatusChangedNotification extends Notification
 {
     use Queueable;
 

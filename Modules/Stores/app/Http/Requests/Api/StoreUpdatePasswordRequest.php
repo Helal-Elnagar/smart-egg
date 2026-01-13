@@ -28,5 +28,20 @@ use App\Http\Requests\BasicRequest;
     });
   }
 
+   public function messages(): array 
+  {
+    return [
+      'password.required' => __('password_required'),
+      'password.min' => __('password_min'),
+      'password.max' => __('password_max'),
+      'password.confirmed' => __('password_confirmed'),
+      'old_password.required' => __('old_password_required'),
+      'old_password.min' => __('old_password_min'),
+      'old_password.max' => __('old_password_max'),
+      'old_password.incorrect_old_pass' => __('incorrect_old_pass'),
+      'password.same_password' => __('same_password'),
+    ];
+  }
+
 
 }

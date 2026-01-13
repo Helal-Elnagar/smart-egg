@@ -14,7 +14,6 @@ use Modules\Stores\App\Http\Requests\Api\StoreVerifyOtpRequest;
 use Modules\Stores\App\Http\Requests\Api\StoreUpdateProfileRequest;
 use Modules\Stores\App\Http\Requests\Api\StoreUpdatePasswordRequest;
 use Illuminate\Support\Arr;
-use Illuminate\Http\Request;
 
 class StoreAuthController extends Controller
 {

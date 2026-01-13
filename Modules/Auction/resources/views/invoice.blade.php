@@ -49,17 +49,16 @@
     @php
         $acceptedOffer = $auction->offers->where('status','accepted')->first();
         $items = $acceptedOffer ? $acceptedOffer->items : ($auction->relationLoaded('items') ? $auction->items : collect());
-        $itemsCount = $items ? $items->count() : 0;
+        $rowCount = $items ? $items->count() : 0;
         $totalQty = $items ? (int) $items->sum('quantity') : 0;
-        $farmOffer = $acceptedOffer ? (float) $acceptedOffer->price : null;
+        
+        $farmOffer = $acceptedOffer ? ((float) $acceptedOffer->price + ($auction->fees_vat ?? 0)) : null;
         $finalValue = $auction->total_amount ?? null;
         $shipping = $auction->fees_shipping ?? null;
         $insuranceCompany = $auction->relationLoaded('insuranceCompany') ? $auction->insuranceCompany : (\Modules\Company\App\Models\Company::find($auction->insurance_company_id));
         $insurance = ($insuranceCompany && $insuranceCompany->type === \Modules\Company\App\Models\Company::TYPE_INSURANCE) ? (float) $insuranceCompany->fees : null;
-        $boursePrice = null;
-        $orderDetails = null;
-        $cartonPrice = $finalValue;
-        $platePrice = ($finalValue && $totalQty > 0) ? round(($finalValue / $totalQty), 2) : null;
+        
+        $supplierId = $acceptedOffer ? $acceptedOffer->supplier_id : $auction->supplier_id;
 
         $headers = [
             'رقم الطلب',
@@ -72,28 +71,17 @@
             'القيمة النهائية',
         ];
         $farmOfferHeader = 'عرض السعر من المزرعة (شامل الضريبة)';
-
-        $rowData = [
-            '#'.$auction->id,
-            $orderDetails ?? '-',
-            $boursePrice !== null ? number_format($boursePrice, 2) : '-',
-            $totalQty > 0 ? $totalQty : '-',
-            $farmOffer !== null ? number_format($farmOffer, 2) : '-',
-            $insurance !== null ? number_format($insurance, 2) : '-',
-            $shipping !== null ? number_format($shipping, 2) : '-',
-            $finalValue !== null ? number_format($finalValue, 2) : '-',
-        ];
     @endphp
     <table>
         <colgroup>
             <col style="width:8%">
+            <col style="width:20%">
             <col style="width:10%">
             <col style="width:6%">
-            <col style="width:6%">
-            <col style="width:30%">
-            <col style="width:6%">
-            <col style="width:8%">
-            <col style="width:8%">
+            <col style="width:20%">
+            <col style="width:10%">
+            <col style="width:10%">
+            <col style="width:10%">
         </colgroup>
         <thead>
         <tr>
@@ -107,17 +95,45 @@
         </tr>
         </thead>
         <tbody>
-        <tr>
-            @foreach($rowData as $cell)
-                <td>{{ $cell }}</td>
+        @if($items && $items->count() > 0)
+            @foreach($items as $index => $item)
+                @php
+                    // Bourse Price Logic per item
+                    $itemBoursePrice = null;
+                    if ($supplierId) {
+                         $pv = \Modules\Product\Models\ProductVariant::where('supplier_id', $supplierId)
+                            ->where('product_id', $item->product_id)
+                            ->where('variant_id', $item->variant_id)
+                            ->first();
+                         if ($pv) {
+                             $itemBoursePrice = $pv->price;
+                         }
+                    }
+                    
+                    $itemName = ($item->product->name ?? '') . ($item->variant->name ? ' - ' . $item->variant->name : '');
+                @endphp
+                <tr>
+                    @if($index === 0)
+                        <td rowspan="{{ $rowCount }}">#{{ $auction->id }}</td>
+                    @endif
+                    
+                    <td>{{ $itemName }}</td>
+                    <td>{{ $itemBoursePrice !== null ? number_format($itemBoursePrice, 2) : '-' }}</td>
+                    <td>{{ $item->quantity }}</td>
+
+                    @if($index === 0)
+                        <td rowspan="{{ $rowCount }}">{{ $farmOffer !== null ? number_format($farmOffer, 2) : '-' }}</td>
+                        <td rowspan="{{ $rowCount }}">{{ $insurance !== null ? number_format($insurance, 2) : '-' }}</td>
+                        <td rowspan="{{ $rowCount }}">{{ $shipping !== null ? number_format($shipping, 2) : '-' }}</td>
+                        <td rowspan="{{ $rowCount }}">{{ $finalValue !== null ? number_format($finalValue, 2) : '-' }}</td>
+                    @endif
+                </tr>
             @endforeach
-        </tr>
-        <tr class="highlight-row">
-            <td colspan="11">{{ $cartonPrice !== null ? 'سعر الكرتون — ' . number_format($cartonPrice, 2) . ' ريال' : 'سعر الكرتون — -' }}</td>
-        </tr>
-        <tr class="total-row">
-            <td colspan="11">{{ $platePrice !== null ? 'سعر الطبق — ' . number_format($platePrice, 2) . ' ريال' : 'سعر الطبق — -' }}</td>
-        </tr>
+        @else
+             <tr>
+                <td colspan="8">لا يوجد تفاصيل</td>
+             </tr>
+        @endif
         </tbody>
     </table>
 </div>

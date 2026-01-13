@@ -23,6 +23,7 @@ class VerifyResetOtp extends BasicRequest
     {
         return [
             'otp.digits' => 'كود التفعيل غير صالح، يجب أن يكون مكونًا من 5 أرقام',
+            'otp.required' => 'يجب إدخال كود التفعيل',
         ];
     }
 }

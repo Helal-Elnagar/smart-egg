@@ -75,7 +75,7 @@ class AuctionService
 
     public function listForOrganization(object $org, string $order = 'desc'): JsonResponse
     {
-        $list = $this->auctions->listByOrganization($org, $order);
+        $list = $this->auctions->listByOrganization($org, $order, request('search'));
 
         return Responder::success(\Modules\Auction\App\Http\Resources\OrganizationAuctionResource::collection($list), __('Auctions retrieved successfully'));
     }

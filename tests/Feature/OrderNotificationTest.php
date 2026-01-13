@@ -8,6 +8,7 @@ use Modules\Notification\Notifications\PushNotificationMessage;
 use Modules\Order\App\Services\OrderNotificationService;
 use Modules\Order\Models\Order;
 use Tests\TestCase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class OrderNotificationTest extends TestCase
 {

@@ -20,7 +20,7 @@ class OrganizationAuthController extends Controller
 {
     public function __construct(public OrganizationService $service) {}
 
-    /**
+    /**ب
      * POST `/api/organization/register`
      */
     public function register(OrganizationRegisterRequest $request): JsonResponse

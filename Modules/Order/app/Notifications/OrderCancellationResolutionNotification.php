@@ -8,7 +8,7 @@ use Illuminate\Notifications\Notification;
 use Modules\Order\Models\Order;
 use App\Notifications\Channels\FirebaseChannel;
 
-class OrderCancellationResolutionNotification extends Notification implements ShouldQueue
+class OrderCancellationResolutionNotification extends Notification
 {
     use Queueable;
 

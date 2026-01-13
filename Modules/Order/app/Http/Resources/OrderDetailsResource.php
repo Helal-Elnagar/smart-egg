@@ -52,6 +52,7 @@ class OrderDetailsResource extends JsonResource
             ] : null,
             'status' => $this->status,
             'status_label' => OrderStatus::tryFrom($this->status)?->label(),
+            'payment_status' => $this->paid_at ? 'complete' : 'pending',
             'subtotal' => (float) $this->subtotal,
             'discount' => (float) $this->discount,
             'subtotal_after_discount' => (float) ($this->subtotal - $this->discount),
@@ -62,14 +63,18 @@ class OrderDetailsResource extends JsonResource
             'total_due' => (float) (setting('fees_minimum_order', 0)),
             'total' => (float) $this->total, // Keeping original field for backward compatibility
             'paid_at' => $this->paid_at?->format('Y-m-d H:i:s'),
-            'status_history' => $this->statusHistory->map(function ($history) {
-                return [
-                    'status' => $history->status,
-                    'label' => OrderStatus::tryFrom($history->status)?->label() ?? $history->status,
-                    'created_at' => $history->created_at->format('Y-m-d H:i:s'),
-                    'is_current' => $history->status === $this->status && $history->id === $this->statusHistory->first()->id,
-                ];
-            }),
+            'status_history' => $this->statusHistory
+                ->sortBy('created_at')
+                ->unique('status')
+                ->values()
+                ->map(function ($history) {
+                    return [
+                        'status' => $history->status,
+                        'label' => OrderStatus::tryFrom($history->status)?->label() ?? $history->status,
+                        'created_at' => $history->created_at->format('Y-m-d H:i:s'),
+                        'is_current' => $this->statusHistory->contains('status', $history->status),
+                    ];
+                }),
             'items' => $this->resource->orderItems->map(function ($item) {
                 return [
                     'id' => $item->id,

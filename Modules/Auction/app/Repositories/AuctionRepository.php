@@ -26,10 +26,13 @@ class AuctionRepository extends ModelRepositories
             ->paginate($perPage);
     }
 
-    public function listByOrganization(Model $org, string $order = 'desc'): \Illuminate\Database\Eloquent\Collection
+    public function listByOrganization(Model $org, string $order = 'desc', ?string $search = null): \Illuminate\Database\Eloquent\Collection
     {
         return $this->auction->where('organization_id', $org->getKey())
             ->where('organization_type', get_class($org))
+            ->when($search, function ($q) use ($search) {
+                $q->where('id', 'like', "%$search%");
+            })
             ->with(['items.product', 'items.variant', 'paymentMethod', 'bank', 'company', 'address', 'shippingCompany', 'insuranceCompany'])
             ->orderBy('created_at', $order)
             ->get();
