@@ -11,7 +11,7 @@ class ProductDetailsResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'image' => $this->resource->getFirstMediaUrl('products') ?: asset('storage/images/default.png'),
+            'image' => $this->image,
             'product_type' => $this->product_type,
             'packaging' => $this->packaging->map(fn ($p) => $p->name),
             'units' => $this->units->map(fn ($u) => $u->name),

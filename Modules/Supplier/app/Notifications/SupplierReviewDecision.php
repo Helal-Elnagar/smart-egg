@@ -7,7 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class SupplierReviewDecision extends Notification implements ShouldQueue
+class SupplierReviewDecision extends Notification
 {
     use Queueable;
 

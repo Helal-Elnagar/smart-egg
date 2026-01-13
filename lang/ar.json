@@ -386,6 +386,7 @@
   "Unauthorized": "غير مصرح",
   "Forbidden": "ممنوع",
   "Not Found": "غير موجود",
+  "This address cannot be deleted because it is associated with an order or auction.": "لا يمكن حذف هذا العنوان لأن  مرتبط بالطلب .",
   "Server Error": "خطأ في الخادم",
   "No Permission": "ليس لديك صلاحية للوصول إلى هذه الصفحة",
   "Cannot Delete Yourself": "لا يمكنك حذف حسابك الخاص",

@@ -87,7 +87,11 @@ class AddressController extends Controller
 
         Gate::authorize('delete', $address);
 
-        $ok = $this->service->delete((int) $id);
+        try {
+            $ok = $this->service->delete((int) $id);
+        } catch (\Exception $e) {
+            return Responder::error($e->getMessage(), [], 400);
+        }
 
         return $ok
             ? Responder::success([])

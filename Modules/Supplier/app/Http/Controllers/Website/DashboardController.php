@@ -24,6 +24,8 @@ class DashboardController extends Controller
             AuctionStatus::PROCESSED,
             AuctionStatus::SHIPPING,
             AuctionStatus::SHIPPED_AND_WAITING_DELIVERY,
+            AuctionStatus::RECEIVED,
+
         ];
 
         $totalSales = (float) Auction::query()
@@ -33,6 +35,8 @@ class DashboardController extends Controller
 
         $platformCommissionTotal = (float) Auction::query()
             ->where('supplier_id', $supplier->id)
+                        ->whereIn('status', $ongoingStatuses)
+
             ->sum('fees_platform_commission');
 
         $acceptedOffers = AuctionOffer::query()

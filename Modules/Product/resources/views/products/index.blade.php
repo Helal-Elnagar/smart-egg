@@ -54,6 +54,21 @@
 @push('scripts')
 <script>
     $(document).ready(function() {
+        // Trigger Image Upload
+        $(document).off('click.triggerImageUpload').on('click.triggerImageUpload', '.trigger-image-upload', function() {
+            $(this).siblings('input[type="file"]').click();
+        });
+
+        // Change button style on selection
+        $(document).off('change.variantImageInput').on('change.variantImageInput', '.variant-image-input', function() {
+            var btn = $(this).siblings('.trigger-image-upload');
+            if (this.files.length > 0) {
+                btn.removeClass('btn-outline-secondary').addClass('btn-outline-primary');
+            } else {
+                btn.removeClass('btn-outline-primary').addClass('btn-outline-secondary');
+            }
+        });
+
         // Toggle Variants
         // Use namespace to avoid duplicate bindings if script runs multiple times
         $(document).off('click.toggleVariants').on('click.toggleVariants', '.toggle-variants', function() {
@@ -114,7 +129,7 @@
         });
 
         // Add Variant Form Submit
-        $(document).on('submit', '.add-variant-form', function(e) {
+        $(document).off('submit.addVariantForm').on('submit.addVariantForm', '.add-variant-form', function(e) {
             e.preventDefault();
             var form = $(this);
             var container = form.closest('.variant-manager');
@@ -124,10 +139,14 @@
             submitBtn.prop('disabled', true);
             errorDiv.addClass('d-none');
 
+            var formData = new FormData(this);
+
             $.ajax({
                 url: form.attr('action'),
                 method: 'POST',
-                data: form.serialize(),
+                data: formData,
+                processData: false,
+                contentType: false,
                 success: function(response) {
                     container.closest('td').html(response.html);
                     if (typeof showToast === 'function') {
@@ -151,7 +170,7 @@
         (function(){
             var variantDeleteUrl = null;
             var variantDeleteContainer = null;
-            $(document).on('click', '.delete-variant-btn', function() {
+            $(document).off('click.deleteVariantBtn').on('click.deleteVariantBtn', '.delete-variant-btn', function() {
                 var btn = $(this);
                 variantDeleteUrl = btn.data('url');
                 variantDeleteContainer = btn.closest('.variant-manager');
@@ -191,22 +210,31 @@
         })();
 
         // Update Variant (Single Row)
-        $(document).on('click', '.update-variant-btn', function() {
+        $(document).off('click.updateVariantBtn').on('click.updateVariantBtn', '.update-variant-btn', function() {
             var btn = $(this);
             var url = btn.data('url');
             var row = btn.closest('.variant-row');
             var container = row.closest('.variant-manager');
             
             // Collect data from inputs in the row
-            var data = {
-                _token: '{{ csrf_token() }}',
-                _method: 'PUT'
-            };
+            var formData = new FormData();
+            formData.append('_token', '{{ csrf_token() }}');
+            formData.append('_method', 'PUT'); // Laravel method spoofing for PUT
             
             row.find('input').each(function() {
                 var input = $(this);
                 if (input.attr('name')) {
-                    data[input.attr('name')] = input.val();
+                    if (input.attr('type') === 'file') {
+                        if (input[0].files.length > 0) {
+                            formData.append(input.attr('name'), input[0].files[0]);
+                        }
+                    } else if (input.attr('type') === 'checkbox') {
+                         if (input.is(':checked')) {
+                             formData.append(input.attr('name'), input.val());
+                         }
+                    } else {
+                        formData.append(input.attr('name'), input.val());
+                    }
                 }
             });
 
@@ -215,7 +243,9 @@
             $.ajax({
                 url: url,
                 method: 'POST', // POST with _method: PUT
-                data: data,
+                data: formData,
+                processData: false,
+                contentType: false,
                 success: function(response) {
                     // Refresh the list content
                     if (response.html) {
