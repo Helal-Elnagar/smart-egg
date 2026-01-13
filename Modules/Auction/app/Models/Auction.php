@@ -53,6 +53,7 @@ class Auction extends Model implements HasMedia
 
     protected $casts = [
         'status' => AuctionStatus::class,
+        'product_type' => 'array',
         'closed_at' => 'datetime',
         'delivery_duration' => 'integer',
         'fees_shipping' => 'decimal:2',
