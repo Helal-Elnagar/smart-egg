@@ -186,6 +186,7 @@ class OrderService
                 if ($paymentMethod) {
                     $walletService = app(WalletService::class);
                     $balance = $walletService->getUserBalance($user);
+                    $paymentTx = null;
 
                     if ($paymentMethod->name === 'Wallet') {
                         if ($balance < $order->total) {
@@ -211,13 +212,13 @@ class OrderService
                         ]);
 
                     } else {
-                        $walletService->generateTransaction(
+                        $paymentTx = $walletService->generateTransaction(
                             $user,
                             $order->total,
                             TransactionType::PAYMENT,
-                            TransactionStatus::COMPLETED,
+                            TransactionStatus::PENDING,
                             $balance,
-                            $balance, // Balance doesn't change for external payments
+                            $balance,
                             "دفع قيمة الطلب رقم {$order->order_number} بواسطة {$paymentMethod->name}",
                             [
                                 'payment_method_id' => $paymentMethod->id,
@@ -248,6 +249,13 @@ class OrderService
             // Initialize payment if method requires online payment
             if ($data['payment_method_id'] != 1) {
                 $this->initializePayment($order);
+                if (isset($paymentTx)) {
+                    $order->refresh();
+                    $meta = $paymentTx->meta ?? [];
+                    $meta['gateway_order_id'] = (string) ($order->gateway_order_id ?? '');
+                    $meta['payment_redirect_url'] = (string) ($order->payment_redirect_url ?? '');
+                    $paymentTx->update(['meta' => $meta]);
+                }
             }
 
             // Reload order with relationships

@@ -13,7 +13,7 @@ class SupplierResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
-            'account_type' => $this->account_type,
+            'account_type' => __($this->account_type),
             'review_status' => $this->review_status,
             'is_active' => (bool) $this->is_active,
             'logo_url' => $this->image_url,

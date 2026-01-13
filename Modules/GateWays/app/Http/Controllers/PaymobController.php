@@ -61,6 +61,19 @@ class PaymobController extends Controller
                 $order = \Modules\Order\Models\Order::query()->where('gateway_order_id', $gatewayOrderId)->first();
                 if ($order && ! $order->paid_at) {
                     $order->update(['paid_at' => now()]);
+                    $tx = \Modules\Wallet\Models\Transaction::query()
+                        ->where('type', \Modules\Wallet\Enums\TransactionType::PAYMENT)
+                        ->where('status', \Modules\Wallet\Enums\TransactionStatus::PENDING)
+                        ->where('meta->order_id', $order->id)
+                        ->first();
+                    if ($tx) {
+                        $meta = $tx->meta ?? [];
+                        $meta['payment_date'] = now()->toDateTimeString();
+                        $tx->update([
+                            'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                            'meta' => $meta
+                        ]);
+                    }
                 } else {
                     $auction = \Modules\Auction\Models\Auction::query()->where('gateway_order_id', $gatewayOrderId)->first();
                     if ($auction && $auction->status !== \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING) {
