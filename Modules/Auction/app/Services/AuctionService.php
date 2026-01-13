@@ -98,7 +98,7 @@ class AuctionService
             $auction = Auction::create([
                 'organization_id' => $org->id,
                 'organization_type' => get_class($org),
-                'product_type' => $data['product_type'],
+                'product_type' => is_array($data['product_type']) ? $data['product_type'] : [$data['product_type']],
                 'payment_type' => $data['payment_type'] ?? null,
                 'address_id' => $data['address_id'],
                 'delivery_duration' => $data['delivery_duration'],

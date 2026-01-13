@@ -34,7 +34,16 @@ public function index(Request $request)
             }
 
             if ($request->has('product_type')) {
-                $q->where('product_type', $request->product_type);
+                $type = $request->product_type;
+                if (is_string($type) && str_contains($type, ',')) {
+                    $type = explode(',', $type);
+                }
+                
+                if (is_array($type)) {
+                    $q->whereIn('product_type', $type);
+                } else {
+                    $q->where('product_type', $type);
+                }
             }
         });
 
