@@ -85,6 +85,7 @@ class AuctionResource extends JsonResource
                         'rating' => $rating->rating,
                         'comment' => $rating->comment,
                         'type' => $rating->rated_type, // e.g. supplier, shipping_company
+                        'label' => __($rating->rated_type),
                         'created_at' => $rating->created_at->format('Y-m-d H:i:s'),
                     ];
                 });

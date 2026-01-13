@@ -21,6 +21,7 @@ use Modules\Auction\Notifications\NewOfferReceivedNotification;
 use Modules\Auction\Notifications\AuctionStatusChangedNotification;
 use Modules\Notification\Notifications\PushNotificationMessage;
 use Modules\Auction\App\Http\Resources\OrganizationAuctionResource;
+use Modules\Wallet\Enums\TransactionType;
 
 class AuctionService
 {
@@ -209,7 +210,11 @@ class AuctionService
                 $paymentMethod = PaymentMethod::find($data['payment_method_id']);
                 $paymentMethodName = $paymentMethod ? strtolower($paymentMethod->name) : '';
 
-                if ($paymentMethodName === 'wallet') {
+                // Always record transaction regardless of payment method
+                // Check if wallet payment to deduct balance
+                $isWalletPayment = in_array($paymentMethodName, ['wallet', 'المحفظة', 'محفظة']);
+                
+                if ($isWalletPayment) {
                     $balance = $this->walletService->getUserBalance($org);
                     if ($balance < $totalAmount) {
                         throw new \Exception(__('Insufficient wallet balance'));
@@ -217,18 +222,79 @@ class AuctionService
                     $this->walletService->payment(
                         $org,
                         $totalAmount,
-                        'دفع قيمة المزاد رقم #' . $auction->id
+                        'دفع قيمة المزاد رقم #' . $auction->id,
+                        [
+                            'order_id' => $auction->id,
+                            'auction_id' => $auction->id,
+                            'payment_method_name' => $paymentMethod->name ?? 'Wallet',
+                        ]
                     );
                     $newStatus = AuctionStatus::PAID_AND_PROCESSING;
-                } elseif ($paymentMethodName === 'cash') {
-                    $newStatus = AuctionStatus::PAID_AND_PROCESSING;
                 } else {
-                    $init = $this->initializeAuctionPayment($auction, $org, $totalAmount, (int) $data['payment_method_id']);
-                    $paymentLink = (string) ($init['payment_link'] ?? '');
-                    $newStatus = $init['new_status'] ?? AuctionStatus::WAITING_FOR_PAYMENT_CONFIRMATION_FROM_FINANCE;
+                    // For non-wallet payments (Cash, Visa, etc.), record transaction for history but don't deduct balance
+                    // We use generateTransaction directly via a new helper or exposing it
+                    // Or we can use deposit then payment to simulate flow? No, that affects balance.
+                    // We need a way to record "Payment" that doesn't check/deduct wallet balance but shows in history.
+                    // Let's assume we want to show it as a "Payment" type transaction.
+                    // We'll use a custom method or just create the transaction record.
+                    // Since WalletService::payment enforces balance check, we'll need to manually create the transaction record.
+                    
+                    // We'll use the wallet service to get walletable info and then create transaction
+                    // But WalletService::generateTransaction is public.
+                    // However, we need balanceBefore/After. For external payment, balance doesn't change.
+                    $balance = $this->walletService->getUserBalance($org);
+                    $this->walletService->generateTransaction(
+                        $org,
+                        $totalAmount,
+                        TransactionType::PAYMENT,
+                        TransactionStatus::COMPLETED,
+                        $balance, // Balance before
+                        $balance, // Balance after (unchanged)
+                        'دفع قيمة المزاد رقم #' . $auction->id . ' عبر ' . ($paymentMethod->name ?? 'Unknown'),
+                        [
+                            'order_id' => $auction->id,
+                            'auction_id' => $auction->id,
+                            'payment_method_name' => $paymentMethod->name ?? 'Unknown',
+                            'is_external_payment' => true
+                        ]
+                    );
+
+                    if ($paymentMethodName === 'cash') {
+                        $newStatus = AuctionStatus::PAID_AND_PROCESSING;
+                    } else {
+                        $init = $this->initializeAuctionPayment($auction, $org, $totalAmount, (int) $data['payment_method_id']);
+                        $paymentLink = (string) ($init['payment_link'] ?? '');
+                        $newStatus = $init['new_status'] ?? AuctionStatus::WAITING_FOR_PAYMENT_CONFIRMATION_FROM_FINANCE;
+                    }
                 }
             } elseif (! empty($data['bank_id']) || ! empty($data['company_id'])) {
                 $newStatus = AuctionStatus::WAITING_FOR_PAYMENT_CONFIRMATION_FROM_FINANCE;
+
+                $balance = $this->walletService->getUserBalance($org);
+                $paymentMethodName = 'Unknown';
+                if (!empty($data['bank_id'])) {
+                    $bank = \Modules\Dashboard\Models\Bank::find($data['bank_id']);
+                    $paymentMethodName = $bank ? 'Bank Transfer - ' . $bank->name : 'Bank Transfer';
+                } elseif (!empty($data['company_id'])) {
+                    $company = \Modules\Company\App\Models\Company::find($data['company_id']);
+                    $paymentMethodName = $company ? 'Finance Company - ' . $company->name : 'Finance Company';
+                }
+                
+                $this->walletService->generateTransaction(
+                    $org,
+                    $totalAmount,
+                    TransactionType::PAYMENT,
+                    TransactionStatus::PENDING,
+                    $balance,
+                    $balance,
+                    'دفع قيمة المزاد رقم #' . $auction->id . ' عبر ' . $paymentMethodName,
+                    [
+                        'order_id' => $auction->id,
+                        'auction_id' => $auction->id,
+                        'payment_method_name' => $paymentMethodName,
+                        'is_external_payment' => true
+                    ]
+                );
             }
 
             $auction->update([

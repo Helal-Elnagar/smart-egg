@@ -129,6 +129,14 @@
                     @endif
                 </tr>
             @endforeach
+            <tr class="highlight-row">
+                <td colspan="8">سعر الكرتون — {{ $finalValue !== null ? number_format($finalValue, 2) : '-' }} ريال</td>
+            </tr>
+            {{-- @if($totalQty > 0)
+                <tr class="highlight-row">
+                    <td colspan="8">سعر الطبق — {{ $finalValue !== null ? number_format($finalValue / $totalQty, 2) : '-' }} ريال</td>
+                </tr>
+            @endif --}}
         @else
              <tr>
                 <td colspan="8">لا يوجد تفاصيل</td>

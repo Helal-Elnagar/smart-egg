@@ -10,8 +10,13 @@ class CompanyController extends Controller
 {
     public function index()
     {
-        $items = Company::where('is_active', true)->orderBy('name')->get(['id', 'name', 'type']);
+        $items = Company::where('is_active', true)
+            ->when(request('type'), function ($q) {
+                $q->where('type', request('type'));
+            })
+            ->orderBy('name')
+            ->get(['id', 'name', 'type']);
 
-        return Responder::success($items);;
+        return Responder::success($items);
     }
 }

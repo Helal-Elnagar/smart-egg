@@ -17,6 +17,10 @@ class AuctionItemResource extends JsonResource
             'type' => __($this->product?->product_type),
             'variant_name' => __($this->variant?->name),
             'variant_type' => $this->variant?->type,
+            'price' => $this->offerItems()->whereHas('offer', function ($q) {
+                $q->where('status', 'accepted');
+            })->value('price') ?? 0,
         ];
+        
     }
 }
