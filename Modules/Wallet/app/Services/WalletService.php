@@ -280,7 +280,7 @@ class WalletService
     {
         [$type, $id] = $this->extractWalletable($user);
 
-        return DB::transaction(function () use ($type, $id, $amount, $description, $user) {
+        return DB::transaction(function () use ($type, $id, $amount, $description, $user, $meta) {
             $wallet = Wallet::query()
                 ->lockForUpdate()
                 ->where('walletable_type', $type)
@@ -301,7 +301,7 @@ class WalletService
             $transaction = $this->generateTransaction(
                 $user,
                 $amount,
-                TransactionType::ADDED,
+                TransactionType::REFUND,
                 TransactionStatus::COMPLETED,
                 $balanceBefore,
                 $balanceAfter,
