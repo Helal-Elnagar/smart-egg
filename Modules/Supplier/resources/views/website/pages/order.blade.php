@@ -249,17 +249,29 @@
             <div class="proposal-block">
               <div class="product-details">
                 <div class="product-img">
-                  <img class="img-responsive" src="{{ $offerItem->product->image_url ?? asset('images/01.png') }}" alt="product image">
+                  @php
+                    $variantImage = null;
+                    if ($offerItem->variant) {
+                        $baseVariant = \Modules\Product\Models\ProductVariant::query()
+                            ->where('product_id', $offerItem->product_id)
+                            ->where('variant_id', $offerItem->variant_id)
+                            ->whereNull('supplier_id')
+                            ->orderByDesc('id')
+                            ->first();
+                        $variantImage = $baseVariant?->image;
+                    }
+                  @endphp
+                  <img class="img-responsive" src="{{ $variantImage ?? $offerItem->product->image_url ?? asset('images/01.png') }}" alt="product image">
                 </div>
                 <div class="product-text">
-                  <h3 class="product-title"> {{ $offerItem->product->name }} @if($offerItem->variant) - {{ $offerItem->variant->name }} @endif </h3>
+                  <h3 class="product-title"> {{ $offerItem->product->name }} @if($offerItem->variant) - {{ __($offerItem->variant->name) }} @endif </h3>
                   <ul class="product-details-list">
                     <li>
                       <i class="las la-border-all product-details-list-icon"></i> {{ __($offerItem->product->product_type) }}
                     </li>
                     @if($offerItem->variant)
                     <li>
-                      <i class="las la-weight-hanging product-details-list-icon"></i> {{ $offerItem->variant->name }}
+                      <i class="las la-weight-hanging product-details-list-icon"></i> {{ __($offerItem->variant->name) }}
                     </li>
                     @endif
                   </ul>
@@ -338,17 +350,29 @@
             <div class="proposal-block">
               <div class="product-details">
                 <div class="product-img">
-                  <img class="img-responsive" src="{{ $item->product->image_url ?? asset('images/01.png') }}" alt="product image">
+                  @php
+                    $variantImage = null;
+                    if ($item->variant) {
+                        $baseVariant = \Modules\Product\Models\ProductVariant::query()
+                            ->where('product_id', $item->product_id)
+                            ->where('variant_id', $item->variant_id)
+                            ->whereNull('supplier_id')
+                            ->orderByDesc('id')
+                            ->first();
+                        $variantImage = $baseVariant?->image;
+                    }
+                  @endphp
+                  <img class="img-responsive" src="{{ $variantImage ?? $item->product->image_url ?? asset('images/01.png') }}" alt="product image">
                 </div>
                 <div class="product-text">
-                  <h3 class="product-title"> {{ $item->product->name }} @if($item->variant) - {{ $item->variant->name }} @endif </h3>
+                  <h3 class="product-title"> {{ $item->product->name }} @if($item->variant) - {{ __($item->variant->name) }} @endif </h3>
                   <ul class="product-details-list">
                     <li>
                       <i class="las la-border-all product-details-list-icon"></i> {{ __($item->product->product_type) }}
                     </li>
                     @if($item->variant)
                     <li>
-                      <i class="las la-weight-hanging product-details-list-icon"></i> {{ $item->variant->name }}
+                      <i class="las la-weight-hanging product-details-list-icon"></i> {{ __($item->variant->name) }}
                     </li>
                     @endif
                   </ul>
