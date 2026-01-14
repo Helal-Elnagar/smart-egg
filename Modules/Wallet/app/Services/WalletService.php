@@ -167,7 +167,7 @@ class WalletService
     {
         [$type, $id] = $this->extractWalletable($user);
 
-        return DB::transaction(function () use ($type, $id, $amount, $description, $user, $meta) {
+        return DB::transaction(function () use ($type, $id, $amount, $description, $user) {
             $wallet = Wallet::query()
                 ->lockForUpdate()
                 ->where('walletable_type', $type)
