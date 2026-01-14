@@ -8,6 +8,8 @@ class TransactionResource extends JsonResource
 {
     public function toArray($request)
     {
+        $orderId = data_get($this->meta, 'order_id') ?? data_get($this->meta, 'gateway_reference');
+
         return [
             'id' => $this->id,
             // 'user_id' => $this->user_id,
@@ -26,7 +28,7 @@ class TransactionResource extends JsonResource
             'payment_method_name' => $this->paymentMethod?->name ?? data_get($this->meta, 'payment_method_name'),
             'payment_method_image_url' => $this->paymentMethod?->image_url,
             'order_number' => data_get($this->meta, 'order_number'),
-            'order_id' => data_get($this->meta, 'order_id') ?? data_get($this->meta, 'gateway_reference'),
+            'order_id' => $orderId !== null ? (int) $orderId : null,
             'payment_date' => data_get($this->meta, 'payment_date'),
             'tax_amount' => data_get($this->meta, 'tax_amount', 0),
             'tax_percent' => data_get($this->meta, 'tax_percent', 0),

@@ -20,7 +20,7 @@ class StoreRequest extends BasicAdminRequest
             'iban' => [
                 'required',
                 'string',
-                'regex:/^SA[0-9]{22}$/',
+                // 'regex:/^SA[0-9]{22}$/',
             ],
         ];
     }

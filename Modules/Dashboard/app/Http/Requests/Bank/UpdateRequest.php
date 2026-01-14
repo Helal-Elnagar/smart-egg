@@ -20,7 +20,7 @@ class UpdateRequest extends BasicAdminRequest
             'iban' => [
                 'nullable',
                 'string',
-                'regex:/^SA[0-9]{22}$/',
+                // 'regex:/^SA[0-9]{22}$/',
             ],
         ];
     }
