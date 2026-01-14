@@ -278,7 +278,7 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
         });
     }
 
-    public function refund($user, $amount, $description = null)
+    public function refund($user, $amount, $description = null, $meta = null)
     {
         [$type, $id] = $this->extractWalletable($user);
 
@@ -300,7 +300,16 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
             $balanceBefore = $wallet->balance;
             $balanceAfter = $balanceBefore + $amount;
 
-            $transaction = $this->generateTransaction($user, $amount, TransactionType::REFUND, TransactionStatus::COMPLETED, $balanceBefore, $balanceAfter, $description);
+            $transaction = $this->generateTransaction(
+                $user,
+                $amount,
+                TransactionType::ADDED,
+                TransactionStatus::COMPLETED,
+                $balanceBefore,
+                $balanceAfter,
+                $description,
+                $meta
+            );
 
             $wallet->update(['balance' => $balanceAfter]);
 

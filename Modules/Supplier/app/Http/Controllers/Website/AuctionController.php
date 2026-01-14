@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Modules\Auction\Enums\AuctionStatus;
+use Modules\Auction\App\Services\AuctionService;
 use Modules\Auction\Models\Auction;
 use Modules\Auction\Models\AuctionOffer;
 use Modules\Auction\Models\AuctionOfferItem;
@@ -16,6 +17,10 @@ use Modules\Setting\Models\Setting;
 
 class AuctionController extends Controller
 {
+    public function __construct(protected AuctionService $auctionService)
+    {
+    }
+
     public function index(Request $request)
     {
         $user = auth()->user();
@@ -144,6 +149,32 @@ class AuctionController extends Controller
             ->first();
 
         return view('supplier::website.pages.order', compact('auction', 'myOffer', 'offerRemaining', 'offerCreatedText', 'proposalDeadline', 'offerWindowExpired', 'acceptanceRemaining', 'shippingCompanies', 'insuranceCompanies', 'supplierCopy'));
+    }
+
+    public function approveCancellation($id)
+    {
+        $supplier = auth()->user();
+
+        $response = $this->auctionService->approveCancellationRequest($supplier, (int) $id);
+
+        if (! $response->getData()?->success) {
+            return back()->with('error', $response->getData()->message ?? __('An error occurred'));
+        }
+
+        return back()->with('success', __('Auction cancellation approved'));
+    }
+
+    public function rejectCancellation($id)
+    {
+        $supplier = auth()->user();
+
+        $response = $this->auctionService->rejectCancellationRequest($supplier, (int) $id);
+
+        if (! $response->getData()?->success) {
+            return back()->with('error', $response->getData()->message ?? __('An error occurred'));
+        }
+
+        return back()->with('success', __('Auction cancellation rejected'));
     }
 
     public function submitOffer(Request $request, $id)

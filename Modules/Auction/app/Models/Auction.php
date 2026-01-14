@@ -34,6 +34,8 @@ class Auction extends Model implements HasMedia
         'notes',
         'reason_id',
         'reason_notes',
+        'cancellation_status',
+        'cancellation_previous_status',
         'fees_shipping',
         'fees_purchase',
         'fees_financial_operations',

@@ -24,5 +24,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/{id}', [SupplierAuctionController::class, 'show']);
         Route::post('/{id}/offer', [SupplierAuctionController::class, 'submitOffer']);
         Route::post('/{id}/mark-processing', [SupplierAuctionController::class, 'markPaidAndProcessing']);
+        Route::post('/{id}/approve-cancellation', [SupplierAuctionController::class, 'approveCancellation']);
+        Route::post('/{id}/reject-cancellation', [SupplierAuctionController::class, 'rejectCancellation']);
     });
 });

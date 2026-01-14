@@ -42,6 +42,8 @@ Route::middleware(['auth:supplier'])->group(function () {
     Route::get('/orders', [AuctionController::class, 'index'])->name('website.orders');
     Route::get('/orders/{id}', [AuctionController::class, 'show'])->name('website.orders.show');
     Route::post('/orders/{id}/offer', [AuctionController::class, 'submitOffer'])->name('website.auctions.offer');
+    Route::post('/orders/{id}/cancel/approve', [AuctionController::class, 'approveCancellation'])->name('website.auctions.cancel.approve');
+    Route::post('/orders/{id}/cancel/reject', [AuctionController::class, 'rejectCancellation'])->name('website.auctions.cancel.reject');
 
     // Kept for backward compatibility or direct access if needed
     Route::get('/auctions', [AuctionController::class, 'index'])->name('website.auctions.index');

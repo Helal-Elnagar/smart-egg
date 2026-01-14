@@ -9,6 +9,7 @@ enum TransactionType: string
     case TRANSFER = 'transfer';
     case PAYMENT = 'payment';
     case REFUND = 'refund';
+    case ADDED = 'added';
 
     public function label(): string
     {
@@ -18,12 +19,13 @@ enum TransactionType: string
             self::TRANSFER => __('Transfer'),
             self::PAYMENT => __('Payment'),
             self::REFUND => __('Refund'),
+            self::ADDED => __('Added'),
         };
     }
 
     public function isCredit(): bool
     {
-        return in_array($this, [self::DEPOSIT, self::REFUND]);
+        return in_array($this, [self::DEPOSIT, self::REFUND, self::ADDED]);
     }
 
     public function isDebit(): bool

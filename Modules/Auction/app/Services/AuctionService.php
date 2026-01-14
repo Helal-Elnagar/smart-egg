@@ -622,6 +622,104 @@ class AuctionService
         return Responder::success($auction->refresh(), __('Payment confirmed'));
     }
 
+    public function approveCancellationRequest(object $supplier, int $auctionId): JsonResponse
+    {
+        $auction = Auction::with('organization', 'supplier')
+            ->where('id', $auctionId)
+            ->where('supplier_id', $supplier->id)
+            ->first();
+
+        if (! $auction) {
+            return Responder::error(__('Item Not Found'), [], 404);
+        }
+
+        if ($auction->cancellation_status !== 'pending') {
+            return Responder::error(__('Invalid Status Transition'), [], 400);
+        }
+
+        $paidStatuses = [
+            AuctionStatus::PAID_AND_PROCESSING,
+            AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL,
+            AuctionStatus::PROCESSED,
+            AuctionStatus::SHIPPING,
+            AuctionStatus::SHIPPED_AND_WAITING_DELIVERY,
+        ];
+
+        $isPaid = in_array($auction->status, $paidStatuses, true);
+        $isCompanyPayment = ! is_null($auction->company_id);
+
+        try {
+            DB::beginTransaction();
+
+            if ($isPaid && ! $isCompanyPayment && $auction->organization) {
+                $meta = [
+                    'auction_id' => $auction->id,
+                    'reason_id' => $auction->reason_id,
+                    'reason_notes' => $auction->reason_notes,
+                    'source' => 'auction_cancel_approved_by_supplier',
+                ];
+
+                $this->walletService->refund(
+                    $auction->organization,
+                    $auction->total_amount,
+                    'استرداد قيمة المزاد الملغي رقم #' . $auction->id,
+                    $meta
+                );
+            }
+
+            $auction->update([
+                'status' => AuctionStatus::CANCELLED,
+                'closed_at' => now(),
+                'cancellation_status' => 'approved',
+            ]);
+
+            \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)
+                ->update([
+                    'status' => AuctionStatus::CANCELLED,
+                    'closed_at' => now(),
+                ]);
+
+            DB::commit();
+
+            return Responder::success($auction->refresh(), __('Auction cancellation approved'));
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return Responder::error($e->getMessage(), [], 500);
+        }
+    }
+
+    public function rejectCancellationRequest(object $supplier, int $auctionId): JsonResponse
+    {
+        $auction = Auction::where('id', $auctionId)
+            ->where('supplier_id', $supplier->id)
+            ->first();
+
+        if (! $auction) {
+            return Responder::error(__('Item Not Found'), [], 404);
+        }
+
+        if ($auction->cancellation_status !== 'pending') {
+            return Responder::error(__('Invalid Status Transition'), [], 400);
+        }
+
+        try {
+            DB::beginTransaction();
+
+            $auction->update([
+                'cancellation_status' => 'rejected',
+            ]);
+
+            DB::commit();
+
+            return Responder::success($auction->refresh(), __('Auction cancellation rejected'));
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return Responder::error($e->getMessage(), [], 500);
+        }
+    }
+
     public function cancelAuction(object $org, int $auctionId, array $data): JsonResponse
     {
         $auction = Auction::where('id', $auctionId)
@@ -643,47 +741,92 @@ class AuctionService
         try {
             DB::beginTransaction();
 
-            // Determine if refund is needed before status update
-            if ($auction->payment_method_id) {
-                $paidStatuses = [
-                    AuctionStatus::PAID_AND_PROCESSING,
-                    AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL,
-                    AuctionStatus::PROCESSED,
-                    AuctionStatus::SHIPPING,
-                    AuctionStatus::SHIPPED_AND_WAITING_DELIVERY,
-                ];
+            $paidStatuses = [
+                AuctionStatus::PAID_AND_PROCESSING,
+                AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL,
+                AuctionStatus::PROCESSED,
+                AuctionStatus::SHIPPING,
+                AuctionStatus::SHIPPED_AND_WAITING_DELIVERY,
+            ];
 
-                if (in_array($auction->status, $paidStatuses)) {
+            $isPaid = in_array($auction->status, $paidStatuses, true);
+            $isCompanyPayment = ! is_null($auction->company_id);
+            $hasSupplier = (bool) $auction->supplier_id;
+
+            $requiresSupplierApproval = $isPaid && ! $isCompanyPayment && $hasSupplier;
+
+            if ($requiresSupplierApproval) {
+                $auction->update([
+                    'cancellation_status' => 'pending',
+                    'cancellation_previous_status' => $auction->status->value,
+                    'reason_id' => $reasonId,
+                    'reason_notes' => $reasonNotes,
+                ]);
+
+                if ($auction->supplier) {
+                    try {
+                        $tokens = method_exists($auction->supplier, 'deviceTokens')
+                            ? $auction->supplier->deviceTokens->pluck('token')->filter()->unique()->values()->all()
+                            : [];
+
+                        $auction->supplier->notify(new PushNotificationMessage(
+                            titleAr: 'طلب إلغاء مزاد',
+                            titleEn: 'Auction cancellation requested',
+                            messageAr: "تم إرسال طلب إلغاء للمزاد رقم #{$auction->id}",
+                            messageEn: "A cancellation request has been sent for auction #{$auction->id}.",
+                            to: null,
+                            tokens: $tokens,
+                            type: 'auction_cancellation_requested',
+                            additionalData: [
+                                'auction_id' => $auction->id,
+                                'order_id' => $auction->id,
+                            ]
+                        ));
+                    } catch (\Throwable $e) {
+                    }
+                }
+            } else {
+                if ($isPaid && ! $isCompanyPayment) {
+                    $meta = [
+                        'auction_id' => $auction->id,
+                        'reason_id' => $reasonId,
+                        'reason_notes' => $reasonNotes,
+                        'source' => 'auction_cancel_immediate',
+                    ];
+
                     $this->walletService->refund(
                         $org,
                         $auction->total_amount,
-                        'استرداد قيمة المزاد الملغي رقم #' . $auction->id
+                        'استرداد قيمة المزاد الملغي رقم #' . $auction->id,
+                        $meta
                     );
                 }
-            }
 
-            $auction->update([
-                'status' => AuctionStatus::CANCELLED,
-                'reason_id' => $reasonId,
-                'reason_notes' => $reasonNotes,
-                'closed_at' => now(),
-            ]);
-
-            \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)
-                ->update([
+                $auction->update([
                     'status' => AuctionStatus::CANCELLED,
+                    'reason_id' => $reasonId,
+                    'reason_notes' => $reasonNotes,
                     'closed_at' => now(),
+                    'cancellation_status' => $isPaid ? 'approved' : null,
+                    'cancellation_previous_status' => $isPaid ? $auction->status->value : null,
                 ]);
 
-            if ($auction->supplier_id) {
-                if ($auction->supplier) {
-                    $auction->supplier->notify(new AuctionStatusChangedNotification($auction, AuctionStatus::CANCELLED));
-                }
-            } else {
-                $auctionSuppliers = \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)->get();
-                foreach ($auctionSuppliers as $auctionSupplier) {
-                    if ($auctionSupplier->supplier) {
-                        $auctionSupplier->supplier->notify(new AuctionStatusChangedNotification($auction, AuctionStatus::CANCELLED));
+                \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)
+                    ->update([
+                        'status' => AuctionStatus::CANCELLED,
+                        'closed_at' => now(),
+                    ]);
+
+                if ($auction->supplier_id) {
+                    if ($auction->supplier) {
+                        $auction->supplier->notify(new AuctionStatusChangedNotification($auction, AuctionStatus::CANCELLED));
+                    }
+                } else {
+                    $auctionSuppliers = \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)->get();
+                    foreach ($auctionSuppliers as $auctionSupplier) {
+                        if ($auctionSupplier->supplier) {
+                            $auctionSupplier->supplier->notify(new AuctionStatusChangedNotification($auction, AuctionStatus::CANCELLED));
+                        }
                     }
                 }
             }

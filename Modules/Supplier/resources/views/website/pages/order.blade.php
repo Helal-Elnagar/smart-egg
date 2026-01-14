@@ -230,6 +230,33 @@
               <i class="las la-comment order-list-icon"></i> {{ __('Notes and Conditions') }} </label>
             <p class="order-text"> {{ $auction->notes ?? __('No notes') }} </p>
           </div>
+          @if($auction->cancellation_status === 'pending')
+          @php
+            $reasonText = trim(($auction->reason ? $auction->reason->getTranslation('name', app()->getLocale()) : '') . ($auction->reason && $auction->reason_notes ? ' - ' : '') . ($auction->reason_notes ?? ''));
+          @endphp
+          <div class="order-status-block">
+            <label class="order-label">
+              <i class="las la-question-circle order-list-icon"></i> {{ __('Cancellation Request') }} </label>
+            <p class="order-text">
+              {{ $reasonText ?: __('No reason specified') }}
+            </p>
+            <div class="submit-btn-div" style="margin-top: 12px; display: flex; gap: 10px;">
+              <form action="{{ route('supplier.website.auctions.cancel.approve', $auction->id) }}" method="POST">
+                @csrf
+                <button type="submit" class="submit-btn" style="background-color: #28a745; border-color: #28a745;">
+                  {{ __('Approve Cancellation') }}
+                </button>
+              </form>
+              <form action="{{ route('supplier.website.auctions.cancel.reject', $auction->id) }}" method="POST">
+                @csrf
+                <button type="submit" class="submit-btn" style="background-color: #dc3545; border-color: #dc3545;">
+                  {{ __('Reject Cancellation') }}
+                </button>
+              </form>
+            </div>
+          </div>
+          @endif
+
           @if($auction->status === \Modules\Auction\Enums\AuctionStatus::CANCELLED && ($auction->reason || $auction->reason_notes))
           @php
             $reasonText = trim(($auction->reason ? $auction->reason->getTranslation('name', app()->getLocale()) : '') . ($auction->reason && $auction->reason_notes ? ' - ' : '') . ($auction->reason_notes ?? ''));
