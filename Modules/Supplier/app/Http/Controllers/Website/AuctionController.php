@@ -102,7 +102,7 @@ class AuctionController extends Controller
         $acceptanceRemaining = $acceptanceEndAt ? sprintf('%02d:%02d', intdiv($acceptanceRemainingSecs, 60), $acceptanceRemainingSecs % 60) : null;
 
         $offerWindowExpired = $offerEndAt ? Carbon::now()->greaterThan($offerEndAt) : false;
-        $acceptanceWindowExpired = $acceptanceEndAt ? Carbon::now()->greaterThan($acceptanceEndAt) : false;
+        $acceptanceWindowExpired = $acceptanceEndAt ? $acceptanceDiffSeconds <= 0 : false;
 
         if ($auction->status === AuctionStatus::WAITING_FOR_OFFERS && $offerWindowExpired) {
             $hasOffers = $auction->offers()->exists();
