@@ -3,6 +3,7 @@
 namespace Modules\Supplier\App\Http\Controllers\Website;
 
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Modules\Auction\Enums\AuctionStatus;
 use Modules\Auction\Models\Auction;
@@ -12,7 +13,6 @@ use Modules\Auction\Notifications\NewOfferReceivedNotification;
 use Modules\Company\App\Models\Company;
 use Modules\Product\Models\ProductVariant;
 use Modules\Setting\Models\Setting;
-use Carbon\Carbon;
 
 class AuctionController extends Controller
 {
@@ -25,45 +25,45 @@ class AuctionController extends Controller
         $query = Auction::where(function ($q) use ($user) {
             $q->where(function ($w) use ($user) {
                 $w->where('status', AuctionStatus::WAITING_FOR_OFFERS)
-                  ->availableForSupplier($user);
+                    ->availableForSupplier($user);
             })
-            ->orWhere(function ($w) use ($user) {
-                $w->where('status', AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE)
-                  ->availableForSupplier($user)
-                  ->whereDoesntHave('offers', function ($q2) use ($user) {
-                      $q2->where('supplier_id', $user->id)
-                         ->where('supplier_type', get_class($user));
-                  });
-            })
+                ->orWhere(function ($w) use ($user) {
+                    $w->where('status', AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE)
+                        ->availableForSupplier($user)
+                        ->whereDoesntHave('offers', function ($q2) use ($user) {
+                            $q2->where('supplier_id', $user->id)
+                                ->where('supplier_type', get_class($user));
+                        });
+                })
             // Removed blanket CANCELLED permission
-            ->orWhereHas('offers', function ($q2) use ($user) {
-                $q2->where('supplier_id', $user->id)
-                    ->where('supplier_type', get_class($user));
-            })
-            ->orWhereHas('supplierAuctions', function ($q3) use ($user) {
-                $q3->where('supplier_id', $user->id)
-                   ->where('supplier_type', get_class($user));
-            });
+                ->orWhereHas('offers', function ($q2) use ($user) {
+                    $q2->where('supplier_id', $user->id)
+                        ->where('supplier_type', get_class($user));
+                })
+                ->orWhereHas('supplierAuctions', function ($q3) use ($user) {
+                    $q3->where('supplier_id', $user->id)
+                        ->where('supplier_type', get_class($user));
+                });
         });
         if ($search !== '') {
             $query->where('id', (int) $search);
         }
         $auctions = $query->with([
-                'organization',
-                'items.product',
-                'items.variant',
-                'paymentMethod',
-                'bank',
-                'company',
-                'supplierAuctions' => function ($q) use ($user) {
-                    $q->where('supplier_id', $user->id)
-                      ->where('supplier_type', get_class($user));
-                },
-            ])
+            'organization',
+            'items.product',
+            'items.variant',
+            'paymentMethod',
+            'bank',
+            'company',
+            'supplierAuctions' => function ($q) use ($user) {
+                $q->where('supplier_id', $user->id)
+                    ->where('supplier_type', get_class($user));
+            },
+        ])
             ->withCount('offers')
             ->withCount(['offers as my_offers_count' => function ($q) use ($user) {
                 $q->where('supplier_id', $user->id)
-                  ->where('supplier_type', get_class($user));
+                    ->where('supplier_type', get_class($user));
             }])
             ->orderBy('created_at', $direction)
             ->paginate(10)
@@ -71,6 +71,7 @@ class AuctionController extends Controller
         if ($request->ajax()) {
             return view('supplier::website.pages.orders', compact('auctions'));
         }
+
         return view('supplier::website.pages.orders', compact('auctions'));
     }
 
@@ -101,6 +102,7 @@ class AuctionController extends Controller
         $acceptanceRemaining = $acceptanceEndAt ? sprintf('%02d:%02d', intdiv($acceptanceRemainingSecs, 60), $acceptanceRemainingSecs % 60) : null;
 
         $offerWindowExpired = $offerEndAt ? Carbon::now()->greaterThan($offerEndAt) : false;
+        $acceptanceWindowExpired = $acceptanceEndAt ? Carbon::now()->greaterThan($acceptanceEndAt) : false;
 
         if ($auction->status === AuctionStatus::WAITING_FOR_OFFERS && $offerWindowExpired) {
             $hasOffers = $auction->offers()->exists();
@@ -112,6 +114,21 @@ class AuctionController extends Controller
                     'reason_notes' => 'تم الالغاء لعدم وصول عروض اسعار',
                 ]);
             }
+            $auction->refresh();
+        }
+
+        if ($auction->status === AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE && $acceptanceWindowExpired) {
+            $auction->update([
+                'status' => AuctionStatus::CANCELLED,
+                'reason_notes' => 'تم الالغاء لانتهاء مهلة قبول العرض',
+            ]);
+
+            \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)
+                ->update([
+                    'status' => AuctionStatus::CANCELLED->value,
+                    'closed_at' => now(),
+                ]);
+
             $auction->refresh();
         }
 
@@ -170,7 +187,8 @@ class AuctionController extends Controller
                         // Assuming supplier price is the ceiling/max price? Or simply a reference?
                         // "price must be lower that the price that the supplier added" -> Strict check.
                         if ($offerUnitPrice >= $supplierVariant->price) {
-                            $variantName = $item->variant ? ' - ' . __($item->variant->name) : '';
+                            $variantName = $item->variant ? ' - '.__($item->variant->name) : '';
+
                             return back()->withErrors(['prices' => "سعر العرض للمنتج {$item->product->name}{$variantName} يجب أن يكون أقل من سعرك المحدد ({$supplierVariant->price})"])->withInput();
                         }
                     } else {
@@ -221,7 +239,7 @@ class AuctionController extends Controller
         ]);
         if (in_array($supplierCopy->status, [
             \Modules\Auction\Enums\AuctionStatus::CLOSED,
-            \Modules\Auction\Enums\AuctionStatus::CANCELLED
+            \Modules\Auction\Enums\AuctionStatus::CANCELLED,
         ], true)) {
             return back()->with('error', 'لا يمكنك تعديل هذا العرض');
         }
@@ -367,7 +385,7 @@ class AuctionController extends Controller
 
         try {
             $targetStatus = AuctionStatus::from($targetVal);
-            
+
             $currentLocale = app()->getLocale();
             app()->setLocale('ar');
             $statusAr = $targetStatus->label();
@@ -384,7 +402,7 @@ class AuctionController extends Controller
                 additionalData: ['auction_id' => $auction->id, 'order_id' => $auction->id]
             ));
         } catch (\Throwable $e) {
-            \Log::error('Failed to notify supplier of status update: ' . $e->getMessage());
+            \Log::error('Failed to notify supplier of status update: '.$e->getMessage());
         }
 
         return back()->with('success', 'تم تحديث حالة المزاد');

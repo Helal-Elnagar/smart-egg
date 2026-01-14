@@ -21,10 +21,22 @@
               @endif
 
               @foreach($auction->items as $item)
+              @php
+                  $variantImage = null;
+                  if ($item->variant) {
+                      $baseVariant = \Modules\Product\Models\ProductVariant::query()
+                          ->where('product_id', $item->product_id)
+                          ->where('variant_id', $item->variant_id)
+                          ->whereNull('supplier_id')
+                          ->orderByDesc('id')
+                          ->first();
+                      $variantImage = $baseVariant?->image;
+                  }
+              @endphp
               <div class="proposal-block">
                 <div class="product-details">
                   <div class="product-img">
-                    <img class="img-responsive" src="{{ $item->product->image_url ?? asset('images/01.png') }}" alt="product image">
+                    <img class="img-responsive" src="{{ $variantImage ?? $item->product->image_url ?? asset('images/01.png') }}" alt="product image">
                   </div>
                   <div class="product-text">
                     <h3 class="product-title">{{ $item->product->name }} @if($item->variant) - {{ __($item->variant->name) }} @endif</h3>

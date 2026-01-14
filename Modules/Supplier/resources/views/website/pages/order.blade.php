@@ -386,41 +386,7 @@
             @endforeach
           </div>
           @endif
-          @php
-              $fees_shipping = $auction->fees_shipping ?? 0;
-              $fees_purchase = $auction->fees_purchase ?? 0;
-              $fees_financial_operations = $auction->fees_financial_operations ?? 0;
-              $fees_minimum_adjustment = $auction->fees_minimum_adjustment ?? 0;
-              $fees_vat = $auction->fees_vat ?? 0;
-              $total_amount = $auction->total_amount ?? 0;
-              $items_total = $total_amount - $fees_vat - $fees_shipping - $fees_purchase - $fees_financial_operations - $fees_minimum_adjustment;
-          @endphp
-          @if($total_amount > 0)
-          <div class="order-status-block">
-          <ul class="total-list">
-            <li>
-              <span class="total-list-text"> {{ __('Total Cost') }} </span>
-              <span class="total-list-text"> {{ number_format($items_total, 2) }} {{ __('SAR') }} </span>
-            </li>
-            <li>
-              <span class="total-list-text"> {{ __('Total Shipping Fees') }} </span>
-              <span class="total-list-text"> {{ number_format($fees_shipping, 2) }} {{ __('SAR') }} </span>
-            </li>
-            <li>
-              <span class="total-list-text"> {{ __('VAT') }} </span>
-              <span class="total-list-text"> {{ number_format($fees_vat, 2) }} {{ __('SAR') }} </span>
-            </li>
-            <li>
-              <span class="total-list-text"> {{ __('Total Cost After Tax') }} </span>
-              <span class="total-list-text"> {{ number_format($total_amount, 2) }} {{ __('SAR') }} </span>
-            </li>
-            <li>
-              <span class="total-list-text"> {{ __('Total Due') }} </span>
-              <span class="total-list-text"> {{ number_format($total_amount, 2) }} {{ __('SAR') }} </span>
-            </li>
-          </ul>
-        </div>
-        @endif
+
         @if($auction->media->count() > 0)
         <div class="order-status-block">
           <label class="order-label">
