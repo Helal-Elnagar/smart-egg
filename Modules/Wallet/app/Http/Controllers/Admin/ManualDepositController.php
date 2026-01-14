@@ -5,23 +5,20 @@ namespace Modules\Wallet\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Traits\HasDataTable;
 use Illuminate\Http\Request;
-use Modules\Wallet\Services\WalletService;
-use Modules\Wallet\Enums\TransactionStatus;
-use Modules\Wallet\Enums\TransactionType;
-use Modules\Wallet\Models\Transaction;
 use Modules\Organiztion\App\Models\Organization;
 use Modules\Stores\App\Models\Store;
-
+use Modules\Wallet\Enums\TransactionStatus;
+use Modules\Wallet\Enums\TransactionType;
 use Modules\Wallet\Http\Requests\Admin\StoreManualDepositRequest;
 use Modules\Wallet\Http\Requests\Admin\UpdateManualDepositRequest;
+use Modules\Wallet\Models\Transaction;
+use Modules\Wallet\Services\WalletService;
 
 class ManualDepositController extends Controller
 {
     use HasDataTable;
 
-    public function __construct(protected WalletService $walletService)
-    {
-    }
+    public function __construct(protected WalletService $walletService) {}
 
     public function index(Request $request)
     {
@@ -33,7 +30,7 @@ class ManualDepositController extends Controller
             ['transactionable'],
             function ($query) {
                 $query->whereJsonContains('meta->channel', 'admin')
-                      ->where('type', TransactionType::DEPOSIT);
+                    ->where('type', TransactionType::DEPOSIT);
             }
         );
     }
@@ -52,12 +49,12 @@ class ManualDepositController extends Controller
             $query = Organization::query()->select('id', 'establishment_name', 'full_name');
             if ($search) {
                 $query->where('establishment_name', 'like', "%{$search}%")
-                      ->orWhere('full_name', 'like', "%{$search}%");
+                    ->orWhere('full_name', 'like', "%{$search}%");
             }
-            $data = $query->orderBy('id', 'desc')->limit(50)->get()->map(function($item) {
+            $data = $query->orderBy('id', 'desc')->limit(50)->get()->map(function ($item) {
                 return [
                     'id' => $item->id,
-                    'name' => $item->establishment_name ?? $item->full_name
+                    'name' => $item->establishment_name ?? $item->full_name,
                 ];
             });
         } elseif ($type === 'shop') {
@@ -65,10 +62,10 @@ class ManualDepositController extends Controller
             if ($search) {
                 $query->where('full_name', 'like', "%{$search}%");
             }
-            $data = $query->orderBy('full_name')->limit(50)->get()->map(function($item) {
+            $data = $query->orderBy('full_name')->limit(50)->get()->map(function ($item) {
                 return [
                     'id' => $item->id,
-                    'name' => $item->full_name
+                    'name' => $item->full_name,
                 ];
             });
         } else {
@@ -87,7 +84,7 @@ class ManualDepositController extends Controller
             $model = Store::find($request->entity_id);
         }
 
-        if (!$model) {
+        if (! $model) {
             return back()->withErrors(['entity_id' => __('Entity not found')]);
         }
 
@@ -103,10 +100,12 @@ class ManualDepositController extends Controller
             );
 
             noty()->success(__('Deposit successful'));
+
             return redirect()->route('wallet.manual-deposit.index');
 
         } catch (\Exception $e) {
             noty()->error($e->getMessage());
+
             return back()->withInput();
         }
     }
@@ -114,10 +113,10 @@ class ManualDepositController extends Controller
     public function edit($id)
     {
         $transaction = Transaction::findOrFail($id);
-        
+
         // Ensure it is a manual deposit
         if ($transaction->type !== TransactionType::DEPOSIT || ($transaction->meta['channel'] ?? '') !== 'admin') {
-             abort(404);
+            abort(404);
         }
 
         return view('wallet::manual_deposit.edit', compact('transaction'));
@@ -128,7 +127,7 @@ class ManualDepositController extends Controller
         $transaction = Transaction::findOrFail($id);
 
         if ($transaction->type !== TransactionType::DEPOSIT || ($transaction->meta['channel'] ?? '') !== 'admin') {
-             abort(404);
+            abort(404);
         }
 
         try {
@@ -138,17 +137,18 @@ class ManualDepositController extends Controller
             $diff = $newAmount - $oldAmount;
 
             if ($diff == 0) {
-                 noty()->success(__('Updated successfully'));
-                 return redirect()->route('wallet.manual-deposit.index');
+                noty()->success(__('Updated successfully'));
+
+                return redirect()->route('wallet.manual-deposit.index');
             }
 
             // Update Wallet
             $wallet = $transaction->transactionable->wallet; // Assuming relationship or fetch it
-            if (!$wallet) {
-                 // Try to fetch wallet manually if relation not loaded
-                 $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
-                            ->where('walletable_id', $transaction->transactionable_id)
-                            ->firstOrFail();
+            if (! $wallet) {
+                // Try to fetch wallet manually if relation not loaded
+                $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
+                    ->where('walletable_id', $transaction->transactionable_id)
+                    ->firstOrFail();
             }
 
             if ($diff > 0) {
@@ -163,14 +163,16 @@ class ManualDepositController extends Controller
 
             // Update Transaction
             $transaction->amount = $newAmount;
-            $transaction->balance_after = $wallet->balance; 
+            $transaction->balance_after = $wallet->balance;
             $transaction->save();
 
             noty()->success(__('Updated successfully'));
+
             return redirect()->route('wallet.manual-deposit.index');
 
         } catch (\Exception $e) {
             noty()->error($e->getMessage());
+
             return back()->withInput();
         }
     }
@@ -180,16 +182,16 @@ class ManualDepositController extends Controller
         $transaction = Transaction::findOrFail($id);
 
         if ($transaction->type !== TransactionType::DEPOSIT || ($transaction->meta['channel'] ?? '') !== 'admin') {
-             abort(404);
+            abort(404);
         }
 
         try {
             // Reverse transaction (deduct amount from wallet)
             $wallet = $transaction->transactionable->wallet;
-            if (!$wallet) {
-                 $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
-                            ->where('walletable_id', $transaction->transactionable_id)
-                            ->firstOrFail();
+            if (! $wallet) {
+                $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
+                    ->where('walletable_id', $transaction->transactionable_id)
+                    ->firstOrFail();
             }
 
             $wallet->balance -= $transaction->amount;
@@ -204,7 +206,7 @@ class ManualDepositController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'ok' => false,
-                'message' => __('Delete Failed') . ': ' . $e->getMessage(),
+                'message' => __('Delete Failed').': '.$e->getMessage(),
             ], 500);
         }
     }

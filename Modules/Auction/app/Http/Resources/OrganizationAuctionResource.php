@@ -3,9 +3,9 @@
 namespace Modules\Auction\App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
-use Modules\Setting\App\Http\Resource\PaymentMethodResource;
 use Modules\Company\App\Http\Resources\CompanyResource;
 use Modules\Dashboard\App\Http\Resources\BankResource;
+use Modules\Setting\App\Http\Resource\PaymentMethodResource;
 
 class OrganizationAuctionResource extends JsonResource
 {
@@ -24,8 +24,8 @@ class OrganizationAuctionResource extends JsonResource
             'cancellation_status' => $this->cancellation_status,
             'cancellation_previous_status' => $this->cancellation_previous_status,
             'reason' => trim(
-                ($this->reason ? $this->reason->getTranslation('name', app()->getLocale()) : '') .
-                ($this->reason && $this->reason_notes ? ' - ' : '') .
+                ($this->reason ? $this->reason->getTranslation('name', app()->getLocale()) : '').
+                ($this->reason && $this->reason_notes ? ' - ' : '').
                 ($this->reason_notes ?? '')
             ) ?: null,
             'payment_method' => $this->whenLoaded('paymentMethod', function () {

@@ -6,11 +6,10 @@ use App\Models\User;
 use Modules\Cart\Models\Cart;
 use Modules\Cart\Models\CartItem;
 use Modules\Coupon\Models\Coupon;
+use Modules\Order\Models\Order;
 use Modules\Product\Models\Product;
 use Modules\Product\Models\ProductVariant;
 use Modules\Wallet\Models\Wallet;
-use Modules\Order\Models\Order;
-
 
 class CartService
 {
@@ -174,34 +173,33 @@ class CartService
         $cart = $this->getOrCreateCart($user);
         $coupon = Coupon::where('code', $couponCode)->firstOrFail();
 
-    if (! $coupon->isValid()) {
-        throw new \Exception(__('cart.coupon_invalid'));
+        if (! $coupon->isValid()) {
+            throw new \Exception(__('cart.coupon_invalid'));
+        }
+
+        $alreadyUsed = Order::where('user_id', $user->id)
+            ->where('coupon_id', $coupon->id)
+            ->whereNotNull('paid_at')
+            ->exists();
+
+        if ($alreadyUsed) {
+            throw new \Exception(__('cart.coupon_used_before'));
+        }
+
+        $this->recalculateCartTotals($cart);
+        $cart->refresh();
+
+        if ($coupon->min_purchase && $cart->subtotal < $coupon->min_purchase) {
+            throw new \Exception(__('cart.coupon_min_purchase_not_met'));
+        }
+
+        $cart->coupon_id = $coupon->id;
+        $cart->save();
+
+        $this->recalculateCartTotals($cart);
+
+        return $cart->fresh(['cartItems.product', 'coupon']);
     }
-
-    $alreadyUsed = Order::where('user_id', $user->id)
-        ->where('coupon_id', $coupon->id)
-        ->whereNotNull('paid_at')
-        ->exists();
-
-    if ($alreadyUsed) {
-        throw new \Exception(__('cart.coupon_used_before'));
-    }
-
-    $this->recalculateCartTotals($cart);
-    $cart->refresh();
-
-    if ($coupon->min_purchase && $cart->subtotal < $coupon->min_purchase) {
-        throw new \Exception(__('cart.coupon_min_purchase_not_met'));
-    }
-
-    $cart->coupon_id = $coupon->id;
-    $cart->save();
-
-    $this->recalculateCartTotals($cart);
-
-    return $cart->fresh(['cartItems.product', 'coupon']);
-}
-
 
     /**
      * Remove coupon from cart

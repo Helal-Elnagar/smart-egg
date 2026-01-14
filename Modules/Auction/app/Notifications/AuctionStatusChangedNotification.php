@@ -3,7 +3,6 @@
 namespace Modules\Auction\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 use Modules\Auction\Enums\AuctionStatus;
 use Modules\Auction\Models\Auction;
@@ -66,8 +65,8 @@ class AuctionStatusChangedNotification extends Notification
         return [
             'title_ar' => 'تم تحديث حالة المزاد',
             'title_en' => 'Auction Status Updated',
-            'message_ar' => "تم تغيير حالة المزاد رقم #{$this->auction->id} إلى: " . $this->labelAr($this->status),
-            'message_en' => "Auction #{$this->auction->id} status changed to: " . $this->labelEn($this->status),
+            'message_ar' => "تم تغيير حالة المزاد رقم #{$this->auction->id} إلى: ".$this->labelAr($this->status),
+            'message_en' => "Auction #{$this->auction->id} status changed to: ".$this->labelEn($this->status),
             'auction_id' => $this->auction->id,
             'order_id' => $this->auction->id,
             'order_type' => 'auction',

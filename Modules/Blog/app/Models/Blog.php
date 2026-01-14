@@ -12,7 +12,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Blog extends Model implements HasMedia
 {
-    use HasFactory, Searchable, InteractsWithMedia;
+    use HasFactory, InteractsWithMedia, Searchable;
 
     protected $fillable = ['title', 'description', 'is_active', 'author_id'];
 
@@ -20,17 +20,17 @@ class Blog extends Model implements HasMedia
 
     protected array $sortableColumns = ['id', 'title', 'is_active', 'created_at'];
 
-    public function registerMediaConversions(Media $media = null): void
+    public function registerMediaConversions(?Media $media = null): void
     {
         $this->addMediaConversion('thumb')
-              ->width(300)
-              ->height(300)
-              ->sharpen(10);
-              
+            ->width(300)
+            ->height(300)
+            ->sharpen(10);
+
         $this->addMediaConversion('large')
-              ->width(1200)
-              ->height(800)
-              ->sharpen(10);
+            ->width(1200)
+            ->height(800)
+            ->sharpen(10);
     }
 
     // Blog has many comments

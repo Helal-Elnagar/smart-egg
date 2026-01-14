@@ -22,7 +22,6 @@ class StoreRequest extends BasicAdminRequest
                 'unique:suppliers,phone',
             ],
 
-
             'password' => ['required', 'string', 'min:8'],
 
             'account_type' => ['required', 'string', 'in:farm,factory,supplier'],

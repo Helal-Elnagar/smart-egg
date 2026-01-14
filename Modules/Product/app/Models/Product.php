@@ -15,9 +15,9 @@ use Spatie\Translatable\HasTranslations;
 
 class Product extends Model implements HasMedia
 {
-    use HasAutoMedia, HasFactory, LogsLocalizedActivity, Searchable, SoftDeletes, HasTranslations;
+    use HasAutoMedia, HasFactory, HasTranslations, LogsLocalizedActivity, Searchable, SoftDeletes;
 
-    public $translatable = [ 'description'];
+    public $translatable = ['description'];
 
     /**
      * The attributes that are mass assignable.
@@ -80,14 +80,14 @@ class Product extends Model implements HasMedia
     {
         return $this->hasMany(ProductVariant::class);
     }
+
     public function packaging()
-{
-    return $this->belongsToMany(Packaging::class);
-}
+    {
+        return $this->belongsToMany(Packaging::class);
+    }
 
-public function units()
-{
-    return $this->belongsToMany(Unit::class);
-}
-
+    public function units()
+    {
+        return $this->belongsToMany(Unit::class);
+    }
 }

@@ -157,43 +157,44 @@ class OrderNotificationService
         }
     }
 
-
     protected function notifyStores(
-    string $titleKey,
-    string $messageKey,
-    array $replacements = [],
-    string $type = 'general',
-    array $additionalData = []
-): void {
-    try {
-        $stores = Store::where('is_active', true)->get();
+        string $titleKey,
+        string $messageKey,
+        array $replacements = [],
+        string $type = 'general',
+        array $additionalData = []
+    ): void {
+        try {
+            $stores = Store::where('is_active', true)->get();
 
-        if ($stores->isEmpty()) {
-            Log::warning('No active stores to notify');
-            return;
+            if ($stores->isEmpty()) {
+                Log::warning('No active stores to notify');
+
+                return;
+            }
+
+            $titleEn = __($titleKey, $replacements, 'en');
+            $titleAr = __($titleKey, $replacements, 'ar');
+            $messageEn = __($messageKey, $replacements, 'en');
+            $messageAr = __($messageKey, $replacements, 'ar');
+
+            Notification::send($stores, new PushNotificationMessage(
+                titleAr: $titleAr,
+                titleEn: $titleEn,
+                messageAr: $messageAr,
+                messageEn: $messageEn,
+                type: $type,
+                additionalData: $additionalData
+            ));
+
+        } catch (\Throwable $e) {
+            Log::error('Failed to notify stores', [
+                'error' => $e->getMessage(),
+                'type' => $type,
+            ]);
         }
-
-        $titleEn = __($titleKey, $replacements, 'en');
-        $titleAr = __($titleKey, $replacements, 'ar');
-        $messageEn = __($messageKey, $replacements, 'en');
-        $messageAr = __($messageKey, $replacements, 'ar');
-
-        Notification::send($stores, new PushNotificationMessage(
-            titleAr: $titleAr,
-            titleEn: $titleEn,
-            messageAr: $messageAr,
-            messageEn: $messageEn,
-            type: $type,
-            additionalData: $additionalData
-        ));
-
-    } catch (\Throwable $e) {
-        Log::error('Failed to notify stores', [
-            'error' => $e->getMessage(),
-            'type' => $type,
-        ]);
     }
-}
+
     public function notifyOrderRequestResolution(Order $order, string $action): void
     {
         $user = $order->user;
@@ -232,10 +233,10 @@ class OrderNotificationService
         }
     }
 
-public function notifyNewCoupon(\Modules\Coupon\Models\Coupon $coupon): void
+    public function notifyNewCoupon(\Modules\Coupon\Models\Coupon $coupon): void
     {
-        $discount = $coupon->discount_percent 
-            ? $coupon->discount_percent . '%' 
+        $discount = $coupon->discount_percent
+            ? $coupon->discount_percent.'%'
             : $coupon->discount_amount;
 
         $this->notifyStores(
@@ -244,7 +245,7 @@ public function notifyNewCoupon(\Modules\Coupon\Models\Coupon $coupon): void
             [
                 'code' => $coupon->code,
                 'discount' => $discount,
-                'discount_amount' => $coupon->discount_amount ?? 0,  
+                'discount_amount' => $coupon->discount_amount ?? 0,
                 'discount_percent' => $coupon->discount_percent ?? 0,
             ],
             'new_coupon',
@@ -257,8 +258,4 @@ public function notifyNewCoupon(\Modules\Coupon\Models\Coupon $coupon): void
             ]
         );
     }
-
-
-
-
 }

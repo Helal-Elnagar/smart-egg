@@ -2,9 +2,8 @@
 
 namespace Modules\Stores\Http\Requests\Api;
 
-use Illuminate\Validation\Rule;
 use App\Http\Requests\BasicRequest;
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class VerifyResetOtp extends BasicRequest
 {

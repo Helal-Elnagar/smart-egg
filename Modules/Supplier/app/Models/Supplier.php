@@ -7,14 +7,14 @@ use App\Traits\HasOtp;
 use App\Traits\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 use Modules\Address\Models\Address;
 use Spatie\MediaLibrary\HasMedia;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Laravel\Sanctum\HasApiTokens;
 
 class Supplier extends Authenticatable implements HasMedia
 {
@@ -111,7 +111,7 @@ class Supplier extends Authenticatable implements HasMedia
     public function scopeCanServeAuction($query, $auction): void
     {
         $auctionId = is_object($auction) ? (int) $auction->getKey() : (int) $auction;
-        $query->whereRaw("
+        $query->whereRaw('
             NOT EXISTS (
                 SELECT 1 FROM auction_items ai
                 WHERE ai.auction_id = ?
@@ -124,7 +124,7 @@ class Supplier extends Authenticatable implements HasMedia
                        AND pv.is_available = 1
                   )
             )
-        ", [$auctionId]);
+        ', [$auctionId]);
     }
 
     public function deviceTokens(): MorphMany
@@ -146,8 +146,7 @@ class Supplier extends Authenticatable implements HasMedia
         return (string) random_int($min, $max);
     }
 
-
-      public function getImageUrlAttribute(): ?string
+    public function getImageUrlAttribute(): ?string
     {
         return $this->getFirstMediaUrl('supplier_logo') ?: asset('storage/images/default.png');
     }
@@ -155,7 +154,7 @@ class Supplier extends Authenticatable implements HasMedia
     public function ratings(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(\Modules\Auction\Models\AuctionRating::class, 'rated_target_id')
-                    ->where('rated_type', \Modules\Auction\Models\AuctionRating::TYPE_SUPPLIER);
+            ->where('rated_type', \Modules\Auction\Models\AuctionRating::TYPE_SUPPLIER);
     }
 
     public function getAvgRatingAttribute()

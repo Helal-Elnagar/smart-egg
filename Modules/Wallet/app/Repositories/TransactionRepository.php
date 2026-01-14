@@ -27,17 +27,16 @@ class TransactionRepository extends ModelRepositories
         return $this->model->where('user_id', $userId)->find($id);
     }
 
- public function getByUser($userId, $perPage = 15, $type = null)
-{
-    $query = Transaction::where('user_id', $userId);
+    public function getByUser($userId, $perPage = 15, $type = null)
+    {
+        $query = Transaction::where('user_id', $userId);
 
-    if ($type) {
-        $query->where('type', $type);
+        if ($type) {
+            $query->where('type', $type);
+        }
+
+        return $query->latest()->paginate($perPage);
     }
-
-    return $query->latest()->paginate($perPage);
-}
-
 
     public function findByOwner($id, string $ownerType, int $ownerId)
     {
@@ -47,23 +46,22 @@ class TransactionRepository extends ModelRepositories
             ->find($id);
     }
 
-public function getByOwner(
-    string $ownerType,
-    int $ownerId,
-    $perPage = 15,
-    ?string $type = null
-) {
-    $query = $this->model->with(['user', 'transactionable', 'paymentMethod'])
-        ->where('transactionable_type', $ownerType)
-        ->where('transactionable_id', $ownerId);
+    public function getByOwner(
+        string $ownerType,
+        int $ownerId,
+        $perPage = 15,
+        ?string $type = null
+    ) {
+        $query = $this->model->with(['user', 'transactionable', 'paymentMethod'])
+            ->where('transactionable_type', $ownerType)
+            ->where('transactionable_id', $ownerId);
 
-    if (!empty($type)) {
-        $query->where('type', $type);
+        if (! empty($type)) {
+            $query->where('type', $type);
+        }
+
+        return $query->latest()->paginate($perPage);
     }
-
-    return $query->latest()->paginate($perPage);
-}
-
 
     public function filterTransactions(array $filters, $perPage = 15)
     {

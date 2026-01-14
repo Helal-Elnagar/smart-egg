@@ -2,8 +2,8 @@
 
 namespace Modules\Company\App\Http\Controllers\Api;
 
-use App\Services\Responder;
 use App\Http\Controllers\Controller;
+use App\Services\Responder;
 use Modules\Company\App\Models\Company;
 
 class CompanyController extends Controller

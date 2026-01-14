@@ -3,7 +3,6 @@
 namespace Modules\Stores\App\Http\Requests\Api;
 
 use App\Http\Requests\BasicRequest;
-
 use Illuminate\Validation\Rule;
 
 class StoreRegisterRequest extends BasicRequest

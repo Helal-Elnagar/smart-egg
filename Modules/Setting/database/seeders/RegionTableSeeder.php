@@ -15,7 +15,7 @@ class RegionTableSeeder extends Seeder
     public function run()
     {
         $remote = isset($_SERVER['REMOTE_ADDR']) ?? false;
-        $url = __DIR__ . '/json/regions.json';
+        $url = __DIR__.'/json/regions.json';
 
         $regionsJson = json_decode(file_get_contents($url, true));
 

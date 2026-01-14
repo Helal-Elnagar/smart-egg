@@ -5,19 +5,19 @@ namespace Modules\Order\App\Http\Controllers\api\Client;
 use App\Http\Controllers\Controller;
 use App\Services\Responder;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Modules\Cart\Services\CartService;
+use Modules\Cart\Transformers\CartResource;
+use Modules\Dashboard\Enums\ReasonType;
 use Modules\Order\App\Http\Requests\Order\CreateOrderRequest;
 use Modules\Order\App\Http\Resources\OrderDetailsResource;
 use Modules\Order\App\Http\Resources\OrderResource;
 use Modules\Order\Services\OrderService;
-use Modules\Cart\Services\CartService;
-
-use Modules\Dashboard\Enums\ReasonType;
-use Illuminate\Validation\Rule;
-use Modules\Cart\Transformers\CartResource;
 
 class OrderController extends Controller
 {
     protected $orderService;
+
     protected $cartService;
 
     public function __construct(
@@ -95,7 +95,7 @@ class OrderController extends Controller
         ], [], [
             'order_id' => __('Order Number'),
         ]);
-        
+
         $user = auth()->user();
         $previousOrder = $this->orderService->getUserOrder($user, (int) $validated['order_id']);
         if (! $previousOrder) {
@@ -117,6 +117,7 @@ class OrderController extends Controller
                     'product_id' => $item->product_id,
                     'reason' => 'unavailable_or_inactive',
                 ];
+
                 continue;
             }
 
@@ -125,7 +126,7 @@ class OrderController extends Controller
                 $addedCount++;
             } catch (\Exception $e) {
                 // If something goes wrong adding a specific item, we treat it as unavailable
-                 $unavailable[] = [
+                $unavailable[] = [
                     'product_variant_id' => $item->product_variant_id,
                     'product_id' => $item->product_id,
                     'reason' => $e->getMessage(),
@@ -170,8 +171,8 @@ class OrderController extends Controller
             return Responder::error(__('apis.order_not_found'), [], 404);
         }
 
-        if ($order->status === \Modules\Order\Enums\OrderStatus::CANCELLED->value || 
-            $order->status === \Modules\Order\Enums\OrderStatus::DELIVERED->value || 
+        if ($order->status === \Modules\Order\Enums\OrderStatus::CANCELLED->value ||
+            $order->status === \Modules\Order\Enums\OrderStatus::DELIVERED->value ||
             $order->status === \Modules\Order\Enums\OrderStatus::PROBLEM->value) {
             return Responder::error(__('Cannot cancel order in current status'), [], 400);
         }
@@ -208,14 +209,14 @@ class OrderController extends Controller
             return Responder::error(__('apis.order_not_found'), [], 404);
         }
 
-        if ($order->status === \Modules\Order\Enums\OrderStatus::CANCELLED->value || 
+        if ($order->status === \Modules\Order\Enums\OrderStatus::CANCELLED->value ||
             $order->status === \Modules\Order\Enums\OrderStatus::REQUEST_CANCEL->value) {
             return Responder::error(__('Cannot report problem in current status'), [], 400);
         }
 
         $order = $this->orderService->reportOrderProblem($order, $request->reason_id, $request->reason_notes);
 
-        return Responder::success([],__('Problem reported successfully'));
+        return Responder::success([], __('Problem reported successfully'));
     }
 
     public function rate(Request $request)
@@ -232,7 +233,7 @@ class OrderController extends Controller
         try {
             $user = auth()->user();
             $this->orderService->rateOrder($user, $request->order_id, $request->rate, $request->notes);
-            
+
             $order = $this->orderService->getUserOrder($user, $request->order_id);
             $order->load('rate');
 

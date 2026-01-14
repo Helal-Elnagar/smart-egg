@@ -22,7 +22,7 @@ class StoreSendResetPasswordRequest extends BasicRequest
     {
         return [
             'mobile_number.required' => 'رقم الجوال مطلوب',
-            'mobile_number.regex'    => 'رقم الجوال يجب أن يكون رقم سعودي مكون من 9 أرقام ويبدأ بالرقم 5',
+            'mobile_number.regex' => 'رقم الجوال يجب أن يكون رقم سعودي مكون من 9 أرقام ويبدأ بالرقم 5',
         ];
     }
 }

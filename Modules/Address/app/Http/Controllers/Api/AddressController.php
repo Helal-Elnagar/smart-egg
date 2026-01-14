@@ -6,11 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Services\Responder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Modules\Address\App\Http\Requests\StoreAddressRequest;
 use Modules\Address\App\Http\Requests\UpdateAddressRequest;
 use Modules\Address\App\Http\Resources\AddressResource;
 use Modules\Address\App\Services\AddressService;
-use Illuminate\Support\Facades\Gate;
 use Modules\Address\Models\Address;
 
 class AddressController extends Controller

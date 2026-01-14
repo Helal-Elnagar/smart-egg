@@ -2,18 +2,18 @@
 
 namespace Modules\Stores\App\Http\Controllers\Api;
 
-use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
-use Modules\Stores\App\Services\StoreService;
-use Modules\Stores\App\Http\Resources\StoreResource;
 use Modules\Stores\App\Http\Requests\Api\StoreLoginRequest;
 use Modules\Stores\App\Http\Requests\Api\StoreRegisterRequest;
 use Modules\Stores\App\Http\Requests\Api\StoreResendOtpRequest;
-use Modules\Stores\App\Http\Requests\Api\StoreVerifyOtpRequest;
-use Modules\Stores\App\Http\Requests\Api\StoreUpdateProfileRequest;
 use Modules\Stores\App\Http\Requests\Api\StoreUpdatePasswordRequest;
-use Illuminate\Support\Arr;
+use Modules\Stores\App\Http\Requests\Api\StoreUpdateProfileRequest;
+use Modules\Stores\App\Http\Requests\Api\StoreVerifyOtpRequest;
+use Modules\Stores\App\Http\Resources\StoreResource;
+use Modules\Stores\App\Services\StoreService;
 
 class StoreAuthController extends Controller
 {
@@ -43,8 +43,6 @@ class StoreAuthController extends Controller
 
     /**
      * Logout store.
-     *
-     * @return JsonResponse
      */
     public function logout(): JsonResponse
     {
@@ -66,25 +64,26 @@ class StoreAuthController extends Controller
         $store = request()->user();
         $data = $request->validated();
 
-      $data = Arr::except(
-        $request->validated(),
-        ['commercial_registration_image', 'profile']
-    );
+        $data = Arr::except(
+            $request->validated(),
+            ['commercial_registration_image', 'profile']
+        );
         $store->update($data);
 
         return \App\Facades\Responder::success(new StoreResource($store));
     }
+
     public function updatePassword(StoreUpdatePasswordRequest $request)
-{
-    $user = auth()->user();
+    {
+        $user = auth()->user();
 
-    $user->update([
-        'password' => Hash::make($request->password),
-    ]);
+        $user->update([
+            'password' => Hash::make($request->password),
+        ]);
 
-     return \App\Facades\Responder::success([], ['message' => __('apis.updated')]);
+        return \App\Facades\Responder::success([], ['message' => __('apis.updated')]);
 
-}
+    }
 
     public function deleteAccount(): JsonResponse
     {

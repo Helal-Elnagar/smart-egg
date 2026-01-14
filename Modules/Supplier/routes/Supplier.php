@@ -31,7 +31,6 @@ Route::middleware(['web', 'auth:supplier'])->name('website.')->group(function ()
 
 use Modules\Supplier\App\Http\Controllers\Website\AuctionController;
 use Modules\Supplier\App\Http\Controllers\Website\DashboardController;
-
 use Modules\Supplier\App\Http\Controllers\Website\WalletController;
 
 // Supplier website pages (protected)
@@ -54,7 +53,7 @@ Route::middleware(['auth:supplier'])->group(function () {
     Route::get('/notifications/{id}/read', [NotificaionController::class, 'read'])->name('website.notifications.read');
     Route::post('/notifications/read-all', [NotificaionController::class, 'readAll'])->name('website.notifications.read_all');
     Route::delete('/notifications/delete-all', [NotificaionController::class, 'deleteAll'])->name('website.notifications.delete_all');
-    
+
     // Wallet Routes
     Route::get('/wallet', [WalletController::class, 'index'])->name('website.wallet');
     Route::post('/wallet/deposit', [WalletController::class, 'deposit'])->name('website.wallet.deposit');

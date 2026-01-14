@@ -2,9 +2,9 @@
 
 namespace Modules\Setting\App\Http\Requests\ContactUs;
 
-use Illuminate\Validation\Rule;
 use App\Http\Requests\BasicRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class StoreRequest extends BasicRequest
 {

@@ -14,9 +14,10 @@ use Modules\Setting\Transformers\RegionResource;
 
 class CitiesController extends Controller
 {
-        public function Region()
+    public function Region()
     {
         $regions = RegionResource::collection(Region::latest()->get());
+
         return Responder::success($regions);
     }
 
@@ -31,23 +32,25 @@ class CitiesController extends Controller
     //     ]);
     // }
 
-public function Cities(Request $request)
-{
-    $perPage = (int) ($request->get('per_page', 50));
-    if ($perPage < 1) { $perPage = 50; }
+    public function Cities(Request $request)
+    {
+        $perPage = (int) ($request->get('per_page', 50));
+        if ($perPage < 1) {
+            $perPage = 50;
+        }
 
-    $paginator = City::query()
-        ->when($request->get('region_id'), fn ($q) => $q->where('region_id', $request->get('region_id')))
-        ->orderBy('name')
-        ->paginate($perPage);
+        $paginator = City::query()
+            ->when($request->get('region_id'), fn ($q) => $q->where('region_id', $request->get('region_id')))
+            ->orderBy('name')
+            ->paginate($perPage);
 
-    return Responder::success([
-        'cities' => CityResource::collection($paginator->items()),
-        'has_more' => $paginator->hasMorePages(),
-        'next_page' => $paginator->hasMorePages() ? ($paginator->currentPage() + 1) : null,
-        'total' => $paginator->total(),
-    ]);
-}
+        return Responder::success([
+            'cities' => CityResource::collection($paginator->items()),
+            'has_more' => $paginator->hasMorePages(),
+            'next_page' => $paginator->hasMorePages() ? ($paginator->currentPage() + 1) : null,
+            'total' => $paginator->total(),
+        ]);
+    }
 
     // public function District()
     // {
@@ -58,9 +61,10 @@ public function Cities(Request $request)
     //         'district' => DistrictResource::collection($district),
     //     ]);
     // }
-            public function District()
+    public function District()
     {
-    $districts = DistrictResource::collection(District::where('status', 1)->latest()->get());
-    return Responder::success($districts);
+        $districts = DistrictResource::collection(District::where('status', 1)->latest()->get());
+
+        return Responder::success($districts);
     }
 }

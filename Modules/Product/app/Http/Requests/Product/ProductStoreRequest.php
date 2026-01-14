@@ -21,7 +21,7 @@ class ProductStoreRequest extends BasicAdminRequest
     {
         return [
             'product_type.in' => __('Invalid product type'),
-            'description.required' => __('Description is required'), 
+            'description.required' => __('Description is required'),
         ];
     }
 }

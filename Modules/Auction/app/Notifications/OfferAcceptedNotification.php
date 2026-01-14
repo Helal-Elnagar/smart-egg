@@ -2,11 +2,10 @@
 
 namespace Modules\Auction\Notifications;
 
+use App\Notifications\Channels\FirebaseChannel;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 use Modules\Auction\Models\AuctionOffer;
-use App\Notifications\Channels\FirebaseChannel;
 
 class OfferAcceptedNotification extends Notification
 {

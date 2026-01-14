@@ -5,17 +5,17 @@ namespace Modules\Wallet\Models;
 use App\Models\User;
 use App\Traits\LogsLocalizedActivity;
 use App\Traits\Searchable;
-use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Dashboard\Models\PaymentMethod;
 use Modules\Wallet\Enums\TransactionStatus;
 use Modules\Wallet\Enums\TransactionType;
-use Modules\Dashboard\Models\PaymentMethod;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 class Transaction extends Model implements HasMedia
 {
-    use HasFactory, LogsLocalizedActivity, Searchable, InteractsWithMedia;
+    use HasFactory, InteractsWithMedia, LogsLocalizedActivity, Searchable;
 
     protected $fillable = [
         'user_id',

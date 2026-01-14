@@ -64,7 +64,7 @@ class MyFatoorahController extends Controller
                 } else {
                     $auction = \Modules\Auction\Models\Auction::query()->where('gateway_order_id', $gatewayOrderId)->first();
                     if ($auction && $auction->status !== \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING) {
-                        \Illuminate\Support\Facades\DB::transaction(function() use ($auction) {
+                        \Illuminate\Support\Facades\DB::transaction(function () use ($auction) {
                             $auction->update(['status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING]);
 
                             if ($auction->supplier) {
@@ -81,7 +81,7 @@ class MyFatoorahController extends Controller
                                 $walletService->deposit(
                                     $auction->supplier,
                                     $supplierAmount,
-                                    'إيداع قيمة المزاد رقم #' . $auction->id,
+                                    'إيداع قيمة المزاد رقم #'.$auction->id,
                                     'auction',
                                     null,
                                     null,
@@ -90,42 +90,42 @@ class MyFatoorahController extends Controller
                             }
                         });
                     } elseif (! $order && ! $auction) {
-                         $transaction = \Modules\Wallet\Models\Transaction::query()
-                        ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
-                        ->where('status', \Modules\Wallet\Enums\TransactionStatus::PENDING)
-                        ->where('meta->gateway_reference', $gatewayOrderId)
-                        ->first();
-                    
-                    if ($transaction) {
-                        \Illuminate\Support\Facades\DB::transaction(function() use ($transaction) {
-                             $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
-                                ->where('walletable_id', $transaction->transactionable_id)
-                                ->lockForUpdate()
-                                ->first();
-                             
-                             if ($wallet) {
-                                 $balanceBefore = $wallet->balance;
-                                 $balanceAfter = $balanceBefore + $transaction->amount;
-                                 
-                                 $wallet->update(['balance' => $balanceAfter]);
-                                 
-                                 $transaction->update([
-                                     'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
-                                     'description' => __('Wallet deposit successful'),
-                                     'balance_before' => $balanceBefore,
-                                     'balance_after' => $balanceAfter
-                                 ]);
-                             } else {
-                                 // Fallback if wallet somehow doesn't exist (shouldn't happen for deposit usually as it's created on init)
-                                  $transaction->update([
-                                      'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
-                                      'description' => __('Wallet deposit successful')
-                                  ]);
-                             }
-                        });
+                        $transaction = \Modules\Wallet\Models\Transaction::query()
+                            ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
+                            ->where('status', \Modules\Wallet\Enums\TransactionStatus::PENDING)
+                            ->where('meta->gateway_reference', $gatewayOrderId)
+                            ->first();
+
+                        if ($transaction) {
+                            \Illuminate\Support\Facades\DB::transaction(function () use ($transaction) {
+                                $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
+                                    ->where('walletable_id', $transaction->transactionable_id)
+                                    ->lockForUpdate()
+                                    ->first();
+
+                                if ($wallet) {
+                                    $balanceBefore = $wallet->balance;
+                                    $balanceAfter = $balanceBefore + $transaction->amount;
+
+                                    $wallet->update(['balance' => $balanceAfter]);
+
+                                    $transaction->update([
+                                        'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                                        'description' => __('Wallet deposit successful'),
+                                        'balance_before' => $balanceBefore,
+                                        'balance_after' => $balanceAfter,
+                                    ]);
+                                } else {
+                                    // Fallback if wallet somehow doesn't exist (shouldn't happen for deposit usually as it's created on init)
+                                    $transaction->update([
+                                        'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                                        'description' => __('Wallet deposit successful'),
+                                    ]);
+                                }
+                            });
+                        }
                     }
                 }
-            }
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::error('MyFatoorah webhook order update failed', ['message' => $e->getMessage()]);
             }
@@ -197,14 +197,14 @@ class MyFatoorahController extends Controller
                             $meta['payment_date'] = now()->toDateTimeString();
                             $tx->update([
                                 'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
-                                'meta' => $meta
+                                'meta' => $meta,
                             ]);
                         }
                     } else {
                         $auction = \Modules\Auction\Models\Auction::query()->where('gateway_order_id', $invoiceId)->first();
                         if ($auction && $auction->status !== \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING) {
-                            \Illuminate\Support\Facades\DB::transaction(function() use ($auction) {
-                                $auction->update(['status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING , 'is_paid' => 1]);
+                            \Illuminate\Support\Facades\DB::transaction(function () use ($auction) {
+                                $auction->update(['status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING, 'is_paid' => 1]);
 
                                 if ($auction->supplier) {
                                     \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)
@@ -220,7 +220,7 @@ class MyFatoorahController extends Controller
                                     $walletService->deposit(
                                         $auction->supplier,
                                         $supplierAmount,
-                                        'إيداع قيمة المزاد رقم #' . $auction->id,
+                                        'إيداع قيمة المزاد رقم #'.$auction->id,
                                         'auction',
                                         null,
                                         null,
@@ -229,49 +229,50 @@ class MyFatoorahController extends Controller
                                 }
                             });
                         } elseif (! $order && ! $auction) {
-                             $transaction = \Modules\Wallet\Models\Transaction::query()
-                            ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
-                            ->where('status', \Modules\Wallet\Enums\TransactionStatus::PENDING)
-                            ->where('meta->gateway_reference', $invoiceId)
-                            ->first();
-                        
-                        if ($transaction) {
-                            \Illuminate\Support\Facades\DB::transaction(function() use ($transaction) {
-                             $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
-                                ->where('walletable_id', $transaction->transactionable_id)
-                                ->lockForUpdate()
+                            $transaction = \Modules\Wallet\Models\Transaction::query()
+                                ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
+                                ->where('status', \Modules\Wallet\Enums\TransactionStatus::PENDING)
+                                ->where('meta->gateway_reference', $invoiceId)
                                 ->first();
-                             
-                             if ($wallet) {
-                                 $balanceBefore = $wallet->balance;
-                                 $balanceAfter = $balanceBefore + $transaction->amount;
-                                 
-                                 $wallet->update(['balance' => $balanceAfter]);
-                                 
-                                 $transaction->update([
-                                     'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
-                                     'description' => __('Wallet deposit successful'),
-                                     'balance_before' => $balanceBefore,
-                                     'balance_after' => $balanceAfter
-                                 ]);
-                             } else {
-                                  $transaction->update([
-                                      'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
-                                      'description' => __('Wallet deposit successful')
-                                  ]);
-                             }
-                        });
 
-                            if (isset($transaction->meta['source']) && $transaction->meta['source'] === 'website') {
-                                $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
-                                if (function_exists('noty')) {
-                                    noty()->success(__('Wallet deposit successful'));
+                            if ($transaction) {
+                                \Illuminate\Support\Facades\DB::transaction(function () use ($transaction) {
+                                    $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
+                                        ->where('walletable_id', $transaction->transactionable_id)
+                                        ->lockForUpdate()
+                                        ->first();
+
+                                    if ($wallet) {
+                                        $balanceBefore = $wallet->balance;
+                                        $balanceAfter = $balanceBefore + $transaction->amount;
+
+                                        $wallet->update(['balance' => $balanceAfter]);
+
+                                        $transaction->update([
+                                            'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                                            'description' => __('Wallet deposit successful'),
+                                            'balance_before' => $balanceBefore,
+                                            'balance_after' => $balanceAfter,
+                                        ]);
+                                    } else {
+                                        $transaction->update([
+                                            'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                                            'description' => __('Wallet deposit successful'),
+                                        ]);
+                                    }
+                                });
+
+                                if (isset($transaction->meta['source']) && $transaction->meta['source'] === 'website') {
+                                    $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
+                                    if (function_exists('noty')) {
+                                        noty()->success(__('Wallet deposit successful'));
+                                    }
+
+                                    return redirect()->route('supplier.website.wallet');
                                 }
-                                return redirect()->route('supplier.website.wallet');
                             }
                         }
                     }
-                }
 
                     $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
 
@@ -305,13 +306,13 @@ class MyFatoorahController extends Controller
                         $meta['payment_date'] = now()->toDateTimeString();
                         $tx->update([
                             'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
-                            'meta' => $meta
+                            'meta' => $meta,
                         ]);
                     }
                 } else {
                     $auction = \Modules\Auction\Models\Auction::query()->where('gateway_order_id', $invoiceId)->first();
                     if ($auction && $auction->status !== \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING) {
-                        \Illuminate\Support\Facades\DB::transaction(function() use ($auction) {
+                        \Illuminate\Support\Facades\DB::transaction(function () use ($auction) {
                             $auction->update(['status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING]);
 
                             if ($auction->supplier) {
@@ -328,7 +329,7 @@ class MyFatoorahController extends Controller
                                 $walletService->deposit(
                                     $auction->supplier,
                                     $supplierAmount,
-                                    'إيداع قيمة المزاد رقم #' . $auction->id,
+                                    'إيداع قيمة المزاد رقم #'.$auction->id,
                                     'auction',
                                     null,
                                     null,
@@ -337,45 +338,46 @@ class MyFatoorahController extends Controller
                             }
                         });
                     } elseif (! $order && ! $auction) {
-                         $transaction = \Modules\Wallet\Models\Transaction::query()
-                        ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
-                        ->where('status', \Modules\Wallet\Enums\TransactionStatus::PENDING)
-                        ->where('meta->gateway_reference', $invoiceId)
-                        ->first();
-                    
-                    if ($transaction) {
-                        \Illuminate\Support\Facades\DB::transaction(function() use ($transaction) {
-                             $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
-                                ->where('walletable_id', $transaction->transactionable_id)
-                                ->lockForUpdate()
-                                ->first();
-                             
-                             if ($wallet) {
-                                 $balanceBefore = $wallet->balance;
-                                 $balanceAfter = $balanceBefore + $transaction->amount;
-                                 
-                                 $wallet->update(['balance' => $balanceAfter]);
-                                 
-                                 $transaction->update([
-                                     'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
-                                     'balance_before' => $balanceBefore,
-                                     'balance_after' => $balanceAfter
-                                 ]);
-                             } else {
-                                  $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
-                             }
-                        });
+                        $transaction = \Modules\Wallet\Models\Transaction::query()
+                            ->where('type', \Modules\Wallet\Enums\TransactionType::DEPOSIT)
+                            ->where('status', \Modules\Wallet\Enums\TransactionStatus::PENDING)
+                            ->where('meta->gateway_reference', $invoiceId)
+                            ->first();
 
-                        if (isset($transaction->meta['source']) && $transaction->meta['source'] === 'website') {
-                            $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
-                            if (function_exists('noty')) {
-                                noty()->success(__('Wallet deposit successful'));
+                        if ($transaction) {
+                            \Illuminate\Support\Facades\DB::transaction(function () use ($transaction) {
+                                $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
+                                    ->where('walletable_id', $transaction->transactionable_id)
+                                    ->lockForUpdate()
+                                    ->first();
+
+                                if ($wallet) {
+                                    $balanceBefore = $wallet->balance;
+                                    $balanceAfter = $balanceBefore + $transaction->amount;
+
+                                    $wallet->update(['balance' => $balanceAfter]);
+
+                                    $transaction->update([
+                                        'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
+                                        'balance_before' => $balanceBefore,
+                                        'balance_after' => $balanceAfter,
+                                    ]);
+                                } else {
+                                    $transaction->update(['status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED]);
+                                }
+                            });
+
+                            if (isset($transaction->meta['source']) && $transaction->meta['source'] === 'website') {
+                                $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
+                                if (function_exists('noty')) {
+                                    noty()->success(__('Wallet deposit successful'));
+                                }
+
+                                return redirect()->route('supplier.website.wallet');
                             }
-                            return redirect()->route('supplier.website.wallet');
                         }
                     }
                 }
-            }
 
                 $request->session()->forget(['gateway_state', 'gateway_order_id', 'gateway_payment_token']);
 

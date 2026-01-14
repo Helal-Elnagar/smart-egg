@@ -50,7 +50,7 @@ class CityController extends Controller
     {
         $item = City::with(['country', 'region'])->findOrFail($id);
         $countries = Country::orderBy('name')->get(['id', 'name']);
-        
+
         $countryId = old('country_id', $item->country_id);
         $regions = Region::where('country_id', $countryId)->orderBy('name')->get(['id', 'name', 'country_id']);
 

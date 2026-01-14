@@ -2,12 +2,12 @@
 
 namespace Modules\Organiztion\App\Http\Controllers\Api;
 
-use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
-use Modules\Organiztion\App\Services\OrganizationService;
-use Modules\Organiztion\App\Http\Requests\Api\VerifyResetOtp;
+use Illuminate\Http\JsonResponse;
 use Modules\Organiztion\App\Http\Requests\Api\OrganizationResetPasswordRequest;
 use Modules\Organiztion\App\Http\Requests\Api\OrganizationSendResetPasswordRequest;
+use Modules\Organiztion\App\Http\Requests\Api\VerifyResetOtp;
+use Modules\Organiztion\App\Services\OrganizationService;
 
 class OrganizationResetPasswordController extends Controller
 {
@@ -21,8 +21,7 @@ class OrganizationResetPasswordController extends Controller
         return $this->service->sendResetPasswordOtp($request->validated());
     }
 
-    
-       public function verifyOtp(VerifyResetOtp $request): JsonResponse
+    public function verifyOtp(VerifyResetOtp $request): JsonResponse
     {
         return $this->service->verifyResetPasswordOtp($request->validated());
     }

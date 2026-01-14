@@ -5,8 +5,8 @@ namespace Modules\Supplier\App\Http\Controllers\Website;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Modules\Auction\Enums\AuctionStatus;
 use Modules\Auction\App\Services\AuctionService;
+use Modules\Auction\Enums\AuctionStatus;
 use Modules\Auction\Models\Auction;
 use Modules\Auction\Models\AuctionOffer;
 use Modules\Auction\Models\AuctionOfferItem;
@@ -17,9 +17,7 @@ use Modules\Setting\Models\Setting;
 
 class AuctionController extends Controller
 {
-    public function __construct(protected AuctionService $auctionService)
-    {
-    }
+    public function __construct(protected AuctionService $auctionService) {}
 
     public function index(Request $request)
     {

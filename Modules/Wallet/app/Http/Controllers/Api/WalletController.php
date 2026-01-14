@@ -34,22 +34,21 @@ class WalletController extends Controller
         ]);
     }
 
-public function transactions(Request $request)
-{
-    $perPage = $request->input('per_page', 15);
-    $type = $request->input('type'); // deposit / withdraw / ...
+    public function transactions(Request $request)
+    {
+        $perPage = $request->input('per_page', 15);
+        $type = $request->input('type'); // deposit / withdraw / ...
 
-    $transactions = $this->walletService->getUserTransactions(
-        $this->getUser(),
-        $perPage,
-        $type
-    );
+        $transactions = $this->walletService->getUserTransactions(
+            $this->getUser(),
+            $perPage,
+            $type
+        );
 
-    return Responder::success(
-        TransactionResource::collection($transactions)
-    );
-}
-
+        return Responder::success(
+            TransactionResource::collection($transactions)
+        );
+    }
 
     public function show($id)
     {
@@ -102,7 +101,7 @@ public function transactions(Request $request)
             } else {
                 $gateway = $this->gatewayManager->default();
             }
-            
+
             $nameParts = explode(' ', $user->name ?? 'User', 2);
             $billingData = [
                 'first_name' => $nameParts[0],
@@ -113,7 +112,7 @@ public function transactions(Request $request)
 
             $paymentResult = $gateway->createPaymentRequest([
                 'amount_cents' => (int) round($request->amount * 100),
-                'currency' => 'SAR', 
+                'currency' => 'SAR',
                 'billing_data' => $billingData,
             ]);
 
@@ -125,7 +124,7 @@ public function transactions(Request $request)
 
             return Responder::success([
                 'transaction' => new TransactionResource($transaction),
-                'invoice_url' => $paymentResult['redirect_url']
+                'invoice_url' => $paymentResult['redirect_url'],
             ]);
         } catch (\Exception $e) {
             return Responder::error($e->getMessage());

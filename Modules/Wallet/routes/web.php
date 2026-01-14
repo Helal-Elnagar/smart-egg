@@ -1,9 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Wallet\Http\Controllers\Admin\ManualDepositController;
 use Modules\Wallet\Http\Controllers\Admin\TransactionController;
 use Modules\Wallet\Http\Controllers\Admin\WithDrawalsController;
-use Modules\Wallet\Http\Controllers\Admin\ManualDepositController;
 
 Route::prefix('tasawk')->middleware(['auth:dashboard', \Modules\Dashboard\App\Http\Middleware\CheckRoutePermission::class])->name('wallet.')->group(function () {
     Route::resource('transactions', TransactionController::class)->only(['index', 'show']);

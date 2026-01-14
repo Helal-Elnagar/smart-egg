@@ -35,11 +35,13 @@ class BlogInteractionController extends Controller
         if ($like) {
             if ($like->type == $request->input('type')) {
                 $like->delete();
+
                 return Responder::success(__('Deleted Successfully'), 200);
             } else {
                 $like->update([
                     'type' => $request->input('type'),
                 ]);
+
                 return Responder::success(__('Updated Successfully'), 200);
             }
         }

@@ -17,19 +17,18 @@ class StoreAdmin extends BasicAdminRequest
                 'string',
                 'email',
                 'max:255',
-                'unique:admins,email'
+                'unique:admins,email',
             ],
 
-      'phone' => [
-    'required',
-    'regex:/^(05|5)[0-9]{8}$/',
-    Rule::unique('admins', 'phone')->ignore($this->route('admin')),
-],
-
+            'phone' => [
+                'required',
+                'regex:/^(05|5)[0-9]{8}$/',
+                Rule::unique('admins', 'phone')->ignore($this->route('admin')),
+            ],
 
             'country_code' => [
                 'required',
-                'in:+966'
+                'in:+966',
             ],
 
             'password' => ['required', 'string', 'min:6'],

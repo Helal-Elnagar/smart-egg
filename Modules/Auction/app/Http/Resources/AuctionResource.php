@@ -7,7 +7,6 @@ use Modules\Address\App\Http\Resources\AddressResource;
 use Modules\Auction\Enums\AuctionStatus;
 use Modules\Company\App\Http\Resources\CompanyResource;
 use Modules\Dashboard\App\Http\Resources\BankResource;
-use Modules\Organiztion\App\Http\Resources\OrganizationResource;
 use Modules\Setting\App\Http\Resource\PaymentMethodResource;
 use Modules\Supplier\App\Http\Resources\SupplierResource;
 
@@ -26,14 +25,14 @@ class AuctionResource extends JsonResource
             'payment_type' => $this->payment_type,
             'offer_acceptance_timeout' => (int) setting('auction_acceptance_timeout_hours', 48),
             'auction_offer_timeout_hours' => (int) setting('auction_offer_timeout_hours', 48),
-             'created_at' => $this->created_at->format('Y-m-d - H:i'),
+            'created_at' => $this->created_at->format('Y-m-d - H:i'),
             'status_enum' => $this->status->value,
             'status_label' => $this->status->label(),
             'notes' => $this->notes,
             'payment_redirect_url' => $this->payment_redirect_url,
             'is_paid' => $this->is_paid,
-            'reason' => trim(($this->reason ? $this->reason->getTranslation('name', app()->getLocale()) : '') . 
-                      ($this->reason && $this->reason_notes ? ' - ' : '') . 
+            'reason' => trim(($this->reason ? $this->reason->getTranslation('name', app()->getLocale()) : '').
+                      ($this->reason && $this->reason_notes ? ' - ' : '').
                       ($this->reason_notes ?? '')) ?: null,
 
             'cost_details' => [
@@ -44,9 +43,10 @@ class AuctionResource extends JsonResource
                 'total_amount' => $this->total_amount,
             ],
             // Relationships
-            'items' => $this->whenLoaded('items', function () { return AuctionItemResource::collection($this->whenLoaded('items'));
+            'items' => $this->whenLoaded('items', function () {
+                return AuctionItemResource::collection($this->whenLoaded('items'));
             }),
-           
+
             'supplier' => $this->whenLoaded('supplier', function () {
                 return new SupplierResource($this->supplier);
             }),
@@ -72,12 +72,12 @@ class AuctionResource extends JsonResource
                 $offers = $this->offers;
                 $acceptedOffer = $offers->firstWhere('status', 'accepted');
 
-                    if ($acceptedOffer) {
-                        return AuctionOfferResource::collection(collect([$acceptedOffer]));
-                    }
+                if ($acceptedOffer) {
+                    return AuctionOfferResource::collection(collect([$acceptedOffer]));
+                }
 
-                    return AuctionOfferResource::collection($offers);
-                
+                return AuctionOfferResource::collection($offers);
+
             }),
             'ratings' => $this->whenLoaded('ratings', function () {
                 return $this->ratings->map(function ($rating) {
@@ -91,7 +91,7 @@ class AuctionResource extends JsonResource
                     ];
                 });
             }),
-            
+
             'attachments' => $this->getMedia('attachments')->map(function ($media) {
                 return [
                     'id' => $media->id,

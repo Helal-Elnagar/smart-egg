@@ -31,6 +31,7 @@ class ContactUsController extends Controller
     public function show($id)
     {
         $item = ContactUs::with(['user', 'city'])->findOrFail($id);
+
         return view('dashboard::contactus.show', compact('item'));
     }
 

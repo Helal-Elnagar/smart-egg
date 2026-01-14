@@ -4,37 +4,37 @@ namespace Modules\Setting\App\Http\Controllers;
 
 use App\Facades\Responder;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Modules\Content\Models\Banner;
-use Illuminate\Http\Request; 
-use Modules\Dashboard\Models\Reason;
-use Modules\Dashboard\Models\PaymentMethod;
-use Modules\Dashboard\Enums\ReasonType;
-use Modules\Setting\App\Http\Resource\ReasonResource;
-use Modules\Setting\App\Http\Resource\PaymentMethodResource;
-
-use Modules\Setting\App\Http\Resource\BannerResource;
-use Modules\Setting\App\Http\Resource\NotificationsCollection;
-use Modules\Setting\Models\Setting;
 use Modules\Content\Models\Faq;
 use Modules\Content\Models\Page;
-use Modules\Stores\App\Models\Store;
-use Modules\Organiztion\App\Models\Organization;
-use Modules\Stores\App\Http\Resources\StoreResource;
+use Modules\Dashboard\Enums\ReasonType;
+use Modules\Dashboard\Models\PaymentMethod;
+use Modules\Dashboard\Models\Reason;
 use Modules\Organiztion\App\Http\Resources\OrganizationResource;
+use Modules\Organiztion\App\Models\Organization;
+use Modules\Setting\App\Http\Resource\BannerResource;
+use Modules\Setting\App\Http\Resource\NotificationsCollection;
+use Modules\Setting\App\Http\Resource\PaymentMethodResource;
+use Modules\Setting\App\Http\Resource\ReasonResource;
+use Modules\Setting\Models\Setting;
+use Modules\Stores\App\Http\Resources\StoreResource;
+use Modules\Stores\App\Models\Store;
 
 class SettingController extends Controller
 {
     public function faq()
     {
         $faqs = Faq::where('is_active', true)->orderBy('sort_order')->get();
+
         return view('setting::faq', compact('faqs'));
     }
 
     public function getFaqs()
     {
         $faqs = Faq::where('is_active', true)->orderBy('sort_order')->get();
-        
+
         // Map translations manually since we are not using a resource class yet or if we want specific structure
         $data = $faqs->map(function ($faq) {
             return [
@@ -57,10 +57,10 @@ class SettingController extends Controller
     {
         // Try 'refund-policy' first, then 'refund'
         $page = Page::where('slug', 'refund-policy')->where('is_active', true)->first();
-        if (!$page) {
+        if (! $page) {
             $page = Page::where('slug', 'refund')->where('is_active', true)->first();
         }
-        
+
         return $this->renderPageView($page, __('Refund Policy'));
     }
 
@@ -72,19 +72,20 @@ class SettingController extends Controller
     public function privacy()
     {
         $page = Page::where('slug', 'privacy-policy')->where('is_active', true)->first();
-        if (!$page) {
+        if (! $page) {
             $page = Page::where('slug', 'privacy')->where('is_active', true)->first();
         }
-        if (!$page) {
+        if (! $page) {
             $page = Page::where('slug', 'policy')->where('is_active', true)->first();
         }
-        
+
         return $this->renderPageView($page, __('Privacy Policy'));
     }
 
     private function renderPage($slug, $defaultTitle)
     {
         $page = Page::where('slug', $slug)->where('is_active', true)->first();
+
         return $this->renderPageView($page, $defaultTitle);
     }
 
@@ -92,7 +93,7 @@ class SettingController extends Controller
     {
         $title = $defaultTitle;
         $content = __('Content not available.');
-        
+
         if ($page) {
             $title = $page->getTranslation('title', app()->getLocale());
             $content = $page->getTranslation('content', app()->getLocale());
@@ -134,25 +135,24 @@ class SettingController extends Controller
         return Responder::paginated($notifications);
     }
 
-public function markNotificationAsRead($notification_id)
-{
-    $user = auth()->user();
+    public function markNotificationAsRead($notification_id)
+    {
+        $user = auth()->user();
 
-    if (! $user) {
-        return Responder::error(__('User not authenticated'), 401);
+        if (! $user) {
+            return Responder::error(__('User not authenticated'), 401);
+        }
+
+        $notification = $user->notifications()->find($notification_id);
+
+        if (! $notification) {
+            return Responder::error(__('Item Not Found'));
+        }
+
+        $notification->markAsRead();
+
+        return Responder::success([], __('apis.success'));
     }
-
-    $notification = $user->notifications()->find($notification_id);
-
-    if (! $notification) {
-        return Responder::error(__('Item Not Found'));
-    }
-
-    $notification->markAsRead();
-
-    return Responder::success([], __('apis.success'));
-}
-
 
     public function deleteNotifications()
     {
@@ -181,17 +181,21 @@ public function markNotificationAsRead($notification_id)
         return Responder::success([], ['message' => __('apis.success')]);
     }
 
-        public function changeLang(Request $request) {
+    public function changeLang(Request $request)
+    {
         $user = auth()->user();
         $lang = in_array($request->lang, ['ar', 'en']) ? $request->lang : 'ar';
         $user->update(['lang' => $lang]);
         App::setLocale($lang);
+
         return Responder::success([], ['message' => __('apis.updated')]);
     }
 
-    public function switchNotificationStatus() {
+    public function switchNotificationStatus()
+    {
         $user = auth()->user();
-        $user->update(['is_notify' => !$user->is_notify]);
+        $user->update(['is_notify' => ! $user->is_notify]);
+
         return Responder::success(['notify' => (bool) $user->refresh()->is_notify], ['message' => __('apis.updated')]);
     }
 
@@ -203,14 +207,14 @@ public function markNotificationAsRead($notification_id)
 
         $user = auth()->user();
         $user->update(['is_notify' => $request->is_notify]);
-        
+
         $resource = null;
         if ($user instanceof Store) {
             $resource = new StoreResource($user);
         } elseif ($user instanceof Organization) {
             $resource = new OrganizationResource($user);
         } else {
-             return Responder::success(['is_notify' => (bool)$user->is_notify], __('Updated successfully.'));
+            return Responder::success(['is_notify' => (bool) $user->is_notify], __('Updated successfully.'));
         }
 
         return Responder::success($resource, __('Updated successfully.'));
@@ -258,16 +262,17 @@ public function markNotificationAsRead($notification_id)
 
         return Responder::success([], __('Account deleted successfully'));
     }
- public function reasons(Request $request)
+
+    public function reasons(Request $request)
     {
         $type = $request->query('type');
 
-        if ($type && !ReasonType::isValid($type)) {
+        if ($type && ! ReasonType::isValid($type)) {
             return Responder::error(__('Invalid reason type'));
         }
 
         $reasons = Reason::query()
-            ->when($type, fn($q) => $q->where('type', $type))
+            ->when($type, fn ($q) => $q->where('type', $type))
             ->latest()
             ->get();
 
@@ -276,9 +281,10 @@ public function markNotificationAsRead($notification_id)
         );
     }
 
-      public function paymentMethods()
+    public function paymentMethods()
     {
-        $paymentMethods = PaymentMethodResource::collection(PaymentMethod::where('is_active' , 1)->get());
+        $paymentMethods = PaymentMethodResource::collection(PaymentMethod::where('is_active', 1)->get());
+
         return Responder::success($paymentMethods);
     }
 
@@ -290,10 +296,13 @@ public function markNotificationAsRead($notification_id)
      *      summary="Get contact information",
      *      description="Returns contact information settings",
      *      security={{"bearerAuth":{}}},
+     *
      *      @OA\Response(
      *          response=200,
      *          description="Successful operation",
+     *
      *          @OA\JsonContent(
+     *
      *              @OA\Property(property="status", type="integer", example=200),
      *              @OA\Property(property="message", type="string", example="Success"),
      *              @OA\Property(property="data", type="object",
@@ -307,6 +316,7 @@ public function markNotificationAsRead($notification_id)
      *              )
      *          )
      *      ),
+     *
      *      @OA\Response(
      *          response=401,
      *          description="Unauthenticated",
@@ -341,10 +351,13 @@ public function markNotificationAsRead($notification_id)
      *      summary="Get social media links",
      *      description="Returns social media links settings",
      *      security={{"bearerAuth":{}}},
+     *
      *      @OA\Response(
      *          response=200,
      *          description="Successful operation",
+     *
      *          @OA\JsonContent(
+     *
      *              @OA\Property(property="status", type="integer", example=200),
      *              @OA\Property(property="message", type="string", example="Success"),
      *              @OA\Property(property="data", type="object",
@@ -359,6 +372,7 @@ public function markNotificationAsRead($notification_id)
      *              )
      *          )
      *      ),
+     *
      *      @OA\Response(
      *          response=401,
      *          description="Unauthenticated",

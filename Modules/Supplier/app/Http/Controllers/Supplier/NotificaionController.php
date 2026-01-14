@@ -5,7 +5,6 @@ namespace Modules\Supplier\Http\Controllers\Supplier;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
-
 class NotificaionController extends Controller
 {
     /**
@@ -37,6 +36,7 @@ class NotificaionController extends Controller
         if ($user) {
             $user->notifications()->delete();
         }
+
         return redirect()->route('supplier.website.notifications');
     }
 

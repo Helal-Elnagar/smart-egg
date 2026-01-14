@@ -64,7 +64,7 @@ class Store extends Authenticatable implements HasMedia
 
     protected array $autoMedia = [
         'commercial_registration_image' => 'store_commercial_document',
-        'profile' => 'profile'
+        'profile' => 'profile',
     ];
 
     protected function getPhoneColumnName(): string

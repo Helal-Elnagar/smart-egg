@@ -127,8 +127,6 @@ class VariantController extends Controller
             'price' => $validated['price'],
             'total_price' => $totalPrice,
         ]);
-        
-      
 
         return response()->json([
             'message' => __('Variant updated successfully'),

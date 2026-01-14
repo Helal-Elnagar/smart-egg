@@ -35,7 +35,7 @@ class DashboardController extends Controller
 
         $platformCommissionTotal = (float) Auction::query()
             ->where('supplier_id', $supplier->id)
-                        ->whereIn('status', $ongoingStatuses)
+            ->whereIn('status', $ongoingStatuses)
 
             ->sum('fees_platform_commission');
 

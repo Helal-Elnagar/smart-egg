@@ -19,8 +19,8 @@ class AuctionItemResource extends JsonResource
         return [
             'id' => $this->id,
             'quantity' => $this->quantity,
-            'image_url' =>  $variantImage,
-            'title' => $this->product?->name . ($this->variant ? ' - ' . __($this->variant->name): ''),
+            'image_url' => $variantImage,
+            'title' => $this->product?->name.($this->variant ? ' - '.__($this->variant->name) : ''),
             'product_name' => $this->product?->name,
             'type' => __($this->product?->product_type),
             'variant_name' => __($this->variant?->name),
@@ -29,6 +29,6 @@ class AuctionItemResource extends JsonResource
                 $q->where('status', 'accepted');
             })->value('price') ?? 0,
         ];
-        
+
     }
 }

@@ -4,7 +4,6 @@ namespace Modules\Setting\Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Modules\Setting\Models\Setting;
 use Tests\TestCase;
 
@@ -15,7 +14,7 @@ class SettingsApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
+
         // Seed settings
         Setting::create(['key' => 'phone', 'value' => '+966 50 000 0000']);
         Setting::create(['key' => 'email', 'value' => 'test@example.com']);
@@ -38,7 +37,7 @@ class SettingsApiTest extends TestCase
     public function test_authenticated_user_can_get_contact_info()
     {
         $user = User::factory()->create();
-        
+
         $response = $this->actingAs($user, 'sanctum')
             ->getJson('/api/settings/contact-info');
 
@@ -54,7 +53,7 @@ class SettingsApiTest extends TestCase
                     'address',
                     'location',
                     'working_hours',
-                ]
+                ],
             ])
             ->assertJsonPath('data.phone', '+966 50 000 0000')
             ->assertJsonPath('data.email', 'test@example.com');
@@ -63,7 +62,7 @@ class SettingsApiTest extends TestCase
     public function test_authenticated_user_can_get_social_media()
     {
         $user = User::factory()->create();
-        
+
         $response = $this->actingAs($user, 'sanctum')
             ->getJson('/api/settings/social-media');
 
@@ -80,7 +79,7 @@ class SettingsApiTest extends TestCase
                     'tiktok',
                     'snapchat',
                     'telegram',
-                ]
+                ],
             ])
             ->assertJsonPath('data.facebook', 'https://facebook.com/test')
             ->assertJsonPath('data.twitter', 'https://twitter.com/test');

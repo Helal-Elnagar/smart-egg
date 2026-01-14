@@ -3,12 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Modules\Notification\Notifications\PushNotificationMessage;
 use Modules\Order\App\Services\OrderNotificationService;
 use Modules\Order\Models\Order;
 use Tests\TestCase;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class OrderNotificationTest extends TestCase
 {

@@ -353,14 +353,14 @@ class AuthController extends Controller
     public function deleteAccount(Request $request): RedirectResponse
     {
         $supplier = auth()->guard('supplier')->user();
-        $prefix = 'deleted_' . time() . '_';
+        $prefix = 'deleted_'.time().'_';
 
         $supplier->update([
-            'email' => $prefix . $supplier->email,
-            'phone' => $prefix . $supplier->phone,
-            'commercial_registration_number' => $prefix . $supplier->commercial_registration_number,
-            'tax_number' => $prefix . $supplier->tax_number,
-            'municipality_license_number' => $prefix . $supplier->municipality_license_number,
+            'email' => $prefix.$supplier->email,
+            'phone' => $prefix.$supplier->phone,
+            'commercial_registration_number' => $prefix.$supplier->commercial_registration_number,
+            'tax_number' => $prefix.$supplier->tax_number,
+            'municipality_license_number' => $prefix.$supplier->municipality_license_number,
         ]);
 
         $supplier->tokens()->delete();

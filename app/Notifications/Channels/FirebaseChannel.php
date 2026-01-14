@@ -2,12 +2,12 @@
 
 namespace App\Notifications\Channels;
 
+use App\Models\DeviceToken;
 use Illuminate\Notifications\Notification;
 use Kreait\Firebase\Factory;
 use Kreait\Firebase\Messaging\CloudMessage;
 use Kreait\Firebase\Messaging\Notification as FirebaseNotification;
 use Kreait\Firebase\Messaging\SendReport;
-use App\Models\DeviceToken;
 
 class FirebaseChannel
 {

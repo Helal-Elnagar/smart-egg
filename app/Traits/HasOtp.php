@@ -341,7 +341,7 @@ trait HasOtp
         return true;
     }
 
-  public function verifyAndMarkOtp(string $otpCode): bool
+    public function verifyAndMarkOtp(string $otpCode): bool
     {
         $isValid = $this->verifyOtp($otpCode);
 
@@ -355,9 +355,10 @@ trait HasOtp
         return $isValid;
     }
 
-      public function isOtpVerified(): bool
+    public function isOtpVerified(): bool
     {
         $otp = $this->otp;
+
         return $otp && $otp->verified_at !== null;
     }
 

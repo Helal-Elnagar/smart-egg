@@ -7,11 +7,11 @@ use Modules\Blog\App\Http\Controllers\Api\BlogInteractionController;
 // Route::prefix('v1')->group(function () {
 Route::middleware(['OptionalSanctumMiddleware'])->group(function () {
 
-Route::get('blogs', [BlogController::class, 'index'])
-    ->name('blogs.index');
+    Route::get('blogs', [BlogController::class, 'index'])
+        ->name('blogs.index');
 
-Route::get('blogs/{id}', [BlogController::class, 'show'])
-    ->name('blogs.show');
+    Route::get('blogs/{id}', [BlogController::class, 'show'])
+        ->name('blogs.show');
 });
 
 Route::middleware(['auth:sanctum'])->group(function () {

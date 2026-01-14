@@ -5,11 +5,11 @@ namespace Modules\Organiztion\App\Services;
 use App\Facades\Responder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
-use Modules\Supplier\App\Http\Resources\SupplierResource;
-use Modules\Supplier\App\Models\Supplier;
 use Modules\Order\App\Services\OrderNotificationService;
 use Modules\Organiztion\App\Http\Resources\OrganizationResource;
 use Modules\Organiztion\App\Repositories\OrganizationRepository;
+use Modules\Supplier\App\Http\Resources\SupplierResource;
+use Modules\Supplier\App\Models\Supplier;
 
 class OrganizationService
 {
@@ -54,7 +54,7 @@ class OrganizationService
 
         $org->update(['otp_verified' => true]);
 
-            return Responder::success(__('OTP_verified_successfully'));
+        return Responder::success(__('OTP_verified_successfully'));
     }
 
     public function resendOtp(string $mobile): JsonResponse
@@ -67,9 +67,8 @@ class OrganizationService
         try {
             $org->resendOtp();
         } catch (\Exception $e) {
-    return Responder::error(__('تعديت الحد الأقصى اليومي لإعادة إرسال كود التفعيل'), [], 404);
-}
-
+            return Responder::error(__('تعديت الحد الأقصى اليومي لإعادة إرسال كود التفعيل'), [], 404);
+        }
 
         return Responder::success(__('OTP sent successfully.'));
     }
@@ -86,7 +85,8 @@ class OrganizationService
 
         return Responder::success(__('OTP sent successfully.'));
     }
-  public function verifyResetPasswordOtp(array $data): JsonResponse
+
+    public function verifyResetPasswordOtp(array $data): JsonResponse
     {
         $user = $this->repository->getByMobile($data['mobile_number']);
 
@@ -94,22 +94,22 @@ class OrganizationService
             return Responder::error(__('Not Found'), [], 404);
         }
 
-        if(! $user->verifyAndMarkOtp($data['otp'])) {
+        if (! $user->verifyAndMarkOtp($data['otp'])) {
             return Responder::error('The provided OTP does not match this phone number.', [], 422);
         }
 
-return Responder::success(__('OTP_verified_successfully'));
+        return Responder::success(__('OTP_verified_successfully'));
     }
 
     public function deleteAccount($organization): JsonResponse
     {
-        $prefix = 'deleted_' . time() . '_';
+        $prefix = 'deleted_'.time().'_';
 
         $organization->update([
-            'email' => $prefix . $organization->email,
-            'mobile_number' => $prefix . $organization->mobile_number,
-            'commercial_registration_number' => $prefix . $organization->commercial_registration_number,
-            'tax_number' => $prefix . $organization->tax_number,
+            'email' => $prefix.$organization->email,
+            'mobile_number' => $prefix.$organization->mobile_number,
+            'commercial_registration_number' => $prefix.$organization->commercial_registration_number,
+            'tax_number' => $prefix.$organization->tax_number,
         ]);
 
         $organization->tokens()->delete();
@@ -117,7 +117,6 @@ return Responder::success(__('OTP_verified_successfully'));
 
         return Responder::success(__('Account deleted successfully'));
     }
-
 
     public function resetPasswordWhenLogout(array $data): JsonResponse
     {
@@ -127,7 +126,7 @@ return Responder::success(__('OTP_verified_successfully'));
             return Responder::error(__('Not Found'), [], 404);
         }
 
-        if(! $user->isOtpVerified()) {
+        if (! $user->isOtpVerified()) {
             return Responder::error('Please verify your OTP first.', [], 422);
         }
 
@@ -143,16 +142,17 @@ return Responder::success(__('OTP_verified_successfully'));
 
         return Responder::success(__('Password reset successfully'));
     }
+
     public function login(array $credentials): JsonResponse
     {
         $org = $this->repository->getByMobile($credentials['mobile_number']);
         if (! $org) {
-        return Responder::error(
-            __('البيانات المدخلة غير متطابقة مع البيانات المسجلة لدينا'),
-            [],
-            403
-        );
-       }
+            return Responder::error(
+                __('البيانات المدخلة غير متطابقة مع البيانات المسجلة لدينا'),
+                [],
+                403
+            );
+        }
 
         if (! $org->otp_verified) {
             return Responder::error(__('Your account is not verified yet.'), [], 413);
@@ -171,12 +171,12 @@ return Responder::success(__('OTP_verified_successfully'));
         }
 
         if (! Hash::check($credentials['password'], $org->password)) {
-           return Responder::error(
-            __('البيانات المدخلة غير متطابقة مع البيانات المسجلة لدينا'),
-            [],
-            403
-        );      
-      }
+            return Responder::error(
+                __('البيانات المدخلة غير متطابقة مع البيانات المسجلة لدينا'),
+                [],
+                403
+            );
+        }
 
         $token = $org->createToken('device');
 

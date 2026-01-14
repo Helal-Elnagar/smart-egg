@@ -33,7 +33,7 @@ class OrganizationResource extends JsonResource
                 'id' => $this->region?->id,
                 'name' => $this->region?->name,
             ],
-                        'has_new_notifications' => $this->unreadNotifications()->exists(),
+            'has_new_notifications' => $this->unreadNotifications()->exists(),
 
             'establishment_logo_url' => $this->getFirstMediaUrl('organization_logo') ?: asset('storage/images/default.png'),
             'commercial_registration_image_url' => $this->getFirstMediaUrl('organization_commercial_document') ?: asset('storage/images/default.png'),

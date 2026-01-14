@@ -3,7 +3,6 @@
 namespace Modules\Blog\App\Http\Controllers\Website;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use Modules\Blog\Models\Blog;
 
 class BlogController extends Controller

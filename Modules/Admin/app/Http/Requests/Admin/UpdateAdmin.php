@@ -20,12 +20,11 @@ class UpdateAdmin extends BasicAdminRequest
                 Rule::unique('admins', 'email')->ignore($this->route('admin')),
             ],
 
-'phone' => [
-    'required',
-    'regex:/^(05|5)[0-9]{8}$/',
-    Rule::unique('admins', 'phone')->ignore($this->route('admin')),
-],
-
+            'phone' => [
+                'required',
+                'regex:/^(05|5)[0-9]{8}$/',
+                Rule::unique('admins', 'phone')->ignore($this->route('admin')),
+            ],
 
             'country_code' => [
                 'required',

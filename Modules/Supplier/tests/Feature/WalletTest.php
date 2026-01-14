@@ -2,11 +2,11 @@
 
 namespace Modules\Supplier\Tests\Feature;
 
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Mockery;
 use Modules\GateWays\Services\GatewayManager;
 use Modules\Supplier\App\Models\Supplier;
@@ -45,7 +45,7 @@ class WalletTest extends TestCase
             'is_active' => true,
             'review_status' => 'approved',
         ]);
-        
+
         // Initialize wallet
         Wallet::create([
             'walletable_type' => Supplier::class,
@@ -91,8 +91,8 @@ class WalletTest extends TestCase
             ->assertJson([
                 'status' => 200,
                 'data' => [
-                    'redirect_url' => 'https://gateway.com/pay'
-                ]
+                    'redirect_url' => 'https://gateway.com/pay',
+                ],
             ]);
 
         // Verify transaction created

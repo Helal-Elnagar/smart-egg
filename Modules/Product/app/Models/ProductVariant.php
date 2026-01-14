@@ -2,15 +2,15 @@
 
 namespace Modules\Product\Models;
 
+use App\Traits\HasAutoMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Traits\HasAutoMedia;
 use Spatie\MediaLibrary\HasMedia;
 
 class ProductVariant extends Model implements HasMedia
 {
-    use HasFactory, HasAutoMedia;
+    use HasAutoMedia, HasFactory;
 
     protected $autoMedia = ['image' => 'image'];
 
@@ -62,7 +62,7 @@ class ProductVariant extends Model implements HasMedia
         return $this->hasMany(Favorite::class);
     }
 
-     public function getImageAttribute()
+    public function getImageAttribute()
     {
         return $this->getFirstMediaUrl('image') ?: asset('supplier/images/01.png');
     }
