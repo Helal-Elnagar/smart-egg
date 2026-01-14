@@ -1146,5 +1146,8 @@
   "Select Type First": "اختر النوع أولًا",
   "Select Account Type": "اختر نوع الحساب",
   "Create Deposit": "إنشاء إيداع",
-  "Edit Deposit": "تعديل الإيداع"
+  "Edit Deposit": "تعديل الإيداع",
+  "Upload Receipt": "رفع سند إيداع",
+  "optional": "اختياري",
+  "Upload Receipt (optional)": "رفع سند إيداع (اختياري)"
 }

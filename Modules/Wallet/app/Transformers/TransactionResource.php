@@ -3,6 +3,7 @@
 namespace Modules\Wallet\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\Wallet\Enums\TransactionType;
 
 class TransactionResource extends JsonResource
 {
@@ -10,13 +11,32 @@ class TransactionResource extends JsonResource
     {
         $orderId = data_get($this->meta, 'order_id') ?? data_get($this->meta, 'gateway_reference');
 
+        $type = $this->type;
+        if ($type === TransactionType::REFUND) {
+            $typeValue = TransactionType::ADDED->value;
+            $typeLabel = TransactionType::ADDED->label();
+        } else {
+            $typeValue = $type->value;
+            $typeLabel = $type->label();
+        }
+
+        $receiptUrl = null;
+        $receiptCount = 0;
+        if ($this->resource && method_exists($this->resource, 'getMedia')) {
+            $receipts = $this->resource->getMedia('receipts');
+            $receiptCount = $receipts->count();
+            if ($receiptCount > 0) {
+                $receiptUrl = $receipts->first()->getFullUrl();
+            }
+        }
+
         return [
             'id' => $this->id,
             // 'user_id' => $this->user_id,
             // 'user_name' => $this->user?->name,
             'reference' => $this->reference,
-            'type' => $this->type->value,
-            'type_label' => $this->type->label(),
+            'type' => $typeValue,
+            'type_label' => $typeLabel,
             'status' => $this->status->value,
             'status_label' => $this->status->label(),
             'status_color' => $this->status->color(),
@@ -33,7 +53,9 @@ class TransactionResource extends JsonResource
             'tax_amount' => data_get($this->meta, 'tax_amount', 0),
             'tax_percent' => data_get($this->meta, 'tax_percent', 0),
             'net_amount' => data_get($this->meta, 'net_amount', $this->amount),
-            'receipt_count' => method_exists($this, 'getMedia') ? $this->getMedia('receipts')->count() : 0,
+            'receipt_count' => $receiptCount,
+            'receipt_url' => $receiptUrl,
+            // 'receipt_urls' => $receiptUrls,
             'created_at' => $this->created_at->toDateTimeString(),
         ];
     }

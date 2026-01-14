@@ -3,6 +3,7 @@
 namespace Modules\Wallet\Repositories;
 
 use App\Repositories\ModelRepositories;
+use Modules\Wallet\Enums\TransactionType;
 use Modules\Wallet\Models\Transaction;
 
 class TransactionRepository extends ModelRepositories
@@ -32,7 +33,15 @@ class TransactionRepository extends ModelRepositories
         $query = Transaction::where('user_id', $userId);
 
         if ($type) {
-            $query->where('type', $type);
+            if ($type === TransactionType::ADDED->value) {
+                $query->whereIn('type', [
+                    TransactionType::ADDED->value,
+                    TransactionType::REFUND->value,
+                    TransactionType::WITHDRAWAL->value,
+                ]);
+            } else {
+                $query->where('type', $type);
+            }
         }
 
         return $query->latest()->paginate($perPage);
@@ -57,7 +66,15 @@ class TransactionRepository extends ModelRepositories
             ->where('transactionable_id', $ownerId);
 
         if (! empty($type)) {
-            $query->where('type', $type);
+            if ($type === TransactionType::ADDED->value) {
+                $query->whereIn('type', [
+                    TransactionType::ADDED->value,
+                    TransactionType::REFUND->value,
+                    TransactionType::WITHDRAWAL->value,
+                ]);
+            } else {
+                $query->where('type', $type);
+            }
         }
 
         return $query->latest()->paginate($perPage);
@@ -80,7 +97,15 @@ class TransactionRepository extends ModelRepositories
         }
 
         if (! empty($filters['type'])) {
-            $query->where('type', $filters['type']);
+            if ($filters['type'] === TransactionType::ADDED->value) {
+                $query->whereIn('type', [
+                    TransactionType::ADDED->value,
+                    TransactionType::REFUND->value,
+                    TransactionType::WITHDRAWAL->value,
+                ]);
+            } else {
+                $query->where('type', $filters['type']);
+            }
         }
 
         if (! empty($filters['status'])) {

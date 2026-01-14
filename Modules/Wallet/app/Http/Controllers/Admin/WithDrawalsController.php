@@ -46,7 +46,13 @@ class WithDrawalsController extends Controller
         try {
             $status = TransactionStatus::from($request['status']);
 
-            $this->walletService->updateWithdrawalStatus($id, $status);
+            $transaction = $this->walletService->updateWithdrawalStatus($id, $status);
+
+            if ($request->hasFile('receipt')) {
+                $transaction
+                    ->addMediaFromRequest('receipt')
+                    ->toMediaCollection('receipts');
+            }
 
             return response()->json([
                 'ok' => true,

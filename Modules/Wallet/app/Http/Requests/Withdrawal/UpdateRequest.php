@@ -14,6 +14,7 @@ class UpdateRequest extends BasicAdminRequest
                 TransactionStatus::COMPLETED->value,
                 TransactionStatus::FAILED->value,
             ])],
+            'receipt' => ['nullable', 'image', 'max:2048'],
         ];
     }
 

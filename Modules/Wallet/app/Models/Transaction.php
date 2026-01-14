@@ -99,9 +99,6 @@ class Transaction extends Model implements HasMedia
 
     public function registerMediaCollections(): void
     {
-        $this->addMediaCollection('receipts')
-            ->useDisk('media')
-            ->useFallbackUrl(null)
-            ->useFallbackPath(null);
+        $this->addMediaCollection('receipts');
     }
 }
