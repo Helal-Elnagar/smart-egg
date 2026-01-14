@@ -236,21 +236,21 @@
           @endphp
           <div class="order-status-block">
             <label class="order-label">
-              <i class="las la-question-circle order-list-icon"></i> {{ __('Cancellation Request') }} </label>
-            <p class="order-text">
-              {{ $reasonText ?: __('No reason specified') }}
+              <i class="las la-question-circle order-list-icon"></i> {{ __('طلب إلغاء المزاد') }} </label>
+          <p class="order-text">
+              {{ $reasonText ?: __('لا يوجد سبب محدد') }}
             </p>
             <div class="submit-btn-div" style="margin-top: 12px; display: flex; gap: 10px;">
               <form action="{{ route('supplier.website.auctions.cancel.approve', $auction->id) }}" method="POST">
                 @csrf
                 <button type="submit" class="submit-btn" style="background-color: #28a745; border-color: #28a745;">
-                  {{ __('Approve Cancellation') }}
+                  {{ __('موافقة على الإلغاء') }}
                 </button>
               </form>
               <form action="{{ route('supplier.website.auctions.cancel.reject', $auction->id) }}" method="POST">
                 @csrf
                 <button type="submit" class="submit-btn" style="background-color: #dc3545; border-color: #dc3545;">
-                  {{ __('Reject Cancellation') }}
+                  {{ __('رفض طلب الإلغاء') }}
                 </button>
               </form>
             </div>

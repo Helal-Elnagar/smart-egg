@@ -157,11 +157,15 @@ class AuctionController extends Controller
 
         $response = $this->auctionService->approveCancellationRequest($supplier, (int) $id);
 
-        if (! $response->getData()?->success) {
-            return back()->with('error', $response->getData()->message ?? __('An error occurred'));
+        $data = $response->getData(true);
+        $status = (int) ($data['status'] ?? $response->getStatusCode());
+        $message = $data['message'] ?? __('حدث خطأ ما');
+
+        if ($status !== 200) {
+            return back()->with('error', $message);
         }
 
-        return back()->with('success', __('Auction cancellation approved'));
+        return back()->with('success', __('تم قبول طلب إلغاء المزاد'));
     }
 
     public function rejectCancellation($id)
@@ -170,11 +174,15 @@ class AuctionController extends Controller
 
         $response = $this->auctionService->rejectCancellationRequest($supplier, (int) $id);
 
-        if (! $response->getData()?->success) {
-            return back()->with('error', $response->getData()->message ?? __('An error occurred'));
+        $data = $response->getData(true);
+        $status = (int) ($data['status'] ?? $response->getStatusCode());
+        $message = $data['message'] ?? __('حدث خطأ ما');
+
+        if ($status !== 200) {
+            return back()->with('error', $message);
         }
 
-        return back()->with('success', __('Auction cancellation rejected'));
+        return back()->with('success', __('تم رفض طلب إلغاء المزاد'));
     }
 
     public function submitOffer(Request $request, $id)
