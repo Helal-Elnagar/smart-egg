@@ -31,6 +31,7 @@ class AuctionResource extends JsonResource
             'status_label' => $this->status->label(),
             'notes' => $this->notes,
             'payment_redirect_url' => $this->payment_redirect_url,
+            'is_paid' => $this->is_paid,
             'reason' => trim(($this->reason ? $this->reason->getTranslation('name', app()->getLocale()) : '') . 
                       ($this->reason && $this->reason_notes ? ' - ' : '') . 
                       ($this->reason_notes ?? '')) ?: null,

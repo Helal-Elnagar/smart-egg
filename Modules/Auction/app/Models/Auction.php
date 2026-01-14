@@ -51,6 +51,7 @@ class Auction extends Model implements HasMedia
         'payment_redirect_url',
         'shipping_company_id',
         'insurance_company_id',
+        'is_paid'
     ];
 
     protected $casts = [

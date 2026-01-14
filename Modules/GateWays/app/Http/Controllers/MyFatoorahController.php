@@ -204,7 +204,7 @@ class MyFatoorahController extends Controller
                         $auction = \Modules\Auction\Models\Auction::query()->where('gateway_order_id', $invoiceId)->first();
                         if ($auction && $auction->status !== \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING) {
                             \Illuminate\Support\Facades\DB::transaction(function() use ($auction) {
-                                $auction->update(['status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING]);
+                                $auction->update(['status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING , 'is_paid' => 1]);
 
                                 if ($auction->supplier) {
                                     \Modules\Auction\Models\AuctionSupplier::where('auction_id', $auction->id)

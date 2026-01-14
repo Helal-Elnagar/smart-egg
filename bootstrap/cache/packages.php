@@ -29,13 +29,6 @@
       0 => 'Mccarlosen\\LaravelMpdf\\LaravelMpdfServiceProvider',
     ),
   ),
-  'dedoc/scramble' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Dedoc\\Scramble\\ScrambleServiceProvider',
-    ),
-  ),
   'laravel/boost' => 
   array (
     'providers' => 
