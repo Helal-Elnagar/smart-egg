@@ -644,11 +644,14 @@ class AuctionService
 
         $isPaid = in_array($auction->status, $paidStatuses, true);
         $isCompanyPayment = ! is_null($auction->company_id);
+        $paymentMethodName = strtolower(trim($auction->paymentMethod->name ?? ''));
+        $isCashLike = in_array($paymentMethodName, ['cash', 'cod', 'cash on delivery'], true);
+        $treatedAsCompanyPayment = $isCompanyPayment || $isCashLike;
 
         try {
             DB::beginTransaction();
 
-            if ($isPaid && ! $isCompanyPayment && $auction->organization) {
+            if ($isPaid && ! $treatedAsCompanyPayment && $auction->organization) {
                 $meta = [
                     'auction_id' => $auction->id,
                     'reason_id' => $auction->reason_id,
@@ -748,9 +751,12 @@ class AuctionService
 
             $isPaid = in_array($auction->status, $paidStatuses, true);
             $isCompanyPayment = ! is_null($auction->company_id);
+            $paymentMethodName = strtolower(trim($auction->paymentMethod->name ?? ''));
+            $isCashLike = in_array($paymentMethodName, ['cash', 'cod', 'cash on delivery'], true);
+            $treatedAsCompanyPayment = $isCompanyPayment || $isCashLike;
             $hasSupplier = (bool) $auction->supplier_id;
 
-            $requiresSupplierApproval = $isPaid && ! $isCompanyPayment && $hasSupplier;
+            $requiresSupplierApproval = $isPaid && ! $treatedAsCompanyPayment && $hasSupplier;
 
             if ($requiresSupplierApproval) {
                 $auction->update([
@@ -783,7 +789,7 @@ class AuctionService
                     }
                 }
             } else {
-                if ($isPaid && ! $isCompanyPayment) {
+                if ($isPaid && ! $treatedAsCompanyPayment) {
                     $meta = [
                         'auction_id' => $auction->id,
                         'reason_id' => $reasonId,
