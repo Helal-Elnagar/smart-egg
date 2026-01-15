@@ -174,7 +174,7 @@ class OrderController extends Controller
             }
 
             try {
-                \Illuminate\Support\Facades\Log::info("OrderController: Resolving request for order $id with action " . $request->action);
+                \Illuminate\Support\Facades\Log::info("OrderController: Resolving request for order $id with action ".$request->action);
                 app(\Modules\Order\Services\OrderService::class)->resolveOrderRequest(
                     $order,
                     $request->action,

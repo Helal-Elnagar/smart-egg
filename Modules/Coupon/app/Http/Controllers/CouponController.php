@@ -74,6 +74,7 @@ class CouponController extends Controller
             }
 
             noty()->error(__('Failed to create coupon'));
+
             return back()->withInput();
         }
     }

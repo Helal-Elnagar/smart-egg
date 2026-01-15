@@ -2,12 +2,11 @@
 
 namespace Modules\Auction\Providers;
 
-use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\ServiceProvider;
 use App\Jobs\CancelExpiredAuctionsJob;
 use App\Jobs\CancelUnacceptedAuctionsJob;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\ServiceProvider;
 use Modules\Auction\Models\Auction;
 use Modules\Auction\Notifications\AuctionStatusChangedNotification;
 use Nwidart\Modules\Traits\PathNamespace;
@@ -88,13 +87,13 @@ class AuctionServiceProvider extends ServiceProvider
             // If minutes is 60 or more, run every minute to ensure we don't miss the window due to invalid cron
             // otherwise run every X minutes
             if ($minutes >= 60) {
-                 $schedule->job(new CancelExpiredAuctionsJob())
+                $schedule->job(new CancelExpiredAuctionsJob)
                     ->everyMinute()
                     ->withoutOverlapping()
                     ->onOneServer();
             } else {
                 $cron = sprintf('*/%d * * * *', $minutes);
-                $schedule->job(new CancelExpiredAuctionsJob())
+                $schedule->job(new CancelExpiredAuctionsJob)
                     ->cron($cron)
                     ->withoutOverlapping()
                     ->onOneServer();
@@ -104,15 +103,15 @@ class AuctionServiceProvider extends ServiceProvider
             if ($accMinutes < 1) {
                 $accMinutes = 1;
             }
-            
+
             if ($accMinutes >= 60) {
-                 $schedule->job(new CancelUnacceptedAuctionsJob())
+                $schedule->job(new CancelUnacceptedAuctionsJob)
                     ->everyMinute()
                     ->withoutOverlapping()
                     ->onOneServer();
             } else {
                 $accCron = sprintf('*/%d * * * *', $accMinutes);
-                $schedule->job(new CancelUnacceptedAuctionsJob())
+                $schedule->job(new CancelUnacceptedAuctionsJob)
                     ->cron($accCron)
                     ->withoutOverlapping()
                     ->onOneServer();

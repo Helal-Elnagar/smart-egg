@@ -7,7 +7,6 @@ use Modules\Address\App\Http\Resources\AddressResource;
 use Modules\Auction\Enums\AuctionStatus;
 use Modules\Company\App\Http\Resources\CompanyResource;
 use Modules\Dashboard\App\Http\Resources\BankResource;
-use Modules\Organiztion\App\Http\Resources\OrganizationResource;
 use Modules\Setting\App\Http\Resource\PaymentMethodResource;
 use Modules\Supplier\App\Http\Resources\SupplierResource;
 
@@ -26,13 +25,17 @@ class AuctionResource extends JsonResource
             'payment_type' => $this->payment_type,
             'offer_acceptance_timeout' => (int) setting('auction_acceptance_timeout_hours', 48),
             'auction_offer_timeout_hours' => (int) setting('auction_offer_timeout_hours', 48),
-             'created_at' => $this->created_at->format('Y-m-d - H:i'),
+            'created_at' => $this->created_at->format('Y-m-d - H:i'),
             'status_enum' => $this->status->value,
             'status_label' => $this->status->label(),
             'notes' => $this->notes,
             'payment_redirect_url' => $this->payment_redirect_url,
-            'reason' => trim(($this->reason ? $this->reason->getTranslation('name', app()->getLocale()) : '') . 
-                      ($this->reason && $this->reason_notes ? ' - ' : '') . 
+            'is_paid' => $this->is_paid,
+            // 'can_accept_offer' => $this->canAcceptOffer(),
+            'is_offer_accepted' => ! is_null($this->supplier_id),
+            'is_paid_cancelled' => $this->isPaidCancelled(),
+            'reason' => trim(($this->reason ? $this->reason->getTranslation('name', app()->getLocale()) : '').
+                      ($this->reason && $this->reason_notes ? ' - ' : '').
                       ($this->reason_notes ?? '')) ?: null,
 
             'cost_details' => [
@@ -43,9 +46,10 @@ class AuctionResource extends JsonResource
                 'total_amount' => $this->total_amount,
             ],
             // Relationships
-            'items' => $this->whenLoaded('items', function () { return AuctionItemResource::collection($this->whenLoaded('items'));
+            'items' => $this->whenLoaded('items', function () {
+                return AuctionItemResource::collection($this->whenLoaded('items'));
             }),
-           
+
             'supplier' => $this->whenLoaded('supplier', function () {
                 return new SupplierResource($this->supplier);
             }),
@@ -71,12 +75,12 @@ class AuctionResource extends JsonResource
                 $offers = $this->offers;
                 $acceptedOffer = $offers->firstWhere('status', 'accepted');
 
-                    if ($acceptedOffer) {
-                        return AuctionOfferResource::collection(collect([$acceptedOffer]));
-                    }
+                if ($acceptedOffer) {
+                    return AuctionOfferResource::collection(collect([$acceptedOffer]));
+                }
 
-                    return AuctionOfferResource::collection($offers);
-                
+                return AuctionOfferResource::collection($offers);
+
             }),
             'ratings' => $this->whenLoaded('ratings', function () {
                 return $this->ratings->map(function ($rating) {
@@ -85,11 +89,12 @@ class AuctionResource extends JsonResource
                         'rating' => $rating->rating,
                         'comment' => $rating->comment,
                         'type' => $rating->rated_type, // e.g. supplier, shipping_company
+                        'label' => __($rating->rated_type),
                         'created_at' => $rating->created_at->format('Y-m-d H:i:s'),
                     ];
                 });
             }),
-            
+
             'attachments' => $this->getMedia('attachments')->map(function ($media) {
                 return [
                     'id' => $media->id,
@@ -133,5 +138,37 @@ class AuctionResource extends JsonResource
                 'current' => $currentIndex >= 0 ? ($idx <= $currentIndex) : ($this->status === $st),
             ];
         }, $order, array_keys($order));
+    }
+
+    protected function canAcceptOffer(): bool
+    {
+        if ($this->supplier_id) {
+            return false;
+        }
+
+        if ($this->status !== AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE) {
+            return false;
+        }
+
+        if (! $this->relationLoaded('offers')) {
+            $this->load('offers');
+        }
+
+        return $this->offers->contains(function ($offer) {
+            return $offer->status === 'pending';
+        });
+    }
+
+    protected function isPaidCancelled(): bool
+    {
+        if ($this->status !== AuctionStatus::CANCELLED) {
+            return false;
+        }
+
+        if ($this->cancellation_status !== 'approved') {
+            return false;
+        }
+
+        return ! empty($this->cancellation_previous_status);
     }
 }

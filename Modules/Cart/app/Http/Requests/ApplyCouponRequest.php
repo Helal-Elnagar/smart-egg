@@ -12,7 +12,8 @@ class ApplyCouponRequest extends BasicRequest
             'coupon_code' => 'required|string|exists:coupons,code',
         ];
     }
-    public function messages():array 
+
+    public function messages(): array
     {
         return [
             'coupon_code.required' => 'حقل رمز الكوبون مطلوب.',

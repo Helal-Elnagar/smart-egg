@@ -32,14 +32,14 @@ class OrderDetailsResource extends JsonResource
                 'lang' => $this->address->lang,
                 'description' => $this->address->description,
             ] : null,
-          
+
             'coupon' => $this->coupon ? [
                 'id' => $this->coupon->id,
                 'code' => $this->coupon->code,
                 // 'value' => $this->coupon->value,
             ] : null,
-            'reason' => trim(($this->reason ? $this->reason->getTranslation('name', app()->getLocale()) : '') . 
-                      ($this->reason && $this->reason_notes ? ' - ' : '') . 
+            'reason' => trim(($this->reason ? $this->reason->getTranslation('name', app()->getLocale()) : '').
+                      ($this->reason && $this->reason_notes ? ' - ' : '').
                       ($this->reason_notes ?? '')) ?: null,
             'payment_method' => $this->paymentMethod ? [
                 'id' => $this->paymentMethod->id,

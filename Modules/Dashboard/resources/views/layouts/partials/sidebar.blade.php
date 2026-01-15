@@ -147,6 +147,16 @@
                         </li>
                         @endrouteExists
                         @endcanViewResource
+
+                        @routeExists('dashboard.supplier-orders.index')
+                        <li class="nav-item">
+                            <a href="{{ route('dashboard.supplier-orders.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.supplier-orders.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-receipt"></i>
+                                <span class="me-2">@lang('Supplier Orders')</span>
+                            </a>
+                        </li>
+                        @endrouteExists
+
                         @canViewResource('users')
                         @routeExists('dashboard.users.index')
                         <li class="nav-item">
@@ -194,6 +204,18 @@
             </li>
             @endrouteExists
             @endcanViewResource
+
+
+                {{-- @canViewResource('banks') --}}
+                        @routeExists('dashboard.banks.index')
+                        <li class="nav-item">
+                            <a href="{{ route('dashboard.banks.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.banks.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-bank"></i>
+                                <span class="me-2">@lang('Banks')</span>
+                            </a>
+                        </li>
+                        @endrouteExists
+                        {{-- @endcanViewResource --}}
 
             <!-- Geography Section: Regions, Countries, Cities -->
             @php($geoActive = request()->routeIs('dashboard.regions.*') || request()->routeIs('dashboard.countries.*') || request()->routeIs('dashboard.cities.*'))
@@ -472,12 +494,23 @@
                         @endrouteExists
                         @endmoduleEnabled
                         @endcanViewResource
+                        {{-- @canViewResource('manual-deposit') --}}
+                        @routeExists('wallet.manual-deposit.index')
+                        <li class="nav-item">
+                            <a href="{{ route('wallet.manual-deposit.index') }}" class="nav-link text-white {{ request()->routeIs('wallet.manual-deposit.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-plus-circle"></i>
+                                <span class="me-2">@lang('Manual Deposits')</span>
+                            </a>
+                        </li>
+                        @endrouteExists
+                        {{-- @endcanViewResource --}}
                         <li class="nav-item">
                             <a href="{{ route('dashboard.payments') }}" class="nav-link text-white {{ request()->routeIs('dashboard.payments') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
                                 <i class="bi bi-credit-card"></i>
                                 <span class="me-2">@lang('Payments')</span>
                             </a>
                         </li>
+                        
                     </ul>
                 </div>
             </li>
@@ -568,17 +601,6 @@
                 </div>
             </li>
             @endif
-
-            @canViewResource('banks')
-            @routeExists('dashboard.banks.index')
-            <li class="nav-item">
-                <a href="{{ route('dashboard.banks.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.banks.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
-                    <i class="bi bi-bank"></i>
-                    <span class="me-2">@lang('Banks')</span>
-                </a>
-            </li>
-            @endrouteExists
-            @endcanViewResource
 
             <!-- Client Reviews -->
             @canViewResource('client-reviews')

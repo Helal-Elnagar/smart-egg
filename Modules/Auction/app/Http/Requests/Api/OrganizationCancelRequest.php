@@ -32,4 +32,3 @@ class OrganizationCancelRequest extends BasicRequest
         ];
     }
 }
-

@@ -3,6 +3,7 @@
 namespace Modules\Wallet\Repositories;
 
 use App\Repositories\ModelRepositories;
+use Modules\Wallet\Enums\TransactionType;
 use Modules\Wallet\Models\Transaction;
 
 class TransactionRepository extends ModelRepositories
@@ -27,17 +28,24 @@ class TransactionRepository extends ModelRepositories
         return $this->model->where('user_id', $userId)->find($id);
     }
 
- public function getByUser($userId, $perPage = 15, $type = null)
-{
-    $query = Transaction::where('user_id', $userId);
+    public function getByUser($userId, $perPage = 15, $type = null)
+    {
+        $query = Transaction::where('user_id', $userId);
 
-    if ($type) {
-        $query->where('type', $type);
+        if ($type) {
+            if ($type === TransactionType::ADDED->value) {
+                $query->whereIn('type', [
+                    TransactionType::ADDED->value,
+                    TransactionType::REFUND->value,
+                    TransactionType::WITHDRAWAL->value,
+                ]);
+            } else {
+                $query->where('type', $type);
+            }
+        }
+
+        return $query->latest()->paginate($perPage);
     }
-
-    return $query->latest()->paginate($perPage);
-}
-
 
     public function findByOwner($id, string $ownerType, int $ownerId)
     {
@@ -47,23 +55,30 @@ class TransactionRepository extends ModelRepositories
             ->find($id);
     }
 
-public function getByOwner(
-    string $ownerType,
-    int $ownerId,
-    $perPage = 15,
-    ?string $type = null
-) {
-    $query = $this->model->with(['user', 'transactionable', 'paymentMethod'])
-        ->where('transactionable_type', $ownerType)
-        ->where('transactionable_id', $ownerId);
+    public function getByOwner(
+        string $ownerType,
+        int $ownerId,
+        $perPage = 15,
+        ?string $type = null
+    ) {
+        $query = $this->model->with(['user', 'transactionable', 'paymentMethod'])
+            ->where('transactionable_type', $ownerType)
+            ->where('transactionable_id', $ownerId);
 
-    if (!empty($type)) {
-        $query->where('type', $type);
+        if (! empty($type)) {
+            if ($type === TransactionType::ADDED->value) {
+                $query->whereIn('type', [
+                    TransactionType::ADDED->value,
+                    TransactionType::REFUND->value,
+                    TransactionType::WITHDRAWAL->value,
+                ]);
+            } else {
+                $query->where('type', $type);
+            }
+        }
+
+        return $query->latest()->paginate($perPage);
     }
-
-    return $query->latest()->paginate($perPage);
-}
-
 
     public function filterTransactions(array $filters, $perPage = 15)
     {
@@ -82,7 +97,15 @@ public function getByOwner(
         }
 
         if (! empty($filters['type'])) {
-            $query->where('type', $filters['type']);
+            if ($filters['type'] === TransactionType::ADDED->value) {
+                $query->whereIn('type', [
+                    TransactionType::ADDED->value,
+                    TransactionType::REFUND->value,
+                    TransactionType::WITHDRAWAL->value,
+                ]);
+            } else {
+                $query->where('type', $filters['type']);
+            }
         }
 
         if (! empty($filters['status'])) {

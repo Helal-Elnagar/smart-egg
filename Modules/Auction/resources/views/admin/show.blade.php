@@ -27,7 +27,11 @@
             <div class="row">
                 <div class="col-md-6">
                     <p><strong>{{ __('Organization') }}:</strong> {{ $auction->organization?->name ?? $auction->organization?->full_name }}</p>
-                    <p><strong>{{ __('Product Type') }}:</strong> {{ __($auction->product_type) }}</p>
+                    @php
+                        $types = is_array($auction->product_type) ? $auction->product_type : ($auction->product_type ? [$auction->product_type] : []);
+                        $typeLabel = $types ? implode(', ', array_map(fn($t) => __($t), $types)) : '-';
+                    @endphp
+                    <p><strong>{{ __('Product Type') }}:</strong> {{ $typeLabel }}</p>
                     <p><strong>{{ __('Notes') }}:</strong> {{ $auction->notes }}</p>
                 </div>
                 <div class="col-md-6">

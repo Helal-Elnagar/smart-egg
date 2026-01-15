@@ -3,7 +3,6 @@
 namespace Modules\Address\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Address\Models\Address;
 use Modules\Stores\App\Models\Store;
 use Tests\TestCase;
 
@@ -38,7 +37,7 @@ class AddressValidationTest extends TestCase
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['receiver_name']);
-        
+
         $response->assertJsonFragment(['receiver_name' => ['حقل اسم المستخدم مطلوب']]);
     }
 
@@ -52,7 +51,7 @@ class AddressValidationTest extends TestCase
         ]);
 
         $response->assertStatus(422);
-        
+
         // Check lat error
         $response->assertJsonFragment(['lat' => ['يجب تحديد موقعك على الخريطة للمتابعة']]);
         // Check lang error
@@ -80,7 +79,7 @@ class AddressValidationTest extends TestCase
 
             $response->assertStatus(422)
                 ->assertJsonValidationErrors(['phone']);
-            
+
             $response->assertJsonFragment(['phone' => ['رقم الهاتف السعودي غير صحيح، يرجى إدخال رقم يبدأ بـ 5 ويتكون من 9 أرقام']]);
         }
     }
@@ -100,9 +99,9 @@ class AddressValidationTest extends TestCase
         // Should be 201 Created or 200 OK
         // If it fails, it shouldn't be due to phone validation
         if ($response->status() === 422) {
-             $response->assertJsonMissingValidationErrors(['phone']);
+            $response->assertJsonMissingValidationErrors(['phone']);
         } else {
-             $response->assertSuccessful();
+            $response->assertSuccessful();
         }
     }
 }

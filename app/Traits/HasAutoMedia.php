@@ -189,7 +189,7 @@ trait HasAutoMedia
     protected function sanitizeOriginalFileName(?string $original, string $extension): string
     {
         $ext = strtolower(preg_replace('/[^a-z0-9]+/i', '', (string) $extension)) ?: 'bin';
-        $base = trim((string)($original ?? ''));
+        $base = trim((string) ($original ?? ''));
         if ($base === '') {
             return 'file-'.substr(bin2hex(random_bytes(8)), 0, 8).'.'.$ext;
         }
@@ -203,6 +203,7 @@ trait HasAutoMedia
         if ($nameOnly === '') {
             $nameOnly = 'file';
         }
+
         return $nameOnly.'.'.$ext;
     }
 

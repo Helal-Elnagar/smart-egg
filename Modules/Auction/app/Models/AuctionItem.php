@@ -33,4 +33,9 @@ class AuctionItem extends Model
     {
         return $this->belongsTo(Variant::class);
     }
+
+    public function offerItems()
+    {
+        return $this->hasMany(AuctionOfferItem::class, 'auction_item_id');
+    }
 }

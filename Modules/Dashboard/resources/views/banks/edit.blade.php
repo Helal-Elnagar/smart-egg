@@ -24,6 +24,27 @@
                 @enderror
             </div>
             <div class="mb-3">
+                <label for="account_number" class="form-label">{{ __('Account Number') }}</label>
+                <input type="text" class="form-control @error('account_number') is-invalid @enderror" id="account_number" name="account_number" value="{{ old('account_number', $item->account_number) }}">
+                @error('account_number')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+            <div class="mb-3">
+                <label for="iban" class="form-label">{{ __('IBAN') }}</label>
+                <input type="text" class="form-control @error('iban') is-invalid @enderror" id="iban" name="iban" value="{{ old('iban', $item->iban) }}">
+                @error('iban')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+            <div class="mb-3">
+                <label for="branch_address" class="form-label">{{ __('Branch Address') }}</label>
+                <input type="text" class="form-control @error('branch_address') is-invalid @enderror" id="branch_address" name="branch_address" value="{{ old('branch_address', $item->branch_address) }}">
+                @error('branch_address')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+            <div class="mb-3">
                 <label for="image" class="form-label">{{ __('Image') }}</label>
                 @if($item->image_url)
                     <div class="mb-2">

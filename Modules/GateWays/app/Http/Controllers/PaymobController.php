@@ -71,13 +71,13 @@ class PaymobController extends Controller
                         $meta['payment_date'] = now()->toDateTimeString();
                         $tx->update([
                             'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
-                            'meta' => $meta
+                            'meta' => $meta,
                         ]);
                     }
                 } else {
                     $auction = \Modules\Auction\Models\Auction::query()->where('gateway_order_id', $gatewayOrderId)->first();
                     if ($auction && $auction->status !== \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING) {
-                        \Illuminate\Support\Facades\DB::transaction(function() use ($auction) {
+                        \Illuminate\Support\Facades\DB::transaction(function () use ($auction) {
                             $auction->update(['status' => \Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING]);
 
                             if ($auction->supplier) {
@@ -86,7 +86,7 @@ class PaymobController extends Controller
                                 $walletService->deposit(
                                     $auction->supplier,
                                     $supplierAmount,
-                                    'إيداع قيمة المزاد رقم #' . $auction->id,
+                                    'إيداع قيمة المزاد رقم #'.$auction->id,
                                     'auction',
                                     null,
                                     null,
@@ -102,7 +102,7 @@ class PaymobController extends Controller
                             ->first();
 
                         if ($transaction) {
-                        \Illuminate\Support\Facades\DB::transaction(function () use ($transaction) {
+                            \Illuminate\Support\Facades\DB::transaction(function () use ($transaction) {
                                 $wallet = \Modules\Wallet\Models\Wallet::where('walletable_type', $transaction->transactionable_type)
                                     ->where('walletable_id', $transaction->transactionable_id)
                                     ->lockForUpdate()
@@ -117,12 +117,12 @@ class PaymobController extends Controller
                                         'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
                                         'description' => __('Wallet deposit successful'),
                                         'balance_before' => $balanceBefore,
-                                        'balance_after' => $balanceAfter
+                                        'balance_after' => $balanceAfter,
                                     ]);
                                 } else {
                                     $transaction->update([
                                         'status' => \Modules\Wallet\Enums\TransactionStatus::COMPLETED,
-                                        'description' => __('Wallet deposit successful')
+                                        'description' => __('Wallet deposit successful'),
                                     ]);
                                 }
                             });

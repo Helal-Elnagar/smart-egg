@@ -98,7 +98,7 @@ class DashboardController extends Controller
             'firebase_vapid_key',
             'firebase_service_account_json',
         ];
-        
+
         // Removed the code that was unsetting firebase keys to allow updates
         /*
         // if (! config('firebase.show_settings_in_dashboard')) {

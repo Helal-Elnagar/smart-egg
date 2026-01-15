@@ -12,8 +12,11 @@ class AddressAuthorizationTest extends TestCase
     use RefreshDatabase;
 
     protected Store $storeA;
+
     protected Store $storeB;
+
     protected Address $addressA;
+
     protected Address $addressB;
 
     protected function setUp(): void
@@ -92,4 +95,3 @@ class AddressAuthorizationTest extends TestCase
             ->assertStatus(404);
     }
 }
-

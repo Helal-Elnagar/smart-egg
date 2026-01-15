@@ -34,6 +34,8 @@ class Auction extends Model implements HasMedia
         'notes',
         'reason_id',
         'reason_notes',
+        'cancellation_status',
+        'cancellation_previous_status',
         'fees_shipping',
         'fees_purchase',
         'fees_financial_operations',
@@ -49,10 +51,12 @@ class Auction extends Model implements HasMedia
         'payment_redirect_url',
         'shipping_company_id',
         'insurance_company_id',
+        'is_paid',
     ];
 
     protected $casts = [
         'status' => AuctionStatus::class,
+        'product_type' => 'array',
         'closed_at' => 'datetime',
         'delivery_duration' => 'integer',
         'fees_shipping' => 'decimal:2',
@@ -124,7 +128,7 @@ class Auction extends Model implements HasMedia
     {
         return $this->belongsTo(\Modules\Supplier\App\Models\Supplier::class)->withTrashed();
     }
-    
+
     public function reason(): BelongsTo
     {
         return $this->belongsTo(Reason::class, 'reason_id');
@@ -143,7 +147,7 @@ class Auction extends Model implements HasMedia
     public function scopeAvailableForSupplier($query, $supplier): void
     {
         $supplierId = is_object($supplier) ? (int) $supplier->getKey() : (int) $supplier;
-        $query->whereRaw("
+        $query->whereRaw('
             NOT EXISTS (
                 SELECT 1 FROM auction_items ai
                 WHERE ai.auction_id = auctions.id
@@ -156,6 +160,6 @@ class Auction extends Model implements HasMedia
                        AND pv.is_available = 1
                   )
             )
-        ", [$supplierId]);
+        ', [$supplierId]);
     }
 }

@@ -2,16 +2,15 @@
 
 namespace App\Jobs;
 
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 use Modules\Auction\Enums\AuctionStatus;
 use Modules\Auction\Models\Auction;
-use Modules\Auction\Models\AuctionSupplier;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\Log;
 
 class CancelExpiredAuctionsJob implements ShouldQueue
 {
@@ -72,14 +71,14 @@ class CancelExpiredAuctionsJob implements ShouldQueue
             'updated' => $updated,
             'suppliers_updated' => $suppliersUpdated,
         ]);
-        
+
         $reconciled = \Modules\Auction\Models\AuctionSupplier::query()
             ->whereHas('auction', function ($q) {
                 $q->where('status', AuctionStatus::CANCELLED);
             })
             ->where(function ($q) {
                 $q->where('status', '!=', AuctionStatus::CANCELLED->value)
-                  ->orWhereNull('closed_at');
+                    ->orWhereNull('closed_at');
             })
             ->update([
                 'status' => AuctionStatus::CANCELLED->value,

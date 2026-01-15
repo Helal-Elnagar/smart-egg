@@ -2,13 +2,14 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Jobs\CancelExpiredAuctionsJob;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 
 class CancelExpiredAuctionsCommand extends Command
 {
     protected $signature = 'auction:cancel-expired';
+
     protected $description = 'Cancel auctions with expired offer window and no offers';
 
     public function handle(): int

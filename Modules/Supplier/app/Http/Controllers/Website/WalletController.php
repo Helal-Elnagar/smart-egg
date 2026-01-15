@@ -5,12 +5,10 @@ namespace Modules\Supplier\App\Http\Controllers\Website;
 use App\Http\Controllers\Controller;
 use App\Services\Responder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Modules\GateWays\Services\GatewayManager;
 use Modules\Wallet\Enums\TransactionStatus;
-use Modules\Wallet\Enums\TransactionType;
 use Modules\Wallet\Services\WalletService;
-
-use Illuminate\Support\Facades\Log;
 
 class WalletController extends Controller
 {
@@ -23,7 +21,7 @@ class WalletController extends Controller
     {
         $user = auth()->user();
         $balance = $this->walletService->getUserBalance($user);
-        
+
         $type = $request->get('type');
         $transactions = $this->walletService->getUserTransactions($user, 15, $type);
 
@@ -52,7 +50,7 @@ class WalletController extends Controller
             $gateway = $this->gatewayManager->default();
             $driverRecord = \Modules\GateWays\App\Models\GatewaySetting::query()->where('is_default', true)->first();
             $driverName = $driverRecord ? (string) $driverRecord->driver : (string) config('gateways.default', 'paymob');
-            
+
             $fullName = (string) $user->name;
             $nameParts = preg_split('/\s+/', trim($fullName)) ?: [];
             $firstName = (string) ($nameParts[0] ?? 'Customer');
@@ -83,7 +81,7 @@ class WalletController extends Controller
                 'merchant_order_id' => $tempId,
             ]);
 
-            Log::info("Payment request result", ['result' => $paymentRequest]);
+            Log::info('Payment request result', ['result' => $paymentRequest]);
 
             if (empty($paymentRequest['redirect_url'])) {
                 throw new \Exception('Payment gateway did not return a redirect URL.');
@@ -97,7 +95,7 @@ class WalletController extends Controller
             $transaction = $this->walletService->deposit(
                 $user,
                 $amount,
-                'إيداع عن طريق ' . ucfirst($driverName),
+                'إيداع عن طريق '.ucfirst($driverName),
                 $driverName, // channel
                 null, // payment_method_id
                 $gatewayOrderId, // gateway_reference
@@ -111,13 +109,14 @@ class WalletController extends Controller
             $meta['payment_redirect_url'] = $redirectUrl;
             $meta['merchant_order_id'] = $tempId;
             $meta['source'] = 'website';
-            
+
             $transaction->update(['meta' => $meta]);
 
             return Responder::success(['redirect_url' => $redirectUrl], __('Payment initialized'));
 
         } catch (\Throwable $e) {
-            Log::error("Deposit failed: " . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+            Log::error('Deposit failed: '.$e->getMessage(), ['trace' => $e->getTraceAsString()]);
+
             return Responder::error($e->getMessage());
         }
     }
@@ -132,8 +131,8 @@ class WalletController extends Controller
         $amount = $request->amount;
 
         try {
-            $this->walletService->withdraw($user, $amount, 'عمليه سحب رصيد بقيمه ' . $amount);
-            
+            $this->walletService->withdraw($user, $amount, 'عمليه سحب رصيد بقيمه '.$amount);
+
             return Responder::success([], __('Withdrawal request submitted successfully'));
         } catch (\Throwable $e) {
             return Responder::error($e->getMessage());

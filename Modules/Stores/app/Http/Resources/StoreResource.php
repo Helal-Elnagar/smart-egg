@@ -18,7 +18,7 @@ class StoreResource extends JsonResource
             'registration_issue_date' => optional($this->registration_issue_date)->format('Y-m-d'),
             'registration_expiry_date' => optional($this->registration_expiry_date)->format('Y-m-d'),
             'tax_number' => $this->tax_number,
-            'region_id' =>(int) $this->region_id,
+            'region_id' => (int) $this->region_id,
             'city_id' => (int) $this->city_id,
             'otp_verified' => (bool) $this->otp_verified,
             'is_notify' => (bool) $this->is_notify,
@@ -31,8 +31,8 @@ class StoreResource extends JsonResource
                 'name' => optional($this->region)->name,
             ],
             'commercial_registration_image_url' => $this->getFirstMediaUrl('store_commercial_document'),
-'profile' => $this->getFirstMediaUrl('profile')
-    ?: asset('storage/images/default.png'),
+            'profile' => $this->getFirstMediaUrl('profile')
+                ?: asset('storage/images/default.png'),
 
         ];
     }

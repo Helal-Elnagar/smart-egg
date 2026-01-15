@@ -16,7 +16,7 @@ class CityTableSeeder extends Seeder
     {
 
         $remote = isset($_SERVER['REMOTE_ADDR']) ?? false;
-        $url = __DIR__ . '/json/cities.json';
+        $url = __DIR__.'/json/cities.json';
 
         $citiesJson = json_decode(file_get_contents($url, true));
 

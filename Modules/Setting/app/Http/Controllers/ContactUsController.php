@@ -25,8 +25,8 @@ class ContactUsController extends Controller
         return Responder::success(
             [
                 'id' => $contactUs->id,
-                'message' => __('Your message has been received. We will get back to you shortly.')
-            ], 
+                'message' => __('Your message has been received. We will get back to you shortly.'),
+            ],
             __('apis.success'),
             201
         );

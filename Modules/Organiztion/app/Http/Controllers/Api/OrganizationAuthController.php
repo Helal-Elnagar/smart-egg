@@ -4,8 +4,8 @@ namespace Modules\Organiztion\App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-
 use Modules\Organiztion\App\Http\Requests\Api\OrganizationLoginRequest;
 use Modules\Organiztion\App\Http\Requests\Api\OrganizationRegisterRequest;
 use Modules\Organiztion\App\Http\Requests\Api\OrganizationResendOtpRequest;
@@ -14,7 +14,6 @@ use Modules\Organiztion\App\Http\Requests\Api\OrganizationVerifyOtpRequest;
 use Modules\Organiztion\App\Http\Requests\Api\UpdatePasswordRequest;
 use Modules\Organiztion\App\Http\Resources\OrganizationResource;
 use Modules\Organiztion\App\Services\OrganizationService;
-use Illuminate\Http\Request;
 
 class OrganizationAuthController extends Controller
 {
@@ -72,84 +71,81 @@ class OrganizationAuthController extends Controller
         return \App\Facades\Responder::success(new OrganizationResource($org));
     }
 
+    public function updateProfile(OrganizationUpdateProfileRequest $request)
+    {
+        $org = $request->user();
 
-public function updateProfile(OrganizationUpdateProfileRequest $request)
-{
-    $org = $request->user();
+        $data = $request->validated();
 
-    $data = $request->validated();
+        // تشفير الباسورد
+        if (isset($data['password'])) {
+            $data['password'] = bcrypt($data['password']);
+        }
 
-    // تشفير الباسورد
-    if (isset($data['password'])) {
-        $data['password'] = bcrypt($data['password']);
-    }
+        // 🛑 شيل كل الملفات يدويًا
+        $fileFields = [
+            'profile',
+            'establishment_logo',
+            'commercial_registration_image',
+            'agency_document_image',
+        ];
 
-    // 🛑 شيل كل الملفات يدويًا
-    $fileFields = [
-        'profile',
-        'establishment_logo',
-        'commercial_registration_image',
-        'agency_document_image',
-    ];
+        foreach ($fileFields as $field) {
+            unset($data[$field]);
+        }
 
-    foreach ($fileFields as $field) {
-        unset($data[$field]);
-    }
+        // ✅ Update DB فقط
+        $org->update($data);
 
-    // ✅ Update DB فقط
-    $org->update($data);
+        // 📎 Media upload
+        if ($request->hasFile('profile')) {
+            $org->clearMediaCollection('profile');
+            $org->addMediaFromRequest('profile')->toMediaCollection('profile');
+        }
 
-    // 📎 Media upload
-    if ($request->hasFile('profile')) {
-        $org->clearMediaCollection('profile');
-        $org->addMediaFromRequest('profile')->toMediaCollection('profile');
-    }
+        if ($request->hasFile('establishment_logo')) {
+            $org->clearMediaCollection('organization_logo');
+            $org->addMediaFromRequest('establishment_logo')
+                ->toMediaCollection('organization_logo');
+        }
 
-    if ($request->hasFile('establishment_logo')) {
-        $org->clearMediaCollection('organization_logo');
-        $org->addMediaFromRequest('establishment_logo')
-            ->toMediaCollection('organization_logo');
-    }
+        if ($request->hasFile('commercial_registration_image')) {
+            $org->clearMediaCollection('organization_commercial_document');
+            $org->addMediaFromRequest('commercial_registration_image')
+                ->toMediaCollection('organization_commercial_document');
+        }
 
-    if ($request->hasFile('commercial_registration_image')) {
-        $org->clearMediaCollection('organization_commercial_document');
-        $org->addMediaFromRequest('commercial_registration_image')
-            ->toMediaCollection('organization_commercial_document');
-    }
+        if ($request->hasFile('agency_document_image')) {
+            $org->clearMediaCollection('organization_agency_document');
+            $org->addMediaFromRequest('agency_document_image')
+                ->toMediaCollection('organization_agency_document');
+        }
 
-    if ($request->hasFile('agency_document_image')) {
-        $org->clearMediaCollection('organization_agency_document');
-        $org->addMediaFromRequest('agency_document_image')
-            ->toMediaCollection('organization_agency_document');
-    }
-
-    $org->refresh();
+        $org->refresh();
 
         return \App\Facades\Responder::success(new OrganizationResource($org));
-}
+    }
 
+    public function updatePassword(UpdatePasswordRequest $request)
+    {
+        $user = auth()->user();
 
+        $user->update([
+            'password' => Hash::make($request->password),
+        ]);
 
-public function updatePassword(UpdatePasswordRequest $request)
-{
-    $user = auth()->user();
+        return \App\Facades\Responder::success([], ['message' => __('apis.updated')]);
+    }
 
-    $user->update([
-        'password' => Hash::make($request->password),
-    ]);
+    public function deleteAccount(): JsonResponse
+    {
+        return $this->service->deleteAccount(auth()->user());
+    }
 
-     return \App\Facades\Responder::success([], ['message' => __('apis.updated')]);
- }
+    public function topRatedSuppliers(Request $request): JsonResponse
+    {
+        $limit = (int) ($request->input('limit', 20));
 
- public function deleteAccount(): JsonResponse
- {
-     return $this->service->deleteAccount(auth()->user());
- }
-
- public function topRatedSuppliers(Request $request): JsonResponse
- {
-     $limit = (int) ($request->input('limit', 20));
- 
-     return $this->service->topRatedSuppliers($limit);
- }
+        return $this->service->topRatedSuppliers($limit);
+    }
 }

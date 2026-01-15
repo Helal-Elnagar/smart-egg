@@ -48,16 +48,16 @@ class CreateOrderRequest extends FormRequest
         ];
     }
 
-      public function messages(): array
+    public function messages(): array
     {
         return [
             'payment_method_id.required' => 'حقل طريقة الدفع مطلوب.',
-            'payment_method_id.integer'  => 'حقل طريقة الدفع يجب أن يكون رقماً.',
-            'payment_method_id.exists'   => 'طريقة الدفع المحددة غير موجودة.',
+            'payment_method_id.integer' => 'حقل طريقة الدفع يجب أن يكون رقماً.',
+            'payment_method_id.exists' => 'طريقة الدفع المحددة غير موجودة.',
 
             'address_id.required' => 'حقل العنوان مطلوب.',
-            'address_id.integer'  => 'حقل العنوان يجب أن يكون رقماً.',
-            'address_id.exists'   => 'العنوان المحدد غير موجود.',
+            'address_id.integer' => 'حقل العنوان يجب أن يكون رقماً.',
+            'address_id.exists' => 'العنوان المحدد غير موجود.',
         ];
     }
 }

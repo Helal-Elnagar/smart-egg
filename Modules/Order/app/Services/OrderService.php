@@ -4,6 +4,7 @@ namespace Modules\Order\Services;
 
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Modules\Cart\Models\Cart;
 use Modules\Dashboard\Models\PaymentMethod;
 use Modules\Order\App\Services\OrderNotificationService;
@@ -14,7 +15,6 @@ use Modules\Product\Models\ProductVariant;
 use Modules\Wallet\Enums\TransactionStatus;
 use Modules\Wallet\Enums\TransactionType;
 use Modules\Wallet\Services\WalletService;
-use Illuminate\Support\Facades\DB;
 
 class OrderService
 {
@@ -106,7 +106,7 @@ class OrderService
                 // If we want to enforce the new VAT setting, we should probably recalculate $vatAmount here or rely on CartService update.
                 // Let's recalculate VAT to be safe if it's simple.
                 // $vatAmount = $this->calculateVAT($subtotal); // But Cart might have complex logic? No, it's just VAT.
-                
+
                 $discount = $cart->discount;
                 $walletDeduction = $cart->wallet_deduction;
                 $data['coupon_id'] = $cart->coupon_id;
@@ -192,7 +192,7 @@ class OrderService
                         if ($balance < $order->total) {
                             throw new \Exception(__('Insufficient wallet balance'));
                         }
-                        
+
                         $walletService->payment(
                             $user,
                             $order->total,
@@ -204,7 +204,7 @@ class OrderService
                                 'payment_date' => now()->toDateTimeString(),
                             ]
                         );
-                        
+
                         // Mark order as paid but keep status as pending
                         $order->update([
                             'status' => OrderStatus::PENDING->value,
@@ -351,27 +351,27 @@ class OrderService
                 }
 
                 if ($supplier) {
-                        $walletService->withdraw(
-                            $supplier,
-                            $refundAmount,
-                            __('Refund deduction for order #:number', ['number' => $order->order_number])
-                        );
-                    }
+                    $walletService->withdraw(
+                        $supplier,
+                        $refundAmount,
+                        __('Refund deduction for order #:number', ['number' => $order->order_number])
+                    );
+                }
 
-                    // Log Custom Activity for Audit Trail
-                    activity()
-                        ->performedOn($order)
-                        ->causedBy(auth()->user() ?? auth('dashboard')->user())
-                        ->withProperties([
-                            'action' => 'accept_cancel_request',
-                            'refund_amount' => $refundAmount,
-                            'order_number' => $order->order_number,
-                            'currency' => 'SAR' // Assuming default currency
-                        ])
-                        ->log('Order cancellation request accepted with refund');
-                });
+                // Log Custom Activity for Audit Trail
+                activity()
+                    ->performedOn($order)
+                    ->causedBy(auth()->user() ?? auth('dashboard')->user())
+                    ->withProperties([
+                        'action' => 'accept_cancel_request',
+                        'refund_amount' => $refundAmount,
+                        'order_number' => $order->order_number,
+                        'currency' => 'SAR', // Assuming default currency
+                    ])
+                    ->log('Order cancellation request accepted with refund');
+            });
 
-                // Notify User
+            // Notify User
             $this->notificationService->notifyOrderRequestResolution($order, 'accept');
 
         } elseif ($action === 'reject') {
@@ -386,7 +386,7 @@ class OrderService
                 ->causedBy(auth()->user() ?? auth('dashboard')->user())
                 ->withProperties([
                     'action' => 'reject_cancel_request',
-                    'order_number' => $order->order_number
+                    'order_number' => $order->order_number,
                 ])
                 ->log('Order cancellation request rejected');
 

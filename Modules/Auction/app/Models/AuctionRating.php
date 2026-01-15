@@ -28,10 +28,15 @@ class AuctionRating extends Model
 
     // The rating types
     const TYPE_SUPPLIER = 'supplier';
+
     const TYPE_SHIPPING_COMPANY = 'shipping_company';
+
     const TYPE_INSURANCE_COMPANY = 'insurance_company';
+
     const TYPE_PLATFORM = 'platform';
+
     const TYPE_CUSTOMER_SERVICE = 'customer_service';
+
     const TYPE_SERVICES = 'services';
 
     public function auction(): BelongsTo

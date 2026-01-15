@@ -29,25 +29,23 @@ class WalletService
         return $wallet?->balance ?? 0;
     }
 
-public function getUserTransactions($user, $perPage = 15, ?string $type = null)
-{
-    if (is_numeric($user)) {
+    public function getUserTransactions($user, $perPage = 15, ?string $type = null)
+    {
+        if (is_numeric($user)) {
+            return $this->transactionRepository
+                ->getByUser($user, $perPage, $type);
+        }
+
         return $this->transactionRepository
-            ->getByUser($user, $perPage, $type);
+            ->getByOwner(get_class($user), $user->id, $perPage, $type);
     }
-
-    return $this->transactionRepository
-        ->getByOwner(get_class($user), $user->id, $perPage, $type);
-}
-
-
 
     public function deposit($user, $amount, $description = null, $channel = 'card', $paymentMethodId = null, $gatewayReference = null, $status = null)
     {
         // Helper to extract ID/Type
         [$type, $id] = $this->extractWalletable($user);
 
-        return DB::transaction(function () use ($type, $id, $amount, $description, $user, $channel, $paymentMethodId, $gatewayReference, $status) {
+        return DB::transaction(function () use ($type, $id, $amount, $description, $channel, $paymentMethodId, $gatewayReference, $status) {
             $wallet = Wallet::query()
                 ->lockForUpdate()
                 ->where('walletable_type', $type)
@@ -165,11 +163,11 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
         return false;
     }
 
-    public function withdraw($user, $amount, $description = null)
+    public function withdraw($user, $amount, $description = null, array $bankDetails = [])
     {
         [$type, $id] = $this->extractWalletable($user);
 
-        return DB::transaction(function () use ($type, $id, $amount, $description, $user) {
+        return DB::transaction(function () use ($type, $id, $amount, $description, $user, $bankDetails) {
             $wallet = Wallet::query()
                 ->lockForUpdate()
                 ->where('walletable_type', $type)
@@ -190,17 +188,17 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
             $taxPercent = (float) setting('fees_withdraw_tax_percent', 0);
             $taxAmount = 0;
             $totalDeduction = $amount;
-            $meta = [];
-            
+            $meta = $bankDetails;
+
             if ($taxPercent > 0) {
                 $taxAmount = round($amount * $taxPercent / 100, 2);
                 $totalDeduction = $amount + $taxAmount;
-                $meta = [
+                $meta = array_merge($meta, [
                     'requested_amount' => $amount,
                     'tax_percent' => $taxPercent,
                     'tax_amount' => $taxAmount,
-                    'net_amount' => $amount // net_amount usually means what user gets, which is the requested amount here
-                ];
+                    'net_amount' => $amount, // net_amount usually means what user gets, which is the requested amount here
+                ]);
             }
 
             if ($balanceBefore < $totalDeduction) {
@@ -278,11 +276,11 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
         });
     }
 
-    public function refund($user, $amount, $description = null)
+    public function refund($user, $amount, $description = null, $meta = null)
     {
         [$type, $id] = $this->extractWalletable($user);
 
-        return DB::transaction(function () use ($type, $id, $amount, $description, $user) {
+        return DB::transaction(function () use ($type, $id, $amount, $description, $user, $meta) {
             $wallet = Wallet::query()
                 ->lockForUpdate()
                 ->where('walletable_type', $type)
@@ -300,7 +298,16 @@ public function getUserTransactions($user, $perPage = 15, ?string $type = null)
             $balanceBefore = $wallet->balance;
             $balanceAfter = $balanceBefore + $amount;
 
-            $transaction = $this->generateTransaction($user, $amount, TransactionType::REFUND, TransactionStatus::COMPLETED, $balanceBefore, $balanceAfter, $description);
+            $transaction = $this->generateTransaction(
+                $user,
+                $amount,
+                TransactionType::REFUND,
+                TransactionStatus::COMPLETED,
+                $balanceBefore,
+                $balanceAfter,
+                $description,
+                $meta
+            );
 
             $wallet->update(['balance' => $balanceAfter]);
 

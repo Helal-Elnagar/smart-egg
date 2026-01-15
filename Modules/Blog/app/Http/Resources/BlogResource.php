@@ -30,12 +30,11 @@ class BlogResource extends JsonResource
             'created_at' => $this->created_at?->toDateTimeString(),
             'has_like' => $hasLike,
             'has_dislike' => $hasDislike,
-            
+
             'comments' => $this->whenLoaded('comments', function () {
                 return CommentResource::collection($this->comments);
             }),
             'comments_count' => $this->comments_count,
-
 
             'likes' => $this->whenLoaded('likes', function () {
                 return [

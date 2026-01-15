@@ -83,7 +83,7 @@ class PaymentMethodController extends Controller
             return response()->json([
                 'status' => 'success',
                 'message' => $message,
-                'redirect' => route('dashboard.payment_methods.index')
+                'redirect' => route('dashboard.payment_methods.index'),
             ]);
         }
 

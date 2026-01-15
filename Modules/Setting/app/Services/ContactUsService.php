@@ -15,7 +15,7 @@ class ContactUsService
     {
         if (Auth::check()) {
             $user = Auth::user();
-            
+
             // Handle User model
             if (isset($user->name)) {
                 $data['name'] = $user->name;
@@ -26,7 +26,7 @@ class ContactUsService
             }
 
             $data['email'] = $user->email;
-            
+
             // Handle Phone (User: phone, Store: mobile_number)
             if (isset($user->phone)) {
                 $data['phone'] = $user->phone;
@@ -58,17 +58,17 @@ class ContactUsService
         // Send notification to admins
         try {
             $admins = Admin::where('is_active', true)->get();
-            
+
             if ($admins->isNotEmpty()) {
                 Notification::send($admins, new PushNotificationMessage(
                     titleAr: 'رسالة تواصل جديدة',
                     titleEn: 'New Contact Us Message',
-                    messageAr: 'تم استلام رسالة جديدة من ' . ($contactUs->name ?? 'زائر'),
-                    messageEn: 'New message received from ' . ($contactUs->name ?? 'Guest'),
+                    messageAr: 'تم استلام رسالة جديدة من '.($contactUs->name ?? 'زائر'),
+                    messageEn: 'New message received from '.($contactUs->name ?? 'Guest'),
                     type: 'contact_us',
                     additionalData: [
                         'id' => $contactUs->id,
-                        'type' => 'contact_us'
+                        'type' => 'contact_us',
                     ]
                 ));
             }

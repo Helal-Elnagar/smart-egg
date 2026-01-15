@@ -5,9 +5,9 @@ namespace Modules\Dashboard\App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Traits\HasDataTable;
 use Illuminate\Http\Request;
+use Modules\Admin\Models\Admin;
 use Modules\Dashboard\App\Http\Requests\Roles\RoleStoreRequest;
 use Modules\Dashboard\App\Http\Requests\Roles\RoleUpdateRequest;
-use Modules\Admin\Models\Admin;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -156,6 +156,7 @@ class RoleController extends Controller
             $role->syncPermissions([]);
             $role->delete();
         }
+
         return response()->json(['ok' => true, 'message' => __('Deleted Successfully')]);
     }
 

@@ -15,6 +15,9 @@ class Bank extends Model implements HasMedia
     protected $fillable = [
         'name',
         'is_active',
+        'account_number',
+        'branch_address',
+        'iban',
     ];
 
     protected $casts = [

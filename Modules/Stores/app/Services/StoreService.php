@@ -72,9 +72,9 @@ class StoreService
     public function login(array $credentials): JsonResponse
     {
         $store = $this->repository->getByMobile($credentials['mobile_number']);
-        
+
         try {
-            if (!$store || !Hash::check($credentials['password'], $store->password)) {
+            if (! $store || ! Hash::check($credentials['password'], $store->password)) {
                 return Responder::error(__('Input data does not match our records'), [], 403);
             }
         } catch (\RuntimeException $e) {
@@ -108,13 +108,13 @@ class StoreService
 
     public function deleteAccount($store): JsonResponse
     {
-        $prefix = 'deleted_' . time() . '_';
+        $prefix = 'deleted_'.time().'_';
 
         $store->update([
-            'email' => $prefix . $store->email,
-            'mobile_number' => $prefix . $store->mobile_number,
-            'commercial_registration_number' => $prefix . $store->commercial_registration_number,
-            'tax_number' => $prefix . $store->tax_number,
+            'email' => $prefix.$store->email,
+            'mobile_number' => $prefix.$store->mobile_number,
+            'commercial_registration_number' => $prefix.$store->commercial_registration_number,
+            'tax_number' => $prefix.$store->tax_number,
         ]);
 
         $store->tokens()->delete();
@@ -122,7 +122,6 @@ class StoreService
 
         return Responder::success(__('Account deleted successfully'));
     }
-
 
     public function logout(): JsonResponse
     {
@@ -157,7 +156,7 @@ class StoreService
         return Responder::success(__('OTP sent successfully.'));
     }
 
-       public function verifyResetPasswordOtp(array $data): JsonResponse
+    public function verifyResetPasswordOtp(array $data): JsonResponse
     {
         $user = $this->repository->getByMobile($data['mobile_number']);
 
@@ -165,7 +164,7 @@ class StoreService
             return Responder::error(__('Not Found'), [], 404);
         }
 
-        if(! $user->verifyAndMarkOtp($data['otp'])) {
+        if (! $user->verifyAndMarkOtp($data['otp'])) {
             return Responder::error('The provided OTP does not match this phone number.', [], 422);
         }
 
@@ -180,7 +179,7 @@ class StoreService
             return Responder::error(__('Not Found'), [], 404);
         }
 
-        if(! $user->isOtpVerified()) {
+        if (! $user->isOtpVerified()) {
             return Responder::error('Please verify your OTP first.', [], 422);
         }
 

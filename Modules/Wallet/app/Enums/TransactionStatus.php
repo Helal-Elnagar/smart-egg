@@ -13,7 +13,7 @@ enum TransactionStatus: string
         return match ($this) {
             self::PENDING => __('Pending'),
             self::COMPLETED => __('Completed'),
-            self::FAILED => __('Failed'),
+            self::FAILED => __('Rejected'),
         };
     }
 

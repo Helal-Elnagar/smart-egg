@@ -17,7 +17,7 @@ class UpdateRequest extends BasicAdminRequest
             'answer' => 'required|array',
             "answer.$default" => 'required|string',
             'answer.*' => 'nullable|string',
-            'sort_order' => 'nullable|integer|min:0|unique:faqs,sort_order,' . $this->route('id'),
+            'sort_order' => 'nullable|integer|min:0|unique:faqs,sort_order,'.$this->route('id'),
             'is_active' => 'nullable|boolean',
         ];
     }

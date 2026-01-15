@@ -20,7 +20,7 @@ class NotificationsResource extends JsonResource
         $orderId = $this->data['order_id'] ?? $this->data['data']['order_id'] ?? null;
 
         // Determine type_label based on order_id presence
-        $hasOrderId = !empty($orderId);
+        $hasOrderId = ! empty($orderId);
         $typeLabel = $hasOrderId ? __('apis.order') : __('apis.administration');
 
         return [

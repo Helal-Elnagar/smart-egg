@@ -5,10 +5,10 @@ namespace Modules\Auction\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Modules\Auction\App\Http\Requests\Api\OrganizationAcceptOfferRequest;
 use Modules\Auction\App\Http\Requests\Api\OrganizationAuctionStoreRequest;
+use Modules\Auction\App\Http\Requests\Api\OrganizationCancelRequest;
 use Modules\Auction\App\Http\Requests\Api\OrganizationConfirmPaymentRequest;
 use Modules\Auction\App\Http\Requests\Api\OrganizationRateAuctionRequest;
 use Modules\Auction\App\Services\AuctionService;
-use Modules\Auction\App\Http\Requests\Api\OrganizationCancelRequest;
 
 class OrganizationAuctionController extends Controller
 {
@@ -18,8 +18,8 @@ class OrganizationAuctionController extends Controller
     {
         $user = auth()->user();
         $sortBy = request('sort_by', 'latest');
-        
-        $order = match($sortBy) {
+
+        $order = match ($sortBy) {
             'oldest', 'asc' => 'asc',
             default => 'desc'
         };
@@ -79,6 +79,7 @@ class OrganizationAuctionController extends Controller
     public function downloadInvoice($id): \Illuminate\Http\JsonResponse
     {
         $user = auth()->user();
+
         return $this->service->downloadInvoice((int) $id, $user);
     }
 

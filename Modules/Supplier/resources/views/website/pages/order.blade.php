@@ -230,6 +230,33 @@
               <i class="las la-comment order-list-icon"></i> {{ __('Notes and Conditions') }} </label>
             <p class="order-text"> {{ $auction->notes ?? __('No notes') }} </p>
           </div>
+          @if($auction->cancellation_status === 'pending')
+          @php
+            $reasonText = trim(($auction->reason ? $auction->reason->getTranslation('name', app()->getLocale()) : '') . ($auction->reason && $auction->reason_notes ? ' - ' : '') . ($auction->reason_notes ?? ''));
+          @endphp
+          <div class="order-status-block">
+            <label class="order-label">
+              <i class="las la-question-circle order-list-icon"></i> {{ __('طلب إلغاء المزاد') }} </label>
+          <p class="order-text">
+              {{ $reasonText ?: __('لا يوجد سبب محدد') }}
+            </p>
+            <div class="submit-btn-div" style="margin-top: 12px; display: flex; gap: 10px;">
+              <form action="{{ route('supplier.website.auctions.cancel.approve', $auction->id) }}" method="POST">
+                @csrf
+                <button type="submit" class="submit-btn" style="background-color: #28a745; border-color: #28a745;">
+                  {{ __('موافقة على الإلغاء') }}
+                </button>
+              </form>
+              <form action="{{ route('supplier.website.auctions.cancel.reject', $auction->id) }}" method="POST">
+                @csrf
+                <button type="submit" class="submit-btn" style="background-color: #dc3545; border-color: #dc3545;">
+                  {{ __('رفض طلب الإلغاء') }}
+                </button>
+              </form>
+            </div>
+          </div>
+          @endif
+
           @if($auction->status === \Modules\Auction\Enums\AuctionStatus::CANCELLED && ($auction->reason || $auction->reason_notes))
           @php
             $reasonText = trim(($auction->reason ? $auction->reason->getTranslation('name', app()->getLocale()) : '') . ($auction->reason && $auction->reason_notes ? ' - ' : '') . ($auction->reason_notes ?? ''));
@@ -249,17 +276,29 @@
             <div class="proposal-block">
               <div class="product-details">
                 <div class="product-img">
-                  <img class="img-responsive" src="{{ $offerItem->product->image_url ?? asset('images/01.png') }}" alt="product image">
+                  @php
+                    $variantImage = null;
+                    if ($offerItem->variant) {
+                        $baseVariant = \Modules\Product\Models\ProductVariant::query()
+                            ->where('product_id', $offerItem->product_id)
+                            ->where('variant_id', $offerItem->variant_id)
+                            ->whereNull('supplier_id')
+                            ->orderByDesc('id')
+                            ->first();
+                        $variantImage = $baseVariant?->image;
+                    }
+                  @endphp
+                  <img class="img-responsive" src="{{ $variantImage ?? $offerItem->product->image_url ?? asset('images/01.png') }}" alt="product image">
                 </div>
                 <div class="product-text">
-                  <h3 class="product-title"> {{ $offerItem->product->name }} @if($offerItem->variant) - {{ $offerItem->variant->name }} @endif </h3>
+                  <h3 class="product-title"> {{ $offerItem->product->name }} @if($offerItem->variant) - {{ __($offerItem->variant->name) }} @endif </h3>
                   <ul class="product-details-list">
                     <li>
                       <i class="las la-border-all product-details-list-icon"></i> {{ __($offerItem->product->product_type) }}
                     </li>
                     @if($offerItem->variant)
                     <li>
-                      <i class="las la-weight-hanging product-details-list-icon"></i> {{ $offerItem->variant->name }}
+                      <i class="las la-weight-hanging product-details-list-icon"></i> {{ __($offerItem->variant->name) }}
                     </li>
                     @endif
                   </ul>
@@ -338,17 +377,29 @@
             <div class="proposal-block">
               <div class="product-details">
                 <div class="product-img">
-                  <img class="img-responsive" src="{{ $item->product->image_url ?? asset('images/01.png') }}" alt="product image">
+                  @php
+                    $variantImage = null;
+                    if ($item->variant) {
+                        $baseVariant = \Modules\Product\Models\ProductVariant::query()
+                            ->where('product_id', $item->product_id)
+                            ->where('variant_id', $item->variant_id)
+                            ->whereNull('supplier_id')
+                            ->orderByDesc('id')
+                            ->first();
+                        $variantImage = $baseVariant?->image;
+                    }
+                  @endphp
+                  <img class="img-responsive" src="{{ $variantImage ?? $item->product->image_url ?? asset('images/01.png') }}" alt="product image">
                 </div>
                 <div class="product-text">
-                  <h3 class="product-title"> {{ $item->product->name }} @if($item->variant) - {{ $item->variant->name }} @endif </h3>
+                  <h3 class="product-title"> {{ $item->product->name }} @if($item->variant) - {{ __($item->variant->name) }} @endif </h3>
                   <ul class="product-details-list">
                     <li>
                       <i class="las la-border-all product-details-list-icon"></i> {{ __($item->product->product_type) }}
                     </li>
                     @if($item->variant)
                     <li>
-                      <i class="las la-weight-hanging product-details-list-icon"></i> {{ $item->variant->name }}
+                      <i class="las la-weight-hanging product-details-list-icon"></i> {{ __($item->variant->name) }}
                     </li>
                     @endif
                   </ul>
@@ -362,41 +413,7 @@
             @endforeach
           </div>
           @endif
-          @php
-              $fees_shipping = $auction->fees_shipping ?? 0;
-              $fees_purchase = $auction->fees_purchase ?? 0;
-              $fees_financial_operations = $auction->fees_financial_operations ?? 0;
-              $fees_minimum_adjustment = $auction->fees_minimum_adjustment ?? 0;
-              $fees_vat = $auction->fees_vat ?? 0;
-              $total_amount = $auction->total_amount ?? 0;
-              $items_total = $total_amount - $fees_vat - $fees_shipping - $fees_purchase - $fees_financial_operations - $fees_minimum_adjustment;
-          @endphp
-          @if($total_amount > 0)
-          <div class="order-status-block">
-          <ul class="total-list">
-            <li>
-              <span class="total-list-text"> {{ __('Total Cost') }} </span>
-              <span class="total-list-text"> {{ number_format($items_total, 2) }} {{ __('SAR') }} </span>
-            </li>
-            <li>
-              <span class="total-list-text"> {{ __('Total Shipping Fees') }} </span>
-              <span class="total-list-text"> {{ number_format($fees_shipping, 2) }} {{ __('SAR') }} </span>
-            </li>
-            <li>
-              <span class="total-list-text"> {{ __('VAT') }} </span>
-              <span class="total-list-text"> {{ number_format($fees_vat, 2) }} {{ __('SAR') }} </span>
-            </li>
-            <li>
-              <span class="total-list-text"> {{ __('Total Cost After Tax') }} </span>
-              <span class="total-list-text"> {{ number_format($total_amount, 2) }} {{ __('SAR') }} </span>
-            </li>
-            <li>
-              <span class="total-list-text"> {{ __('Total Due') }} </span>
-              <span class="total-list-text"> {{ number_format($total_amount, 2) }} {{ __('SAR') }} </span>
-            </li>
-          </ul>
-        </div>
-        @endif
+
         @if($auction->media->count() > 0)
         <div class="order-status-block">
           <label class="order-label">

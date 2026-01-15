@@ -20,12 +20,12 @@ class CartController extends Controller
     /**
      * Display a listing of the resource.
      */
-public function index()
+    public function index()
     {
         $cart = $this->cartService->getCartWithRelations(auth('sanctum')->user());
 
         if (! $cart) {
-            return Responder::success( __('apis.cart_is_empty'));
+            return Responder::success(__('apis.cart_is_empty'));
         }
 
         return Responder::success(
@@ -63,7 +63,7 @@ public function index()
                 $request->quantity
             );
 
-        return Responder::success(new CartResource($cart));
+            return Responder::success(new CartResource($cart));
 
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return Responder::error(__('cart.not_found') ?? 'Cart not found', 404);

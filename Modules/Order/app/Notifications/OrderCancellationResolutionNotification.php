@@ -2,11 +2,10 @@
 
 namespace Modules\Order\App\Notifications;
 
+use App\Notifications\Channels\FirebaseChannel;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 use Modules\Order\Models\Order;
-use App\Notifications\Channels\FirebaseChannel;
 
 class OrderCancellationResolutionNotification extends Notification
 {
@@ -50,7 +49,7 @@ class OrderCancellationResolutionNotification extends Notification
     {
         $data = $this->toDatabase($notifiable);
 
-        $locale = $notifiable->locale ?? app()->getLocale(); 
+        $locale = $notifiable->locale ?? app()->getLocale();
         $title = $locale === 'ar' ? $data['title_ar'] : $data['title_en'];
         $body = $locale === 'ar' ? $data['message_ar'] : $data['message_en'];
 
@@ -66,19 +65,19 @@ class OrderCancellationResolutionNotification extends Notification
 
         // Fetch tokens
         if (method_exists($notifiable, 'deviceTokens')) {
-             $tokens = $notifiable->deviceTokens()->pluck('token')->toArray();
-             if (!empty($tokens)) {
-                 $payload['tokens'] = $tokens;
-             }
+            $tokens = $notifiable->deviceTokens()->pluck('token')->toArray();
+            if (! empty($tokens)) {
+                $payload['tokens'] = $tokens;
+            }
         } elseif (class_exists(\App\Models\DeviceToken::class)) {
             // Fallback generic token lookup
-             $tokens = \App\Models\DeviceToken::where('tokenable_type', get_class($notifiable))
+            $tokens = \App\Models\DeviceToken::where('tokenable_type', get_class($notifiable))
                 ->where('tokenable_id', $notifiable->id)
                 ->pluck('token')
                 ->toArray();
-             if (!empty($tokens)) {
-                 $payload['tokens'] = $tokens;
-             }
+            if (! empty($tokens)) {
+                $payload['tokens'] = $tokens;
+            }
         }
 
         return $payload;
@@ -90,8 +89,10 @@ class OrderCancellationResolutionNotification extends Notification
             if ($notifiable instanceof \Illuminate\Database\Eloquent\Model && $notifiable->relationLoaded('deviceTokens')) {
                 return $notifiable->deviceTokens->isNotEmpty();
             }
+
             return $notifiable->deviceTokens()->exists();
         }
+
         return false;
     }
 }

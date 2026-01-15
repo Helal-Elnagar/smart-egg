@@ -33,4 +33,18 @@ class SupplierAuctionController extends Controller
 
         return $this->service->markPaidAndProcessing($supplier, (int) $id);
     }
+
+    public function approveCancellation($id): \Illuminate\Http\JsonResponse
+    {
+        $supplier = auth()->user();
+
+        return $this->service->approveCancellationRequest($supplier, (int) $id);
+    }
+
+    public function rejectCancellation($id): \Illuminate\Http\JsonResponse
+    {
+        $supplier = auth()->user();
+
+        return $this->service->rejectCancellationRequest($supplier, (int) $id);
+    }
 }

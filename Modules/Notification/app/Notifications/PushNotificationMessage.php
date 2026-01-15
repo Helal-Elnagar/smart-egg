@@ -4,7 +4,6 @@ namespace Modules\Notification\Notifications;
 
 use App\Notifications\Channels\FirebaseChannel;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
 class PushNotificationMessage extends Notification

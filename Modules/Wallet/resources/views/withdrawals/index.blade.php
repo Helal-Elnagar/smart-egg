@@ -54,6 +54,10 @@
                 </div>
                 <div class="modal-body">
                     <p id="withdrawalConfirmationMessage"></p>
+                    <div class="mb-3" id="withdrawalReceiptWrapper" style="display: none;">
+                        <label for="withdrawalReceipt" class="form-label">{{ __('Upload Receipt (optional)') }}</label>
+                        <input type="file" class="form-control" id="withdrawalReceipt" accept="image/*">
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
@@ -66,10 +70,10 @@
 
 @push('scripts')
     <script>
-        $(document).ready(function() {
-            let selectedId = null;
-            let selectedStatus = null;
-            let selectedBtn = null;
+            $(document).ready(function() {
+                let selectedId = null;
+                let selectedStatus = null;
+                let selectedBtn = null;
 
             // Handle accept withdrawal
             $(document).on('click', '.accept-withdrawal-btn', function() {
@@ -80,6 +84,8 @@
                 $('#withdrawalConfirmationModalLabel').text('{{ __('Accept Withdrawal') }}');
                 $('#withdrawalConfirmationMessage').text('{{ __('Are you sure you want to accept this withdrawal?') }}');
                 $('#confirmWithdrawalActionBtn').removeClass('btn-danger').addClass('btn-success').text('{{ __('Accept') }}');
+                $('#withdrawalReceiptWrapper').show();
+                $('#withdrawalReceipt').val('');
                 
                 new bootstrap.Modal(document.getElementById('withdrawalConfirmationModal')).show();
             });
@@ -93,6 +99,8 @@
                 $('#withdrawalConfirmationModalLabel').text('{{ __('Reject Withdrawal') }}');
                 $('#withdrawalConfirmationMessage').text('{{ __('Are you sure you want to reject this withdrawal?') }}');
                 $('#confirmWithdrawalActionBtn').removeClass('btn-success').addClass('btn-danger').text('{{ __('Reject') }}');
+                $('#withdrawalReceiptWrapper').hide();
+                $('#withdrawalReceipt').val('');
 
                 new bootstrap.Modal(document.getElementById('withdrawalConfirmationModal')).show();
             });
@@ -112,16 +120,24 @@
                      selectedBtn.html('<i class="bi bi-hourglass-split"></i>');
                 }
 
+                const formData = new FormData();
+                formData.append('status', selectedStatus);
+                formData.append('_method', 'PUT');
+                const receiptInput = document.getElementById('withdrawalReceipt');
+                if (receiptInput && receiptInput.files.length > 0) {
+                    formData.append('receipt', receiptInput.files[0]);
+                }
+
                 $.ajax({
                     url: '{{ route('wallet.withdrawals.index') }}/' + selectedId,
-                    type: 'PUT',
+                    type: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
                         'X-Requested-With': 'XMLHttpRequest'
                     },
-                    data: {
-                        status: selectedStatus
-                    },
+                    data: formData,
+                    processData: false,
+                    contentType: false,
                     success: function(response) {
                         modal.hide();
                         confirmBtn.prop('disabled', false);

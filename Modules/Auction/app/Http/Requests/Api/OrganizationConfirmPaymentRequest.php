@@ -13,6 +13,7 @@ class OrganizationConfirmPaymentRequest extends BasicRequest
             'attachments.*' => ['file', 'mimes:jpeg,png,jpg,pdf,doc,docx', 'max:10240'],
         ];
     }
+
     public function messages()
     {
         return [
@@ -20,4 +21,3 @@ class OrganizationConfirmPaymentRequest extends BasicRequest
         ];
     }
 }
-

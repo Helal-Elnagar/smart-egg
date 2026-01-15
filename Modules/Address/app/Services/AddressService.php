@@ -17,6 +17,7 @@ class AddressService
         $token = $user?->currentAccessToken();
         $type = $token?->tokenable_type ?? get_class($user);
         $id = (int) ($token?->tokenable_id ?? (int) $user->getAuthIdentifier());
+
         return $this->repo->forAddressable($type, $id, $filters, $perPage);
     }
 
@@ -26,6 +27,7 @@ class AddressService
         $token = $user?->currentAccessToken();
         $type = $token?->tokenable_type ?? get_class($user);
         $uid = (int) ($token?->tokenable_id ?? (int) $user->getAuthIdentifier());
+
         return $this->repo->findForUser($id, $type, $uid);
     }
 
