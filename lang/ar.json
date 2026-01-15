@@ -142,6 +142,8 @@
   "Import": "استيراد",
   "Print": "طباعة",
   "Download": "تحميل",
+  "Confirm Status Update": "تأكيد تغيير حالة الطلب",
+  "Are you sure to update status?": "هل أنت متأكد من تغيير حالة الطلب؟",
   "Upload": "رفع",
   "Actions": "الإجراءات",
   "Bulk Actions": "إجراءات جماعية",
@@ -1149,5 +1151,14 @@
   "Edit Deposit": "تعديل الإيداع",
   "Upload Receipt": "رفع سند إيداع",
   "optional": "اختياري",
-  "Upload Receipt (optional)": "رفع سند إيداع (اختياري)"
+  "Upload Receipt (optional)": "رفع سند إيداع (اختياري)",
+  "Supplier Orders": "طلبات المورد",
+  "amount": "المبلغ",
+  "description": "الوصف",
+  "IBAN Number": "رقم الآيبان",
+  "Bank Account Number": "رقم الحساب البنكي",
+  "Bank Name": "اسم البنك",
+  "Beneficiary Name": "اسم المستفيد",
+  "Branch Name": "اسم الفرع",
+  "Bank Details": "تفاصيل البنك"
 }

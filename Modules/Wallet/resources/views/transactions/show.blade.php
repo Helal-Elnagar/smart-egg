@@ -88,7 +88,50 @@
                         <div class="alert alert-light">{{ $transaction->description }}</div>
                     </div>
                     @endif
-                    
+
+                    @if($transaction->type->value === 'withdrawal')
+                        @php
+                            $meta = $transaction->meta ?? [];
+                        @endphp
+                        <div class="col-12">
+                            <label class="form-label text-muted">{{ __('Bank Details') }}</label>
+                            <div class="border rounded p-3 bg-light">
+                                <div class="row g-2">
+                                    @if(!empty($meta['iban']))
+                                        <div class="col-md-6">
+                                            <div class="text-muted small">{{ __('IBAN Number') }}</div>
+                                            <div class="fw-bold">{{ $meta['iban'] }}</div>
+                                        </div>
+                                    @endif
+                                    @if(!empty($meta['bank_account_number']))
+                                        <div class="col-md-6">
+                                            <div class="text-muted small">{{ __('Bank Account Number') }}</div>
+                                            <div class="fw-bold">{{ $meta['bank_account_number'] }}</div>
+                                        </div>
+                                    @endif
+                                    @if(!empty($meta['bank_name']))
+                                        <div class="col-md-6">
+                                            <div class="text-muted small">{{ __('Bank Name') }}</div>
+                                            <div class="fw-bold">{{ $meta['bank_name'] }}</div>
+                                        </div>
+                                    @endif
+                                    @if(!empty($meta['beneficiary_name']))
+                                        <div class="col-md-6">
+                                            <div class="text-muted small">{{ __('Beneficiary Name') }}</div>
+                                            <div class="fw-bold">{{ $meta['beneficiary_name'] }}</div>
+                                        </div>
+                                    @endif
+                                    @if(!empty($meta['branch_name']))
+                                        <div class="col-md-6">
+                                            <div class="text-muted small">{{ __('Branch Name') }}</div>
+                                            <div class="fw-bold">{{ $meta['branch_name'] }}</div>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="col-md-6">
                         <label class="form-label text-muted">{{ __('Created At') }}</label>
                         <div class="fw-bold">{{ $transaction->created_at->format('Y-m-d H:i:s') }}</div>

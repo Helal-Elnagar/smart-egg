@@ -163,11 +163,11 @@ class WalletService
         return false;
     }
 
-    public function withdraw($user, $amount, $description = null)
+    public function withdraw($user, $amount, $description = null, array $bankDetails = [])
     {
         [$type, $id] = $this->extractWalletable($user);
 
-        return DB::transaction(function () use ($type, $id, $amount, $description, $user) {
+        return DB::transaction(function () use ($type, $id, $amount, $description, $user, $bankDetails) {
             $wallet = Wallet::query()
                 ->lockForUpdate()
                 ->where('walletable_type', $type)
@@ -188,17 +188,17 @@ class WalletService
             $taxPercent = (float) setting('fees_withdraw_tax_percent', 0);
             $taxAmount = 0;
             $totalDeduction = $amount;
-            $meta = [];
+            $meta = $bankDetails;
 
             if ($taxPercent > 0) {
                 $taxAmount = round($amount * $taxPercent / 100, 2);
                 $totalDeduction = $amount + $taxAmount;
-                $meta = [
+                $meta = array_merge($meta, [
                     'requested_amount' => $amount,
                     'tax_percent' => $taxPercent,
                     'tax_amount' => $taxAmount,
                     'net_amount' => $amount, // net_amount usually means what user gets, which is the requested amount here
-                ];
+                ]);
             }
 
             if ($balanceBefore < $totalDeduction) {

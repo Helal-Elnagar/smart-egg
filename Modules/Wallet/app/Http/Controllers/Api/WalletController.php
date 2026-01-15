@@ -63,10 +63,19 @@ class WalletController extends Controller
     public function withdraw(WithdrawRequest $request)
     {
         try {
+            $bankDetails = $request->only([
+                'iban',
+                'bank_account_number',
+                'bank_name',
+                'beneficiary_name',
+                'branch_name',
+            ]);
+
             $transaction = $this->walletService->withdraw(
                 $this->getUser(),
                 $request->amount,
-                $request->description
+                $request->description,
+                $bankDetails
             );
 
             return Responder::success(

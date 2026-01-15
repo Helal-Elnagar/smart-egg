@@ -147,6 +147,16 @@
                         </li>
                         @endrouteExists
                         @endcanViewResource
+
+                        @routeExists('dashboard.supplier-orders.index')
+                        <li class="nav-item">
+                            <a href="{{ route('dashboard.supplier-orders.index') }}" class="nav-link text-white {{ request()->routeIs('dashboard.supplier-orders.*') ? 'active bg-white bg-opacity-10 rounded' : '' }}">
+                                <i class="bi bi-receipt"></i>
+                                <span class="me-2">@lang('Supplier Orders')</span>
+                            </a>
+                        </li>
+                        @endrouteExists
+
                         @canViewResource('users')
                         @routeExists('dashboard.users.index')
                         <li class="nav-item">

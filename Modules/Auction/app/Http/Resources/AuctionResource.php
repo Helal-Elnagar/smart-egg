@@ -31,6 +31,9 @@ class AuctionResource extends JsonResource
             'notes' => $this->notes,
             'payment_redirect_url' => $this->payment_redirect_url,
             'is_paid' => $this->is_paid,
+            // 'can_accept_offer' => $this->canAcceptOffer(),
+            'is_offer_accepted' => ! is_null($this->supplier_id),
+            'is_paid_cancelled' => $this->isPaidCancelled(),
             'reason' => trim(($this->reason ? $this->reason->getTranslation('name', app()->getLocale()) : '').
                       ($this->reason && $this->reason_notes ? ' - ' : '').
                       ($this->reason_notes ?? '')) ?: null,
@@ -135,5 +138,37 @@ class AuctionResource extends JsonResource
                 'current' => $currentIndex >= 0 ? ($idx <= $currentIndex) : ($this->status === $st),
             ];
         }, $order, array_keys($order));
+    }
+
+    protected function canAcceptOffer(): bool
+    {
+        if ($this->supplier_id) {
+            return false;
+        }
+
+        if ($this->status !== AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE) {
+            return false;
+        }
+
+        if (! $this->relationLoaded('offers')) {
+            $this->load('offers');
+        }
+
+        return $this->offers->contains(function ($offer) {
+            return $offer->status === 'pending';
+        });
+    }
+
+    protected function isPaidCancelled(): bool
+    {
+        if ($this->status !== AuctionStatus::CANCELLED) {
+            return false;
+        }
+
+        if ($this->cancellation_status !== 'approved') {
+            return false;
+        }
+
+        return ! empty($this->cancellation_previous_status);
     }
 }
