@@ -68,8 +68,8 @@ class SupplierController extends Controller
         }
 
         $data['password'] = Hash::make($data['password']);
-        $data['review_status'] = 'Pending';
-        $data['is_active'] = isset($data['is_active']) ? (bool) $data['is_active'] : false;
+        $data['review_status'] = 'Approved';
+        $data['is_active'] = isset($data['is_active']) ? (bool) $data['is_active'] : true;
 
         $supplier = Supplier::create($data);
         $supplier->autoUploadMediaFromRequest();

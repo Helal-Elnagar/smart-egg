@@ -132,5 +132,13 @@
   "Deposits": "الإيداعات",
   "Withdrawals": "السحوبات",
   "Total Wallet Balance": "إجمالي رصيد المحفظة",
-  "Wallet Transactions History": "سجل معاملات المحفظة"
+  "Wallet Transactions History": "سجل معاملات المحفظة",
+  "Supplier Order Details": "تفاصيل طلب المورد",
+  "Basic Information": "البيانات الأساسية",
+  "Status and Rating": "الحالة والتقييم",
+  "Current status": "الحالة الحالية",
+  "Cancellation Status": "حالة الإلغاء",
+  "Cost Details (Offer Based)": "تفاصيل التكلفة (حسب العرض)",
+  "System Financial Summary": "ملخص التكاليف من النظام",
+  "Items Total (Without Fees)": "إجمالي قيمة الأصناف (بدون الرسوم)"
 }

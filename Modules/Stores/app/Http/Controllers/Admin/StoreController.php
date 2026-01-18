@@ -153,7 +153,8 @@ class StoreController extends Controller
         }
 
         $data['password'] = Hash::make($data['password']);
-        $data['account_status'] = 'pending';
+        $data['account_status'] = 'approved';
+        $data['otp_verified'] = true;
 
         $store = Store::create($data);
         $store->autoUploadMediaFromRequest();

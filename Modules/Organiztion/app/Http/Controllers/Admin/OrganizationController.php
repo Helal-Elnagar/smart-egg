@@ -118,7 +118,8 @@ class OrganizationController extends Controller
         }
 
         $data['password'] = Hash::make($data['password']);
-        $data['account_status'] = 'pending';
+        $data['account_status'] = 'approved';
+        $data['otp_verified'] = true;
 
         $organization = Organization::create($data);
         $organization->autoUploadMediaFromRequest();

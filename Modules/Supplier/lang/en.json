@@ -54,8 +54,15 @@
   "Your supplier account status has been updated": "Your supplier account status has been updated",
   "Review Status: :status": "Review Status: :status",
   "Activation: :status": "Activation: :status",
-  "Hello :name": "Hello :name"
-  ,
+  "Hello :name": "Hello :name",
   "Your account has been activated": "Your account has been activated",
-  "Your account has been deactivated": "Your account has been deactivated"
+  "Your account has been deactivated": "Your account has been deactivated",
+  "Supplier Order Details": "Supplier Order Details",
+  "Basic Information": "Basic Information",
+  "Status and Rating": "Status and Rating",
+  "Current status": "Current status",
+  "Cancellation Status": "Cancellation Status",
+  "Cost Details (Offer Based)": "Cost Details (Offer Based)",
+  "System Financial Summary": "System Financial Summary",
+  "Items Total (Without Fees)": "Items Total (Without Fees)"
 }

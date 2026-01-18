@@ -79,6 +79,7 @@
                         AuctionStatus::SHIPPED_AND_WAITING_DELIVERY->value,
                         AuctionStatus::RECEIVED->value,
                         AuctionStatus::CLOSED->value,
+                        AuctionStatus::CANCELLED->value,
                     ];
 
                     $currentStatusValue = $status instanceof AuctionStatus ? $status->value : $status;
@@ -103,73 +104,51 @@
 
                         return $currentIndex >= $checkIndex;
                     };
+
+                    $statusSteps = [
+                        AuctionStatus::WAITING_FOR_OFFERS->value => __('Waiting for Quotes'),
+                        AuctionStatus::PROPSAL_SENT->value => __('Price Offer Sent'),
+                        AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE->value => __('Waiting for Offer Acceptance'),
+                        AuctionStatus::WAITING_FOR_CONFIRMATION_AND_PAYMENT->value => __('Waiting for Confirmation and Payment'),
+                        AuctionStatus::WAITING_FOR_PAYMENT_CONFIRMATION_FROM_FINANCE->value => __('Waiting for Payment Confirmation from Finance'),
+                        AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL->value => __('Waiting for Promissory Note Approval'),
+                        AuctionStatus::PAID_AND_PROCESSING->value => __('Paid and Processing'),
+                        AuctionStatus::PROCESSED->value => __('Processed'),
+                        AuctionStatus::SHIPPING->value => __('Shipping'),
+                        AuctionStatus::SHIPPED_AND_WAITING_DELIVERY->value => __('Shipped and Waiting Delivery'),
+                        AuctionStatus::RECEIVED->value => __('Received'),
+                        AuctionStatus::CLOSED->value => __('Closed'),
+                        AuctionStatus::CANCELLED->value => __('Cancelled'),
+                    ];
                 @endphp
-                <ul class="list-inline mb-0">
-                    <li class="list-inline-item mb-2">
-                        <span class="badge {{ $isActive(\Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFERS) ? 'bg-primary' : 'bg-light text-muted' }}">
-                            {{ __('Waiting for Quotes') }}
-                        </span>
-                    </li>
-                    <li class="list-inline-item mb-2">
-                        <span class="badge {{ $isActive(\Modules\Auction\Enums\AuctionStatus::PROPSAL_SENT) ? 'bg-primary' : 'bg-light text-muted' }}">
-                            {{ __('Price Offer Sent') }}
-                        </span>
-                    </li>
-                    <li class="list-inline-item mb-2">
-                        <span class="badge {{ $isActive(\Modules\Auction\Enums\AuctionStatus::WAITING_FOR_OFFER_ACCEPTANCE) ? 'bg-primary' : 'bg-light text-muted' }}">
-                            {{ __('Waiting for Offer Acceptance') }}
-                        </span>
-                    </li>
-                    <li class="list-inline-item mb-2">
-                        <span class="badge {{ $isActive(\Modules\Auction\Enums\AuctionStatus::WAITING_FOR_CONFIRMATION_AND_PAYMENT) ? 'bg-primary' : 'bg-light text-muted' }}">
-                            {{ __('Waiting for Confirmation and Payment') }}
-                        </span>
-                    </li>
-                    <li class="list-inline-item mb-2">
-                        <span class="badge {{ $isActive(\Modules\Auction\Enums\AuctionStatus::WAITING_FOR_PAYMENT_CONFIRMATION_FROM_FINANCE) ? 'bg-primary' : 'bg-light text-muted' }}">
-                            {{ __('Waiting for Payment Confirmation from Finance') }}
-                        </span>
-                    </li>
-                    <li class="list-inline-item mb-2">
-                        <span class="badge {{ $isActive(\Modules\Auction\Enums\AuctionStatus::WAITING_FOR_PROMISSORY_NOTE_APPROVAL) ? 'bg-primary' : 'bg-light text-muted' }}">
-                            {{ __('Waiting for Promissory Note Approval') }}
-                        </span>
-                    </li>
-                    <li class="list-inline-item mb-2">
-                        <span class="badge {{ $isActive(\Modules\Auction\Enums\AuctionStatus::PAID_AND_PROCESSING) ? 'bg-primary' : 'bg-light text-muted' }}">
-                            {{ __('Paid and Processing') }}
-                        </span>
-                    </li>
-                    <li class="list-inline-item mb-2">
-                        <span class="badge {{ $isActive(\Modules\Auction\Enums\AuctionStatus::PROCESSED) ? 'bg-primary' : 'bg-light text-muted' }}">
-                            {{ __('Processed') }}
-                        </span>
-                    </li>
-                    <li class="list-inline-item mb-2">
-                        <span class="badge {{ $isActive(\Modules\Auction\Enums\AuctionStatus::SHIPPING) ? 'bg-primary' : 'bg-light text-muted' }}">
-                            {{ __('Shipping') }}
-                        </span>
-                    </li>
-                    <li class="list-inline-item mb-2">
-                        <span class="badge {{ $isActive(\Modules\Auction\Enums\AuctionStatus::SHIPPED_AND_WAITING_DELIVERY) ? 'bg-primary' : 'bg-light text-muted' }}">
-                            {{ __('Shipped and Waiting Delivery') }}
-                        </span>
-                    </li>
-                    <li class="list-inline-item mb-2">
-                        <span class="badge {{ $isActive(\Modules\Auction\Enums\AuctionStatus::RECEIVED) ? 'bg-primary' : 'bg-light text-muted' }}">
-                            {{ __('Received') }}
-                        </span>
-                    </li>
-                    <li class="list-inline-item mb-2">
-                        <span class="badge {{ $isActive(\Modules\Auction\Enums\AuctionStatus::CLOSED) ? 'bg-primary' : 'bg-light text-muted' }}">
-                            {{ __('Closed') }}
-                        </span>
-                    </li>
-                    <li class="list-inline-item mb-2">
-                        <span class="badge {{ $isActive(\Modules\Auction\Enums\AuctionStatus::CANCELLED) ? 'bg-danger' : 'bg-light text-muted' }}">
-                            {{ __('Cancelled') }}
-                        </span>
-                    </li>
+                <ul class="list-unstyled mb-0">
+                    @foreach($statusSteps as $value => $label)
+                        @php
+                            $stepStatus = AuctionStatus::from($value);
+                            $reached = $isActive($stepStatus);
+                            $isCurrentStep = $currentStatusValue === $value;
+                        @endphp
+                        <li class="d-flex align-items-start mb-2">
+                            <div class="d-flex flex-column align-items-center me-2">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded-circle border {{ $reached ? 'bg-success border-success text-white' : 'bg-white border-secondary' }}" style="width:16px;height:16px;font-size:10px;">
+                                    @if($reached)
+                                        <i class="bi bi-check"></i>
+                                    @endif
+                                </span>
+                                @if(! $loop->last)
+                                    <span class="flex-grow-1 border-start {{ $reached ? 'border-success' : 'border-light' }}" style="min-height:18px;"></span>
+                                @endif
+                            </div>
+                            <div>
+                                <div class="small {{ $reached ? 'fw-semibold text-dark' : 'text-muted' }}">
+                                    {{ $label }}
+                                </div>
+                                @if($isCurrentStep)
+                                    <div class="small text-success">{{ __('Current status') }}</div>
+                                @endif
+                            </div>
+                        </li>
+                    @endforeach
                 </ul>
             </div>
 
@@ -215,25 +194,34 @@
                 </div>
             @endif
 
-            <div class="mb-3">
-                <h6 class="mb-1">{{ __('Delivery Address') }}</h6>
-                @if($auction->address)
-                    <p class="mb-0">{{ $auction->address->name ?? '' }}</p>
-                    <p class="mb-0">{{ $auction->address->address ?? '' }}</p>
-                    <p class="mb-0">{{ $auction->address->phone ?? '' }}</p>
-                    @if($auction->address->lat && $auction->address->lang)
-                        <a href="https://www.google.com/maps/search/?api=1&query={{ $auction->address->lat }},{{ $auction->address->lang }}" target="_blank" class="d-inline-flex align-items-center gap-1 mt-2 text-primary">
-                            <i class="bi bi-geo-alt"></i> {{ __('Show on Map') }}
-                        </a>
-                    @endif
-                @else
-                    <p class="mb-0 text-muted">{{ __('Not Specified') }}</p>
-                @endif
-            </div>
-
-            <div class="mb-3">
-                <h6 class="mb-1">{{ __('Notes and Conditions') }}</h6>
-                <p class="mb-0">{{ $auction->notes ?? __('No notes') }}</p>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="border rounded-3 p-3 h-100">
+                        <div class="small text-muted mb-2">
+                            <i class="bi bi-geo-alt me-1"></i>{{ __('Delivery Address') }}
+                        </div>
+                        @if($auction->address)
+                            <p class="mb-1 fw-semibold">{{ $auction->address->name ?? '' }}</p>
+                            <p class="mb-1">{{ $auction->address->address ?? '' }}</p>
+                            <p class="mb-1">{{ $auction->address->phone ?? '' }}</p>
+                            @if($auction->address->lat && $auction->address->lang)
+                                <a href="https://www.google.com/maps/search/?api=1&query={{ $auction->address->lat }},{{ $auction->address->lang }}" target="_blank" class="d-inline-flex align-items-center gap-1 mt-2 text-primary">
+                                    <i class="bi bi-map"></i> {{ __('Show on Map') }}
+                                </a>
+                            @endif
+                        @else
+                            <p class="mb-0 text-muted">{{ __('Not Specified') }}</p>
+                        @endif
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="border rounded-3 p-3 h-100">
+                        <div class="small text-muted mb-2">
+                            <i class="bi bi-card-text me-1"></i>{{ __('Notes and Conditions') }}
+                        </div>
+                        <p class="mb-0">{{ $auction->notes ?? __('No notes') }}</p>
+                    </div>
+                </div>
             </div>
 
             @if($auction->cancellation_status === 'pending')
