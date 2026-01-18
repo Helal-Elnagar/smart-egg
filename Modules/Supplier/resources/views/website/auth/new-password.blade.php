@@ -13,7 +13,7 @@
               </a>
             </div>
             <a href="{{ route('supplier.auth.login') }}" class="back-link">
-              <i class="las la-arrow-right"></i> رجوع </a>
+              <i class="las la-arrow-left"></i></a>
           </div>
           <!-- end logo section -->
           <h2 class="form-title-2"> إعادة تعيين كلمة المرور </h2>

@@ -28,9 +28,10 @@ body {
 
 }
 
-.p-0{
+.p-0 {
 	padding: 0;
 }
+
 .language-anchor {
 	color: var(--main-color);
 	font-size: 14px;
@@ -223,7 +224,9 @@ header {
 .back-bar {
 	display: flex;
 	align-items: center;
+	justify-content: space-between;
 	gap: 20px;
+	width: 100%;
 }
 
 .back-link-2 {
@@ -553,7 +556,7 @@ header {
 		padding: 30px 20px !important;
 	}
 
-	
+
 
 
 	.table-head th {
@@ -609,7 +612,7 @@ header {
 	}
 
 
-	
+
 
 
 
@@ -755,6 +758,8 @@ html[dir="ltr"] .date-input {
 
 .dashboard-content {
 	width: 100%;
+	overflow: hidden;
+	position: relative;
 }
 
 /* .date-input {
@@ -769,7 +774,9 @@ html[dir="ltr"] .date-input {
 
 }
 
-
+.add-variant-form .btn.btn-sm.btn-primary {
+	margin: 10px 18px;
+}
 
 
 
@@ -834,6 +841,13 @@ html[dir="ltr"] .date-input {
 	text-decoration: none;
 }
 
+@media (max-width: 768px) {
+	.submit-btn {
+		width: 100%;
+	}
+}
+
+
 .form-note {
 	color: var(--main-color);
 	display: flex;
@@ -861,6 +875,10 @@ html[dir="ltr"] .date-input {
 
 }
 
+.register-section-content form {
+	width: 100%;
+}
+
 .register-section-content .form-title-2 {
 	margin: 0 0 20px;
 }
@@ -871,7 +889,7 @@ html[dir="ltr"] .date-input {
 	font-size: 14px;
 	font-family: "Tajawal-Bold";
 	margin: 0 0 10px;
-	margin-inline-start: 26.5px;
+	/* margin-inline-start: 26.5px; */
 }
 
 .map-icon {
@@ -1070,6 +1088,7 @@ html[dir="ltr"] .date-input {
 	transition: 0.5s;
 	color: #9B9B9B;
 	font-size: 14px;
+	margin-top: 15px;
 }
 
 .upload__btn {
@@ -1166,30 +1185,31 @@ input[type=number] {
 
 
 .form-input-div {
-    position: relative;
-    display: inline-block;
-    vertical-align: top;
+	position: relative;
+	display: inline-block;
+	vertical-align: top;
+	width: 100%;
 }
 
 .form-icon {
-    position: absolute;
-    color: #9093A3;
-    font-size: 24px;
-    top: 50%;
-    transform: translateY(-50%);
-    inset-inline-start: 20px;
-    pointer-events: none;
+	position: absolute;
+	color: #9093A3;
+	font-size: 24px;
+	top: 50%;
+	transform: translateY(-50%);
+	inset-inline-start: 20px;
+	pointer-events: none;
 }
 
 .password-icon {
-    position: absolute;
-    color: #9093A3;
-    font-size: 24px;
-    top: 50%;
-    transform: translateY(-50%);
-    inset-inline-end: 20px;
-    pointer-events: auto;
-    cursor: pointer;
+	position: absolute;
+	color: #9093A3;
+	font-size: 24px;
+	top: 50%;
+	transform: translateY(-50%);
+	inset-inline-end: 20px;
+	pointer-events: auto;
+	cursor: pointer;
 }
 
 .forget-password-link {
@@ -1207,6 +1227,16 @@ input[type=number] {
 .forget-password-link:hover {
 	color: var(--main-color);
 	text-decoration: none;
+}
+
+.validation-error-message {
+	padding-bottom: 15px;
+}
+
+@media (max-width: 991px) {
+	.login-text-content form {
+		width: 100%;
+	}
 }
 
 
@@ -1923,7 +1953,20 @@ html[dir="ltr"] .search-icon {
 	display: flex;
 	padding: 30px 0 81px;
 	gap: 30px;
+	min-height: 68vh;
+}
 
+.dashboard-section .nav.nav-tabs.mb-4.border-bottom-0 {
+	margin-bottom: 40px;
+}
+
+.dashboard-section h3.fw-bold {
+	text-align: center;
+	margin-bottom: 20px;
+}
+
+.dashboard-section .btn-primary {
+	margin-top: 15px;
 }
 
 .my-account-list {
@@ -2256,6 +2299,8 @@ html[dir="ltr"] .search-icon {
 	font-size: 14px;
 	color: var(--main-color);
 	max-width: 133px;
+	position: relative;
+	z-index: 0;
 }
 
 .table-btn {
@@ -2317,13 +2362,13 @@ html[dir="ltr"] .search-icon {
 .notification-block {
 	margin-bottom: 10px;
 	padding: 15px 20px;
-	gap:13px;
+	gap: 13px;
 	border-radius: 20px;
 	display: flex;
 	box-shadow: 0px 3px 6px #0000001A;
 }
 
-.delete-all-btn{
+.delete-all-btn {
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -2335,29 +2380,35 @@ html[dir="ltr"] .search-icon {
 	width: 106px;
 	height: 32px;
 	border-radius: 16px;
-	color: #9B9B9B ;
-	font-size: 14px;;
+	color: #9B9B9B;
+	font-size: 14px;
+	;
 	background-color: #EEEEEE;
 	font-family: "Tajawal-Medium";
 }
-.trash-icon{
+
+.trash-icon {
 	font-size: 16px;
 }
-.delete-all-btn:hover{
+
+.delete-all-btn:hover {
 	background-color: var(--main-color);
 	color: #fff;
 }
-.delete-all-btn:focus{
+
+.delete-all-btn:focus {
 	background-color: var(--main-color);
 	color: #fff;
 	outline: none;
 	border: 0;
 }
-.notification-img{
+
+.notification-img {
 	width: 48px;
 	flex-shrink: 0;
 }
-.notification-image{
+
+.notification-image {
 	width: 100%;
 }
 
@@ -2382,11 +2433,12 @@ html[dir="ltr"] .search-icon {
 	font-family: "Tajawal-Medium";
 }
 
-.unread-block{
+.unread-block {
 	background-color: #FAFAFA;
 	border: 1px solid #EEEEEE;
 }
-.wallet-info-bar{
+
+.wallet-info-bar {
 	background-color: var(--main-color);
 	display: flex;
 	align-items: center;
@@ -2394,14 +2446,16 @@ html[dir="ltr"] .search-icon {
 	padding: 26px 30px;
 	margin: 0 0 20px;
 }
-.wallet-info-text{
+
+.wallet-info-text {
 	display: flex;
 	align-items: center;
 	gap: 23px;
 	color: #fff;
 	font-size: 16px;
 }
-.wallet-info-answer{
+
+.wallet-info-answer {
 	color: #fff;
 	display: block;
 	margin: 0;
@@ -2409,7 +2463,8 @@ html[dir="ltr"] .search-icon {
 	font-size: 24px;
 	font-family: "Tajawal-Bold";
 }
-.charge-link{
+
+.charge-link {
 	color: var(--main-color);
 	background-color: var(--main-hover);
 	display: flex;
@@ -2422,17 +2477,20 @@ html[dir="ltr"] .search-icon {
 	font-size: 14px;
 	font-family: "Tajawal-Bold";
 }
-.charge-link:hover{
+
+.charge-link:hover {
 	background-color: #fff;
 	color: var(--main-color);
 	text-decoration: none;
 }
-.wallet-label{
+
+.wallet-label {
 	width: 100%;
 	font-size: 14px;
 	margin: 0 0 15px;
 }
-.wallet-block{
+
+.wallet-block {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -2440,13 +2498,15 @@ html[dir="ltr"] .search-icon {
 	box-shadow: 0px 3px 6px #0000001A;
 	margin: 0 0 10px;
 }
-.wallet-block-2{
-	
+
+.wallet-block-2 {
+
 	padding: 15px;
 	box-shadow: 0px 3px 6px #0000001A;
 	margin: 0 0 10px;
 }
-.wallet-status{
+
+.wallet-status {
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -2457,16 +2517,20 @@ html[dir="ltr"] .search-icon {
 	border-radius: 10px;
 	padding: 0 10px;
 }
-.review{
+
+.review {
 	background-color: var(--main-hover);
 }
-.cancelled{
+
+.cancelled {
 	background-color: #F8324A;
 }
-.completed{
+
+.completed {
 	background-color: #4BD12A;
 }
-.reciept-btn{
+
+.reciept-btn {
 	background-color: rgba(52, 183, 234, 0.15);
 	display: flex;
 	align-items: center;
@@ -2484,25 +2548,30 @@ html[dir="ltr"] .search-icon {
 	border-radius: 15px;
 	margin: 13px 0 0;
 }
-.download-icon{
+
+.download-icon {
 	font-size: 14px;
 }
-.reciept-btn:hover{
-	background-color:rgba(52, 183, 234, 1) ;
+
+.reciept-btn:hover {
+	background-color: rgba(52, 183, 234, 1);
 	color: #fff;
 }
-.reciept-btn:focus{
-	background-color:rgba(52, 183, 234, 1) ;
+
+.reciept-btn:focus {
+	background-color: rgba(52, 183, 234, 1);
 	color: #fff;
 	outline: none;
 	border: 0;
 }
-.wallet-details{
+
+.wallet-details {
 	display: flex;
 	flex-direction: column;
-	gap:12px;
+	gap: 12px;
 }
-.wallet-info{
+
+.wallet-info {
 	display: flex;
 	align-items: center;
 	gap: 10px;
@@ -2510,7 +2579,8 @@ html[dir="ltr"] .search-icon {
 	font-size: 14px;
 	font-family: "Tajawal-Medium";
 }
-.wallet-note{
+
+.wallet-note {
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -2522,31 +2592,36 @@ html[dir="ltr"] .search-icon {
 	border-radius: 10px;
 	background-color: #34B7EA;
 }
-.contact-content{
+
+.contact-content {
 	width: 549px;
 }
-.contact-title{
+
+.contact-title {
 	color: var(--main-color);
 	text-align: start;
 	font-size: 16px;
 	font-family: "Tajawal-Bold";
 	margin: 0 0 15px;
 }
-.contact-list{
+
+.contact-list {
 	list-style: none;
 	margin: 0 0 60px;
 	padding: 0;
 	display: flex;
 	justify-content: space-between;
 }
-.contact-list li{
+
+.contact-list li {
 	display: flex;
 	align-items: center;
 	gap: 15px;
 	color: var(--main-color);
 	font-size: 18px;
 }
-.contact-icon{
+
+.contact-icon {
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -2558,40 +2633,46 @@ html[dir="ltr"] .search-icon {
 	width: 40px;
 	height: 40px;
 }
-.contact-form .form-input-1{
+
+.contact-form .form-input-1 {
 	width: 100%;
-	padding-inline-start:  26.5px;
+	padding-inline-start: 26.5px;
 	margin: 0 0 10px;
 }
-.contact-form .upload__btn{
+
+.contact-form .upload__btn {
 	width: 100%;
 	margin: 0 0 10px;
 }
-.form-textarea{
+
+.form-textarea {
 	height: 100px;
 	width: 100%;
-   
-    border-radius:24px;
-    background-color: #F1F1F1;
-    display: flex;
-    align-items: center;
-    padding:  26.5px;
-    border: 2px solid transparent;
-    outline: none;
-    transition: 0.5s;
-    color: #9B9B9B;
-    font-size: 14px;
+
+	border-radius: 24px;
+	background-color: #F1F1F1;
+	display: flex;
+	align-items: center;
+	padding: 26.5px;
+	border: 2px solid transparent;
+	outline: none;
+	transition: 0.5s;
+	color: #9B9B9B;
+	font-size: 14px;
 }
-.form-textarea:focus{
+
+.form-textarea:focus {
 	border: 2px solid var(--main-color);
 }
-.contact-form .submit-btn{
+
+.contact-form .submit-btn {
 	width: 200px;
-    height: 48px;
+	height: 48px;
 	border-radius: 24px;
 	margin: 20px 0 0;
 }
-.wallet-price{
+
+.wallet-price {
 	color: var(--main-color);
 	font-size: 16px;
 	display: block;
@@ -2599,23 +2680,27 @@ html[dir="ltr"] .search-icon {
 	margin: 0;
 	font-family: "Tajawal-Bold";
 }
-.date-bar{
+
+.date-bar {
 	display: flex;
 	align-items: center;
 	gap: 11px;
 }
-.wallet-info-2{
+
+.wallet-info-2 {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 }
-.wallet-details-2{
+
+.wallet-details-2 {
 	display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: 100%;
+	flex-direction: column;
+	gap: 12px;
+	width: 100%;
 }
-.wallet-price-2{
+
+.wallet-price-2 {
 	color: #9B9B9B;
 	font-size: 12px;
 	display: block;
@@ -2623,21 +2708,24 @@ html[dir="ltr"] .search-icon {
 	margin: 0;
 	font-family: "Tajawal-Bold";
 }
-.wallet-p{
+
+.wallet-p {
 	text-align: start;
 	margin: 23px 0 0;
 	color: #9B9B9B;
 	font-size: 12px;
-	
+
 }
-.wallet-note-2{
+
+.wallet-note-2 {
 	color: #9B9B9B;
 	font-size: 12px;
 	display: block;
 	text-align: start;
 	margin: 0;
-	
+
 }
+
 /*                             notifications page                       */
 
 /*                                   wallet page                           */
@@ -2726,7 +2814,7 @@ html[dir="ltr"] .search-icon {
 }
 
 .table-record td {
-	padding: 10px;
+	padding: 0 15px;
 }
 
 .table-head th {
@@ -2772,7 +2860,11 @@ html[dir="ltr"] .search-icon {
 }
 
 
-
+.pagination-div .flex.gap-2.items-center.justify-between.sm:hidden {
+	width: 100%;
+	display: flex;
+	justify-content: space-evenly;
+}
 
 
 
@@ -2793,7 +2885,8 @@ html[dir="ltr"] .search-icon {
 	justify-content: center;
 	align-items: center; */
 	/* display: block; */
-	padding-inline-end: 28px;
+	padding-inline-end: 50px;
+	padding-inline-start: 50px !important;
 }
 
 .arrow-icon {
@@ -2803,6 +2896,10 @@ html[dir="ltr"] .search-icon {
 	inset-inline-end: 25.5px;
 	top: 50%;
 	transform: translateY(-50%);
+}
+
+#map_location {
+	padding: 0 45px;
 }
 
 /*                            contact us page                                           */
@@ -2816,22 +2913,27 @@ html[dir="ltr"] .search-icon {
 		grid-template-columns: repeat(2, 1fr);
 		gap: 15px;
 	}
-	.wallet-info-bar{
+
+	.wallet-info-bar {
 		flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
+		gap: 10px;
+		justify-content: center;
 	}
+
 	.contact-content {
 		width: 100%;
 	}
-	.contact-list{
+
+	.contact-list {
 		flex-wrap: wrap;
 		gap: 15px;
 	}
-	.wallet-info-2{
+
+	.wallet-info-2 {
 		flex-wrap: wrap;
-		gap:10px;
+		gap: 10px;
 	}
+
 	.upload__btn {
 		width: 100%;
 	}
@@ -2887,13 +2989,14 @@ html[dir="ltr"] .search-icon {
 
 	.register-section-content {
 		width: 100%;
+		padding: 0 50px;
 	}
 
 	.register-section-content .form-note {
 		flex-wrap: wrap;
 	}
 
-	
+
 
 	.radio-btns-div {
 		gap: 15px 30px;
@@ -2905,11 +3008,12 @@ html[dir="ltr"] .search-icon {
 		grid-template-columns: repeat(1, 1fr);
 	}
 
-	
+
 
 	.table-record td {
 		max-width: 100%;
 		white-space: nowrap;
+		text-align: right;
 	}
 
 	.dashboard-main-title {
@@ -2922,7 +3026,7 @@ html[dir="ltr"] .search-icon {
 	}
 
 
-	
+
 
 
 	.not-img {
@@ -2933,16 +3037,16 @@ html[dir="ltr"] .search-icon {
 		margin-top: 0;
 	}
 
-	
+
 
 
 	.dashboard-form .input-block {
 		margin-bottom: 15px;
 	}
 
-	
 
-	
+
+
 
 	.checkbox-div {
 		margin-bottom: 15px;
@@ -3052,7 +3156,7 @@ html[dir="ltr"] .search-icon {
 
 	}
 
-	
+
 	/*                    menu in phone size                      */
 }
 
@@ -3193,9 +3297,9 @@ html[dir="ltr"] .search-icon {
 		order: 0;
 	}
 
-	
 
-	
+
+
 
 	.form-record {
 		flex-wrap: nowrap;

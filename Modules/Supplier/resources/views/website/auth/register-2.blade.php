@@ -7,7 +7,7 @@
                 <div class="nav-header">
                     <div class="img-logo">
                         <a href="#">
-                            <img src="images/fav.png" class="img-responsive" />
+                            <img src="{{ asset('supplier/images/fav.png') }}" class="img-responsive" />
                         </a>
                     </div>
                     <span class="login-note"> لديك حساب <a href="{{ route('supplier.auth.login') }}" class="login-link"> سجل دخول </a></span>

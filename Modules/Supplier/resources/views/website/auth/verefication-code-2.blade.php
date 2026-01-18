@@ -6,7 +6,7 @@
         <div class="container">
           <div class="nav-header">
             <div class="back-bar">
-              <a href="{{ route('supplier.auth.register.step2') }}" class="back-link-2">
+              <a href="{{ route('supplier.auth.forget') }}" class="back-link-2">
                 <i class="las la-arrow-right"></i>
               </a>
               <div class="img-logo">
