@@ -35,14 +35,14 @@
                   <label class="upload__btn">
                     <p class="upload-images">إضافة ملف</p>
                     <span class="file-name"></span>
-                    <input type="file" name="logo" class="upload__inputfile" accept="image/*">
+                    <input type="file" name="logo" class="upload__inputfile" accept="image/*" data-rules="required">
                   </label>
                 </div>
               </div>
               <div class="form-block">
                 <label class="form-label"> رقم السجل التجاري </label>
                 <div class="form-input-div">
-                  <input type="text" name="commercial_registration_number" class="form-input-1" placeholder="  " data-rules="saudiCR">
+                  <input type="text" name="commercial_registration_number" class="form-input-1" placeholder="  " data-rules="required|saudiCR">
                 </div>
               </div>
             </div>
@@ -53,14 +53,14 @@
                   <label class="upload__btn">
                     <p class="upload-images">إضافة ملف</p>
                     <span class="file-name"></span>
-                    <input type="file" name="commercial_document" class="upload__inputfile" accept="image/*">
+                    <input type="file" name="commercial_document" class="upload__inputfile" accept="image/*" data-rules="required">
                   </label>
                 </div>
               </div>
               <div class="form-block">
                 <label class="form-label"> تاريخ إصدار السجل التجاري </label>
                 <div class="form-input-div date-div">
-                  <input type="date" name="commercial_issue_date" class="form-input-1 date-input" placeholder="  ">
+                  <input type="date" name="commercial_issue_date" class="form-input-1 date-input" placeholder="  " data-rules="required">
                 </div>
               </div>
             </div>
@@ -68,13 +68,13 @@
               <div class="form-block">
                 <label class="form-label"> تاريخ إنتهاء السجل التجاري </label>
                 <div class="form-input-div date-div">
-                  <input type="date" name="commercial_expiry_date" class="form-input-1 date-input" placeholder="  " data-rules="afterField:commercial_issue_date">
+                  <input type="date" name="commercial_expiry_date" class="form-input-1 date-input" placeholder="  " data-rules="required|afterField:commercial_issue_date">
                 </div>
               </div>
               <div class="form-block">
                 <label class="form-label"> الرقم الضريبي </label>
                 <div class="form-input-div">
-                  <input type="text" name="tax_number" class="form-input-1" placeholder="" data-rules="saudiVAT">
+                  <input type="text" name="tax_number" class="form-input-1" placeholder="" data-rules="required|saudiVAT">
                 </div>
               </div>
             </div>
@@ -85,7 +85,7 @@
                   <label class="upload__btn">
                     <p class="upload-images">إضافة ملف</p>
                     <span class="file-name"></span>
-                    <input type="file" name="tax_certificate_image" class="upload__inputfile" accept="image/*">
+                    <input type="file" name="tax_certificate_image" class="upload__inputfile" accept="image/*" data-rules="required">
                   </label>
                 </div>
               </div>
@@ -95,7 +95,7 @@
                   <label class="upload__btn">
                     <p class="upload-images">إضافة ملف</p>
                     <span class="file-name"></span>
-                    <input type="file" name="phone_ownership_image" class="upload__inputfile" accept="image/*">
+                    <input type="file" name="phone_ownership_image" class="upload__inputfile" accept="image/*" data-rules="required">
                   </label>
                 </div>
               </div>
@@ -107,14 +107,14 @@
                   <label class="upload__btn">
                     <p class="upload-images">إضافة ملف</p>
                     <span class="file-name"></span>
-                    <input type="file" name="municipality_license_image" class="upload__inputfile" accept="image/*">
+                    <input type="file" name="municipality_license_image" class="upload__inputfile" accept="image/*" data-rules="required">
                   </label>
                 </div>
               </div>
               <div class="form-block">
                 <label class="form-label"> رقم رخصة البلدية </label>
                 <div class="form-input-div">
-                  <input type="text" name="municipality_license_number" class="form-input-1" placeholder="  " data-rules="baladiyaLicense">
+                  <input type="text" name="municipality_license_number" class="form-input-1" placeholder="  " data-rules="required|baladiyaLicense">
                 </div>
               </div>
             </div>
@@ -122,13 +122,13 @@
               <div class="form-block">
                 <label class="form-label"> تاريخ إصدار رخصة البلدية </label>
                 <div class="form-input-div date-div">
-                  <input type="date" name="municipality_issue_date" class="form-input-1 date-input" placeholder="  ">
+                  <input type="date" name="municipality_issue_date" class="form-input-1 date-input" placeholder="  " data-rules="required">
                 </div>
               </div>
               <div class="form-block">
                 <label class="form-label"> تاريخ إنتهاء رخصة البلدية </label>
                 <div class="form-input-div date-div">
-                  <input type="date" name="municipality_expiry_date" class="form-input-1 date-input" placeholder="  " data-rules="afterField:municipality_issue_date">
+                  <input type="date" name="municipality_expiry_date" class="form-input-1 date-input" placeholder="  " data-rules="required|afterField:municipality_issue_date">
                 </div>
               </div>
             </div>
@@ -157,11 +157,11 @@
             </div>
             <div class="form-row">
               <label class="form-label"> الموقع على الخريطة </label>
-              <div class="form-input-div map-input-div">
+              <div class="form-input-div map-input-div" style="cursor: pointer;" onclick="$('#mapModal').modal('show');">
                 <button type="button" class="map-icon" data-toggle="modal" data-target="#mapModal" style="position:absolute; inset-inline-start:20px; top:50%; transform:translateY(-50%);">
                   <i class="las la-map"></i>
                 </button>
-                <input type="text" name="map_location" id="map_location" class="form-input-1" placeholder="اختر الموقع من الخريطة" data-rules="required">
+                <input type="text" name="map_location" id="map_location" class="form-input-1" placeholder="اختر الموقع من الخريطة" data-rules="required" readonly style="cursor: pointer;">
               </div>
             </div>
             <label class="form-label"> بيانات الحساب البنكي </label>

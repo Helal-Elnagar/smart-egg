@@ -28,21 +28,21 @@
             <div class="radio-btns-div">
               <div class="radio-block">
                 <label>
-                  <input type="radio" class="radio-input" name="account_type" value="farm">
+                  <input type="radio" class="radio-input" name="account_type" value="farm" {{ old('account_type') == 'farm' ? 'checked' : '' }}>
                   <span class="checkmark-2"></span>
                 </label>
                 <span class="radio-label"> مزرعة </span>
               </div>
               <div class="radio-block">
                 <label>
-                  <input type="radio" class="radio-input" name="account_type" value="factory">
+                  <input type="radio" class="radio-input" name="account_type" value="factory" {{ old('account_type') == 'factory' ? 'checked' : '' }}>
                   <span class="checkmark-2"></span>
                 </label>
                 <span class="radio-label"> مصنع </span>
               </div>
               <div class="radio-block">
                 <label>
-                  <input type="radio" class="radio-input" name="account_type" value="supplier">
+                  <input type="radio" class="radio-input" name="account_type" value="supplier" {{ old('account_type') == 'supplier' ? 'checked' : '' }}>
                   <span class="checkmark-2"></span>
                 </label>
                 <span class="radio-label"> جهة توريد </span>
@@ -52,21 +52,21 @@
             <div class="radio-btns-div">
               <div class="radio-block">
                 <label>
-                  <input type="checkbox" class="radio-input" name="product_types[]" value="poultry_meat">
+                  <input type="checkbox" class="radio-input" name="product_types[]" value="poultry_meat" {{ is_array(old('product_types')) && in_array('poultry_meat', old('product_types')) ? 'checked' : '' }}>
                   <span class="checkmark-2"></span>
                 </label>
                 <span class="radio-label"> لحوم دواجن </span>
               </div>
               <div class="radio-block">
                 <label>
-                  <input type="checkbox" class="radio-input" name="product_types[]" value="eggs">
+                  <input type="checkbox" class="radio-input" name="product_types[]" value="eggs" {{ is_array(old('product_types')) && in_array('eggs', old('product_types')) ? 'checked' : '' }}>
                   <span class="checkmark-2"></span>
                 </label>
                 <span class="radio-label"> بيض </span>
               </div>
               <div class="radio-block">
                 <label>
-                  <input type="checkbox" class="radio-input" name="product_types[]" value="organic">
+                  <input type="checkbox" class="radio-input" name="product_types[]" value="organic" {{ is_array(old('product_types')) && in_array('organic', old('product_types')) ? 'checked' : '' }}>
                   <span class="checkmark-2"></span>
                 </label>
                 <span class="radio-label"> منتجات عضوية </span>
@@ -75,12 +75,12 @@
             <div class="form-grid">
               <div class="form-block">
                 <label class="form-label"> اسم المنشأة </label>
-                <input type="text" name="name" class="form-input-1" placeholder="  " data-rules="required|alphanumeric">
+                <input type="text" name="name" class="form-input-1" placeholder="  " data-rules="required|alphanumeric" value="{{ old('name') }}">
               </div>
               <div class="form-block">
                 <label class="form-label"> رقم الجوال </label>
                 <div class="form-input-div">
-                  <input type="text" name="phone" class="form-input-1" placeholder="  5xxxxxxxxx" data-rules="required|saudiMobile">
+                  <input type="text" name="phone" class="form-input-1" placeholder="  5xxxxxxxxx" data-rules="required|saudiMobile" value="{{ old('phone') }}">
                   <span class="country-code"> 966+ <img src="images/ksa.png" alt="ksa flag">
                   </span>
                 </div>
@@ -89,16 +89,16 @@
             <div class="form-grid">
               <div class="form-block">
                 <label class="form-label"> البريد الإلكتروني </label>
-                <input type="email" name="email" class="form-input-1" placeholder="  " data-rules="required|email">
+                <input type="email" name="email" class="form-input-1" placeholder="  " data-rules="required|email" value="{{ old('email') }}">
               </div>
               <div class="form-block">
                 <label class="form-label"> كلمة المرور </label>
                 <div class="form-input-div">
-                  <input type="password" name="password" class="form-input-1" id="pass" placeholder="" data-rules="required|minLength:8|passwordStrong">
-                  <a onclick="togglePassword()">
-                    <i class="las la-eye-slash  password-icon" id="eye-slash"></i>
-                    <i class=" las la-eye password-icon" id="eye"></i>
-                  </a>
+                  <input type="password" name="password" class="form-input-1" id="pass" placeholder="" data-rules="required|minLength:6|passwordStrong">
+                  <span class="password-toggle" onclick="togglePassword()" style="cursor: pointer;">
+                    <i class="las la-eye-slash password-icon" id="eye-slash"></i>
+                    <i class="las la-eye password-icon" id="eye" style="display: none;"></i>
+                  </span>
                 </div>
               </div>
             </div>
@@ -107,10 +107,10 @@
                 <label class="form-label"> تأكيد كلمة المرور </label>
                 <div class="form-input-div">
                   <input type="password" name="password_confirmation" class="form-input-1" id="pass-2" placeholder="   " data-rules="required|match:password">
-                  <a onclick="togglePassword2()">
-                    <i class="las la-eye-slash  password-icon" id="eye-slash-2"></i>
-                    <i class=" las la-eye password-icon" id="eye-2"></i>
-                  </a>
+                  <span class="password-toggle" onclick="togglePassword2()" style="cursor: pointer;">
+                    <i class="las la-eye-slash password-icon" id="eye-slash-2"></i>
+                    <i class="las la-eye password-icon" id="eye-2" style="display: none;"></i>
+                  </span>
                 </div>
               </div>
             </div>

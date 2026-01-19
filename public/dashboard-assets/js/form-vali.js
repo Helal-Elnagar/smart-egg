@@ -32,8 +32,7 @@ class TaraFormValidator {
       numeric: (value) => /^\d+$/.test(value),
       alphanumeric: (value) => /^[a-zA-Z0-9\u0600-\u06FF\s]+$/.test(value),
       password: (value) => value.length >= 6,
-      passwordStrong: (value) =>
-        /^(?=.*[A-Za-z])(?=.*\d)/.test(value) && value.length >= 8,
+      passwordStrong: (value) => value.length >= 6,
       url: (value) => {
         try {
           new URL(value);
@@ -70,7 +69,7 @@ class TaraFormValidator {
       },
       inList: (value, list, inputEl) => {
         if (!list) return true;
-        const allowed = (''+list).split(',').map(v => v.trim());
+        const allowed = ('' + list).split(',').map(v => v.trim());
         if (inputEl && inputEl.tagName === 'SELECT' && inputEl.multiple) {
           const selected = Array.from(inputEl.selectedOptions).map(o => o.value);
           if (!selected.length) return true;
@@ -94,7 +93,7 @@ class TaraFormValidator {
       alphanumeric: "يجب أن يحتوي على أحرف وأرقام فقط",
       password: "كلمة المرور يجب أن تكون 6 أحرف على الأقل",
       passwordStrong:
-        "كلمة المرور يجب أن تحتوي على حرف ورقم على الأقل وتكون 8 أحرف على الأقل",
+        "كلمه المرور يجب ان تكون 6 أرقام أو حروف علي الأقل",
       url: "الرابط غير صالح",
       equalTo: "القيمتان غير متطابقتان",
       regex: "التنسيق غير صحيح",
@@ -162,7 +161,7 @@ class TaraFormValidator {
     this.updateSubmitButton(form);
   }
 
-  
+
 
   validateField(input) {
     // Support both data-rules and data-validation attributes
@@ -395,35 +394,44 @@ class TaraFormValidator {
         );
       }
     } else {
-      // Regular input in custom website forms
-      const formInputDiv = input.closest('.form-input-div');
-      if (formInputDiv && formInputDiv.parentNode) {
-        // Do NOT change input wrapper; insert message after the input container
-        // This prevents container height changes that misalign absolute icons
+      // Check if this is a file upload input inside .upload__btn-box
+      const uploadBtnBox = input.closest('.upload__btn-box');
+      if (uploadBtnBox && uploadBtnBox.parentNode) {
+        // Insert error message after the upload__btn-box container
         if (!errorMessage.parentNode) {
-          formInputDiv.parentNode.insertBefore(errorMessage, formInputDiv.nextSibling);
+          uploadBtnBox.parentNode.insertBefore(errorMessage, uploadBtnBox.nextSibling);
         }
       } else {
-        // Fallback to previous behavior if no form-input-div
-        const existingWrapper = input.parentNode.classList?.contains('validation-wrapper')
-          ? input.parentNode
-          : null;
-
-        if (existingWrapper) {
+        // Regular input in custom website forms
+        const formInputDiv = input.closest('.form-input-div');
+        if (formInputDiv && formInputDiv.parentNode) {
+          // Do NOT change input wrapper; insert message after the input container
+          // This prevents container height changes that misalign absolute icons
           if (!errorMessage.parentNode) {
-            existingWrapper.parentNode.insertBefore(errorMessage, existingWrapper.nextSibling);
+            formInputDiv.parentNode.insertBefore(errorMessage, formInputDiv.nextSibling);
           }
         } else {
-          if (!hadFocus) {
-            const wrapper = document.createElement("div");
-            wrapper.className = "validation-wrapper";
-            wrapper.style.cssText = "position: relative; width: 100%;";
+          // Fallback to previous behavior if no form-input-div
+          const existingWrapper = input.parentNode.classList?.contains('validation-wrapper')
+            ? input.parentNode
+            : null;
 
-            input.parentNode.insertBefore(wrapper, input);
-            wrapper.appendChild(input);
-            wrapper.parentNode.insertBefore(errorMessage, wrapper.nextSibling);
+          if (existingWrapper) {
+            if (!errorMessage.parentNode) {
+              existingWrapper.parentNode.insertBefore(errorMessage, existingWrapper.nextSibling);
+            }
           } else {
-            input.parentNode.insertBefore(errorMessage, input.nextSibling);
+            if (!hadFocus) {
+              const wrapper = document.createElement("div");
+              wrapper.className = "validation-wrapper";
+              wrapper.style.cssText = "position: relative; width: 100%;";
+
+              input.parentNode.insertBefore(wrapper, input);
+              wrapper.appendChild(input);
+              wrapper.parentNode.insertBefore(errorMessage, wrapper.nextSibling);
+            } else {
+              input.parentNode.insertBefore(errorMessage, input.nextSibling);
+            }
           }
         }
       }
@@ -483,27 +491,54 @@ class TaraFormValidator {
     const hadFocus = document.activeElement === input;
     const cursorPosition = hadFocus ? input.selectionStart : null;
 
-    const errorIcon = col ? col.querySelector(".validation-error-icon") : null;
-    let errorMessage = col ? col.querySelector(".validation-error-message") : null;
-    const wrapper = col ? col.querySelector(".validation-wrapper") : null;
+    // Check if input is inside a validation-wrapper
+    const existingWrapper = input.parentNode && input.parentNode.classList && input.parentNode.classList.contains('validation-wrapper')
+      ? input.parentNode
+      : null;
 
-    // If message was inserted after .form-input-div
-    if (!errorMessage) {
-      const formInputDiv = input.closest('.form-input-div');
-      if (formInputDiv && formInputDiv.parentNode) {
-        const sibling = formInputDiv.nextElementSibling;
-        if (sibling && sibling.classList.contains('validation-error-message')) {
-          errorMessage = sibling;
-        }
+    // Aggressively find and remove ALL error messages in the vicinity
+    // 1. Check inside col if it exists
+    if (col) {
+      col.querySelectorAll('.validation-error-message, .validation-error-icon').forEach(el => el.remove());
+    }
+
+    // 2. Check inside .form-input-div if it exists
+    const formInputDiv = input.closest('.form-input-div');
+    if (formInputDiv && formInputDiv.parentNode) {
+      formInputDiv.parentNode.querySelectorAll('.validation-error-message').forEach(el => el.remove());
+    }
+
+    // 3. Check siblings of the input itself
+    let sibling = input.nextElementSibling;
+    while (sibling && sibling.classList.contains('validation-error-message')) {
+      const next = sibling.nextElementSibling;
+      sibling.remove();
+      sibling = next;
+    }
+
+    // 4. Check siblings of the validation-wrapper if input is wrapped
+    if (existingWrapper) {
+      let wrapperSibling = existingWrapper.nextElementSibling;
+      while (wrapperSibling && wrapperSibling.classList.contains('validation-error-message')) {
+        const next = wrapperSibling.nextElementSibling;
+        wrapperSibling.remove();
+        wrapperSibling = next;
+      }
+      // Also check parent of wrapper for any stray error messages
+      if (existingWrapper.parentNode) {
+        existingWrapper.parentNode.querySelectorAll('.validation-error-message').forEach(el => el.remove());
       }
     }
 
-    if (errorIcon) errorIcon.remove();
-    if (errorMessage) errorMessage.remove();
+    // 5. Clean up parent's siblings too (for .form-block scenarios)
+    if (input.parentNode && input.parentNode.parentNode) {
+      input.parentNode.parentNode.querySelectorAll('.validation-error-message').forEach(el => el.remove());
+    }
 
-    if (wrapper && wrapper.parentNode) {
-      wrapper.parentNode.insertBefore(input, wrapper);
-      wrapper.remove();
+    // Unwrap input from validation-wrapper if present
+    if (existingWrapper && existingWrapper.parentNode) {
+      existingWrapper.parentNode.insertBefore(input, existingWrapper);
+      existingWrapper.remove();
     }
 
     if (containerFor) { containerFor.textContent = ''; containerFor.classList.remove('d-block'); }

@@ -9,22 +9,22 @@ class RegisterStepTwoRequest extends BasicAdminRequest
     public function rules(): array
     {
         return [
-            'logo' => ['nullable', 'image', 'max:4096'],
+            'logo' => ['required', 'image', 'max:4096'],
 
-            'commercial_registration_number' => ['nullable', 'string', 'regex:/^[0-9]{10}$/'],
-            'commercial_issue_date' => ['nullable', 'date'],
-            'commercial_expiry_date' => ['nullable', 'date', 'after:commercial_issue_date'],
-            'commercial_document' => ['nullable', 'image', 'max:8192'],
+            'commercial_registration_number' => ['required', 'string', 'regex:/^[0-9]{10}$/'],
+            'commercial_issue_date' => ['required', 'date'],
+            'commercial_expiry_date' => ['required', 'date', 'after:commercial_issue_date'],
+            'commercial_document' => ['required', 'image', 'max:8192'],
 
-            'tax_number' => ['nullable', 'string', 'regex:/^[3][0-9]{14}$/'],
-            'tax_certificate_image' => ['nullable', 'image', 'max:8192'],
+            'tax_number' => ['required', 'string', 'regex:/^[3][0-9]{14}$/'],
+            'tax_certificate_image' => ['required', 'image', 'max:8192'],
 
-            'municipality_license_number' => ['nullable', 'string', 'regex:/^[0-9]{8,12}$/'],
-            'municipality_issue_date' => ['nullable', 'date'],
-            'municipality_expiry_date' => ['nullable', 'date', 'after:municipality_issue_date'],
-            'municipality_license_image' => ['nullable', 'image', 'max:8192'],
+            'municipality_license_number' => ['required', 'string', 'regex:/^[0-9]{8,12}$/'],
+            'municipality_issue_date' => ['required', 'date'],
+            'municipality_expiry_date' => ['required', 'date', 'after:municipality_issue_date'],
+            'municipality_license_image' => ['required', 'image', 'max:8192'],
 
-            'phone_ownership_image' => ['nullable', 'image', 'max:8192'],
+            'phone_ownership_image' => ['required', 'image', 'max:8192'],
 
             'region_id' => ['required', 'integer', 'exists:regions,id'],
             'city_id' => ['required', 'integer', 'exists:cities,id'],

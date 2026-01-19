@@ -19,21 +19,21 @@
           <h2 class="form-title-2"> إعادة تعيين كلمة المرور </h2>
           <form data-validate action="{{ route('supplier.auth.new_password.submit') }}" method="post">
             @csrf
-            <div class="form-input-div">
-              <input type="password" name="password" class="form-input-1" id="pass" placeholder="   كلمة المرور الجديدة" data-rules="required|minLength:8|passwordStrong">
+            <div class="form-input-div" style="margin-bottom: 20px;">
+              <input type="password" name="password" class="form-input-1" id="pass" placeholder="   كلمة المرور الجديدة" data-rules="required|minLength:6|passwordStrong">
               <i class="las la-lock form-icon"></i>
-              <a href="javascript:void(0)">
-                <i class="las la-eye-slash  password-icon" id="eye-slash"></i>
-                <i class=" las la-eye password-icon" id="eye"></i>
-              </a>
+              <span class="password-toggle" onclick="togglePassword()" style="cursor: pointer;">
+                <i class="las la-eye-slash password-icon" id="eye-slash"></i>
+                <i class="las la-eye password-icon" id="eye" style="display: none;"></i>
+              </span>
             </div>
-            <div class="form-input-div">
+            <div class="form-input-div" style="margin-bottom: 20px;">
               <input type="password" name="password_confirmation" class="form-input-1" id="pass2" placeholder="  تأكيد كلمة المرور الجديدة" data-rules="required|match:password">
               <i class="las la-lock form-icon"></i>
-              <a href="javascript:void(0)">
-                <i class="las la-eye-slash  password-icon" id="eye-slash2"></i>
-                <i class=" las la-eye password-icon" id="eye2"></i>
-              </a>
+              <span class="password-toggle" onclick="togglePassword2()" style="cursor: pointer;">
+                <i class="las la-eye-slash password-icon" id="eye-slash2"></i>
+                <i class="las la-eye password-icon" id="eye2" style="display: none;"></i>
+              </span>
             </div>
             <button class="submit-btn " type="submit"> إعادة تعيين </button>
           </form>

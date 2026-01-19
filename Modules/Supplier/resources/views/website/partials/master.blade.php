@@ -76,29 +76,6 @@
           if (eye) { eye.style.display = 'none'; }
         }
       }
-
-      document.addEventListener('click', function (e) {
-        var t = e.target;
-        if (t && t.classList && t.classList.contains('password-icon')) {
-          var wrapper = t.closest('.form-input-div');
-          var input = wrapper ? (wrapper.querySelector('input[type="password"]') || wrapper.querySelector('input[type="text"]')) : null;
-          if (!input) { return; }
-          input.type = input.type === 'password' ? 'text' : 'password';
-          var icons = wrapper.querySelectorAll('.password-icon');
-          icons.forEach(function (icon) {
-            var isEye = icon.classList.contains('la-eye');
-            var isSlash = icon.classList.contains('la-eye-slash');
-            if (input.type === 'password') {
-              if (isEye) { icon.style.display = 'none'; }
-              if (isSlash) { icon.style.display = 'block'; }
-            } else {
-              if (isEye) { icon.style.display = 'block'; }
-              if (isSlash) { icon.style.display = 'none'; }
-            }
-          });
-          e.preventDefault();
-        }
-      });
     </script>
     <script src="{{ asset('supplier/js/jquery-2.1.1.js') }}"></script>
     <script src="{{ asset('supplier/js/bootstrap.min.js') }}"></script>

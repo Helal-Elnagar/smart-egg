@@ -22,7 +22,7 @@
               </span>
             </div>
             <div class="form-input-div">
-              <input type="password" name="password" class="form-input-1" id="pass" placeholder="   كلمة المرور " data-rules="required|minLength:8">
+              <input type="password" name="password" class="form-input-1" id="pass" placeholder="   كلمة المرور " data-rules="required|minLength:6">
               <i class="las la-lock form-icon"></i>
               <a onclick="togglePassword2()">
                 <i class="las la-eye-slash  password-icon" id="eye-slash"></i>

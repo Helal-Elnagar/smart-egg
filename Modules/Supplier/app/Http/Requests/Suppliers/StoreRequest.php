@@ -22,7 +22,7 @@ class StoreRequest extends BasicAdminRequest
                 'unique:suppliers,phone',
             ],
 
-            'password' => ['required', 'string', 'min:8'],
+            'password' => ['required', 'string', 'min:6'],
 
             'account_type' => ['required', 'string', 'in:farm,factory,supplier'],
 
@@ -121,7 +121,7 @@ class StoreRequest extends BasicAdminRequest
             'iban.regex' => 'رقم الآيبان يجب أن يبدأ بـ SA ويكون مكوناً من 24 حرفاً',
             'commercial_expiry_date.after' => 'تاريخ انتهاء السجل التجاري يجب أن يكون بعد تاريخ الإصدار',
             'municipality_expiry_date.after' => 'تاريخ انتهاء البلدية يجب أن يكون بعد تاريخ الإصدار',
-            'password.min' => 'يجب ألا تقل كلمة المرور عن 8 أحرف',
+            'password.min' => 'كلمه المرور يجب ان تكون 6 أرقام أو حروف علي الأقل',
         ];
     }
 

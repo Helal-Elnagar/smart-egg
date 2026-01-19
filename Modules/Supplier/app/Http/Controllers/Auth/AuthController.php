@@ -37,7 +37,9 @@ class AuthController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'phone' => ['required', 'string', 'regex:/^0?5[0-9]{8}$/'],
-            'password' => ['required', 'string', 'min:8'],
+            'password' => ['required', 'string', 'min:6'],
+        ], [
+            'password.min' => 'كلمه المرور يجب ان تكون 6 أرقام أو حروف علي الأقل',
         ]);
 
         if ($validator->fails()) {
@@ -150,7 +152,9 @@ class AuthController extends Controller
     public function submitNewPassword(Request $request): RedirectResponse
     {
         $validator = Validator::make($request->all(), [
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ], [
+            'password.min' => 'كلمه المرور يجب ان تكون 6 أرقام أو حروف علي الأقل',
         ]);
 
         if ($validator->fails()) {

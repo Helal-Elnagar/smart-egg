@@ -22,7 +22,7 @@ class RegisterStepOneRequest extends BasicAdminRequest
                 'unique:suppliers,phone',
             ],
 
-            'password' => ['required', 'string', 'min:8'],
+            'password' => ['required', 'string', 'min:6'],
 
             'account_type' => ['required', 'string', 'in:farm,factory,supplier'],
 
@@ -38,7 +38,7 @@ class RegisterStepOneRequest extends BasicAdminRequest
             'email.unique' => 'البريد الإلكتروني مستخدم بالفعل',
             'phone.regex' => 'رقم الجوال يجب أن يبدأ بـ 5 ويمكن أن يحتوي على 0 في البداية',
             'phone.unique' => 'رقم الجوال مستخدم بالفعل',
-            'password.min' => 'يجب ألا تقل كلمة المرور عن 8 أحرف',
+            'password.min' => 'كلمه المرور يجب ان تكون 6 أرقام أو حروف علي الأقل',
         ];
     }
 
