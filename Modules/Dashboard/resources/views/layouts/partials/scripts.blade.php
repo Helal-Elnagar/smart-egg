@@ -183,8 +183,10 @@
             const initialCode = input.getAttribute('data-country-code') || '966';
             const iti = window.intlTelInput(input, {
                 initialCountry: 'sa',
-                preferredCountries: ['sa','eg','ae','kw','qa','bh'],
-                nationalMode: false,
+                onlyCountries: ['sa'],
+                allowDropdown: false,
+                separateDialCode: true,
+                nationalMode: true,
                 utilsScript: 'https://cdn.jsdelivr.net/npm/intl-tel-input@18.1.1/build/js/utils.js'
             });
             const hidden = input.parentElement.querySelector('input[name="country_code"]') || document.getElementById('country_code_hidden');

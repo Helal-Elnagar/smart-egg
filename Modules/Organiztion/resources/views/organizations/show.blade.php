@@ -73,7 +73,7 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label text-muted">{{ __('Mobile Number') }}</label>
-                        <div class="fw-semibold">{{ $organization->mobile_number }}</div>
+                        <input type="tel" class="form-control tel-input" value="{{ $organization->mobile_number }}" disabled>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label text-muted">{{ __('Account Type') }}</label>

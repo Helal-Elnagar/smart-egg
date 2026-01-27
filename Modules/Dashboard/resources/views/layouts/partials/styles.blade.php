@@ -262,8 +262,28 @@
     /* Align intl-tel-input with form controls */
     .iti { width: 100%; }
     .iti--allow-dropdown input, .iti--separate-dial-code input { width: 100%; }
-    .iti__selected-flag { border-radius: 8px 0 0 8px; }
-    [dir="rtl"] .iti__selected-flag { border-radius: 0 8px 8px 0; }
+    
+    /* Force Left-to-Right layout for phone inputs globally */
+    .iti__flag-container,
+    [dir="rtl"] .iti__flag-container {
+        left: 0 !important;
+        right: auto !important;
+    }
+
+    .iti__selected-flag,
+    [dir="rtl"] .iti__selected-flag {
+        border-radius: 8px 0 0 8px !important;
+    }
+
+    input[type="tel"],
+    .iti--allow-dropdown input[type="tel"],
+    .iti--separate-dial-code input[type="tel"],
+    [dir="rtl"] input[type="tel"] {
+        direction: ltr !important;
+        text-align: right !important;
+        padding-left: 90px !important;
+        padding-right: 12px !important;
+    }
 
     .form-control:focus, .form-select:focus {
         border-color: var(--bs-primary);

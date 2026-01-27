@@ -41,15 +41,12 @@ class ProductPricingController extends Controller
         // 2. Get Available Variants (Catalog) that Supplier hasn't added yet
         $usedVariantIds = $variants->pluck('variant_id');
 
-        // Filter: Only allow variants that Admin has already priced (supplier_id is NULL)
-        $adminPricedVariantIds = ProductVariant::where('product_id', $product->id)
+        // Fetch Admin defined variants that are not yet used by this supplier
+        // We get ProductVariant models directly to access defined units/weights
+        $availableVariants = ProductVariant::where('product_id', $product->id)
             ->whereNull('supplier_id')
-            ->pluck('variant_id');
-
-        $availableVariants = \Modules\Product\Models\Variant::where('type', $product->product_type)
-            ->where('is_active', true)
-            ->whereNotIn('id', $usedVariantIds)
-            ->whereIn('id', $adminPricedVariantIds)
+            ->whereNotIn('variant_id', $usedVariantIds)
+            ->with('variant')
             ->get();
 
         return view('supplier::website.products.partials.variants-list', compact('product', 'variants', 'availableVariants'));
@@ -66,16 +63,6 @@ class ProductPricingController extends Controller
             'price' => 'required|numeric|min:0',
         ];
 
-        if ($product->product_type === 'egg') {
-            $rules['units_per_package'] = 'required|integer|min:1'; // Trays per carton
-            $rules['items_per_unit'] = 'required|integer|min:1'; // Eggs per tray
-        } elseif ($product->product_type === 'meat') {
-            $rules['weight'] = 'required|numeric|min:0'; // Carton Weight
-            $rules['units_per_package'] = 'required|integer|min:1'; // Trays/Bags count
-        } elseif ($product->product_type === 'organics') {
-            $rules['weight'] = 'required|numeric|min:0'; // Bag Weight
-        }
-
         $validated = $request->validate($rules);
         $supplier = auth('supplier')->user();
 
@@ -87,6 +74,12 @@ class ProductPricingController extends Controller
             return response()->json(['errors' => ['variant_id' => [__('You have already added this variant.')]]], 422);
         }
 
+        // Fetch original admin variant to copy definition
+        $adminVariant = ProductVariant::where('product_id', $product->id)
+            ->whereNull('supplier_id')
+            ->where('variant_id', $validated['variant_id'])
+            ->firstOrFail();
+
         // Prepare data
         $data = [
             'product_id' => $product->id,
@@ -96,9 +89,9 @@ class ProductPricingController extends Controller
             'total_price' => $validated['price'], // Logic might need adjustment
             'is_active' => true,
             'is_available' => true,
-            'weight' => $validated['weight'] ?? null,
-            'units_per_package' => $validated['units_per_package'] ?? null,
-            'items_per_unit' => $validated['items_per_unit'] ?? null,
+            'weight' => $adminVariant->weight,
+            'units_per_package' => $adminVariant->units_per_package,
+            'items_per_unit' => $adminVariant->items_per_unit,
         ];
 
         $supplierVariant = ProductVariant::create($data);
@@ -160,24 +153,11 @@ class ProductPricingController extends Controller
             'price' => 'required|numeric|min:0',
         ];
 
-        if ($product->product_type === 'egg') {
-            $rules['units_per_package'] = 'required|integer|min:1';
-            $rules['items_per_unit'] = 'required|integer|min:1';
-        } elseif ($product->product_type === 'meat') {
-            $rules['weight'] = 'required|numeric|min:0';
-            $rules['units_per_package'] = 'required|integer|min:1';
-        } elseif ($product->product_type === 'organics') {
-            $rules['weight'] = 'required|numeric|min:0';
-        }
-
         $validated = $request->validate($rules);
 
         $variant->update([
             'price' => $validated['price'],
             'total_price' => $validated['price'],
-            'weight' => $validated['weight'] ?? null,
-            'units_per_package' => $validated['units_per_package'] ?? null,
-            'items_per_unit' => $validated['items_per_unit'] ?? null,
         ]);
 
         activity()

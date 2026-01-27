@@ -31,7 +31,7 @@
 
                 <div class="col-md-6">
                     <label class="form-label">{{ __('Mobile Number') }}</label>
-                    <input type="text" name="mobile_number" class="form-control @error('mobile_number') is-invalid @enderror" value="{{ old('mobile_number') }}" placeholder="05xxxxxxxx" required data-rules="required|pattern:^0?5[0-9]{8}$|maxLength:30">
+                    <input type="tel" name="mobile_number" class="form-control tel-input @error('mobile_number') is-invalid @enderror" value="{{ old('mobile_number') }}" required>
                     <div class="invalid-feedback">@error('mobile_number'){{ $message }}@enderror</div>
                 </div>
                 <div class="col-md-6">

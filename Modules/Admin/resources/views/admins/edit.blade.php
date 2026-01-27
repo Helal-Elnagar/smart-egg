@@ -48,7 +48,7 @@
                         type="tel"
                         id="phone"
                         name="phone"
-                        class="form-control"
+                        class="form-control tel-input"
                         value="{{ old('phone', $admin->phone) }}"
                         placeholder="05XXXXXXXX"
                         required
@@ -121,42 +121,4 @@
 </div>
 @endsection
 
-@push('styles')
-<link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css"
-/>
-<style>
-    .iti {
-        width: 100%;
-        position: relative;
-    }
 
-    .iti__flag-container {
-        left: 0;
-        right: auto;
-    }
-
-    .iti input {
-        padding-left: 80px;
-        text-align: right;
-        direction: ltr;
-    }
-</style>
-@endpush
-
-@push('scripts')
-<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js"></script>
-
-<script>
-    const phoneInput = document.querySelector("#phone");
-
-    window.intlTelInput(phoneInput, {
-        initialCountry: "sa",      
-        onlyCountries: ["sa"],     
-        allowDropdown: false,      
-        separateDialCode: true,    
-        nationalMode: true
-    });
-</script>
-@endpush

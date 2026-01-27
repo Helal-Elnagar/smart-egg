@@ -15,7 +15,7 @@ class VariantSeeder extends Seeder
         $data = [
             'egg' => ['XS', 'S', 'M', 'L1', 'L2', 'XL', 'XXL'],
             'meat' => ['Fresh', 'Frozen', 'Marinated'],
-            'organics' => ['Feed Bag'],
+            'organics' => ['S', 'M', 'L'],
         ];
 
         foreach ($data as $type => $names) {
@@ -25,6 +25,10 @@ class VariantSeeder extends Seeder
                     ['is_active' => true]
                 );
             }
+
+            // Variant::where('type', $type)
+            //     ->whereNotIn('name', $names)
+            //     ->delete();
         }
     }
 }

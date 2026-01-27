@@ -30,7 +30,7 @@
         </div>
         <div class="col-md-4">
             <label class="form-label">{{ __('Phone') }}</label>
-            <input type="text" name="phone" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone', $supplier->phone) }}" required>
+            <input type="tel" name="phone" class="form-control tel-input @error('phone') is-invalid @enderror" value="{{ old('phone', $supplier->phone) }}" required>
             <div class="invalid-feedback">@error('phone'){{ $message }}@enderror</div>
         </div>
 

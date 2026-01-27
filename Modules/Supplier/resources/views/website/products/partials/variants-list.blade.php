@@ -13,7 +13,11 @@
                     <select name="variant_id" class="form-select form-select-sm variant-select2" required>
                         <option value="">{{ __('Select Variant') }}</option>
                         @foreach($availableVariants as $av)
-                            <option value="{{ $av->id }}">{{ __($av->name) }}</option>
+                            <option value="{{ $av->variant_id }}" 
+                                data-units="{{ $av->units_per_package }}" 
+                                data-items="{{ $av->items_per_unit }}"
+                                data-weight="{{ $av->weight }}"
+                            >{{ __($av->variant->name) }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -21,27 +25,27 @@
                 <!-- Dynamic Inputs based on Type -->
                 @if($product->product_type == 'egg')
                     <div class="col-md-2">
-                        <input type="number" name="units_per_package" placeholder="{{ __('Trays/Carton') }}" class="form-control form-control-sm" required>
+                        <input type="number" name="units_per_package" placeholder="{{ __('Trays/Carton') }}" class="form-control form-control-sm bg-light" readonly>
                     </div>
                     <div class="col-md-2">
-                        <input type="number" name="items_per_unit" placeholder="{{ __('Eggs/Tray') }}" class="form-control form-control-sm" required>
+                        <input type="number" name="items_per_unit" placeholder="{{ __('Eggs/Tray') }}" class="form-control form-control-sm bg-light" readonly>
                     </div>
                     <div class="col-md-2">
                         <input type="number" step="0.01" name="price" placeholder="{{ __('Price/Carton') }}" class="form-control form-control-sm" required>
                     </div>
                 @elseif($product->product_type == 'meat')
                     <div class="col-md-2">
-                        <input type="number" step="0.001" name="weight" placeholder="{{ __('Weight (Kg)') }}" class="form-control form-control-sm" required>
+                        <input type="number" step="0.001" name="weight" placeholder="{{ __('Weight (Kg)') }}" class="form-control form-control-sm bg-light" readonly>
                     </div>
                     <div class="col-md-2">
-                        <input type="number" name="units_per_package" placeholder="{{ __('Trays/Bags') }}" class="form-control form-control-sm" required>
+                        <input type="number" name="units_per_package" placeholder="{{ __('Trays/Bags') }}" class="form-control form-control-sm bg-light" readonly>
                     </div>
                     <div class="col-md-2">
                         <input type="number" step="0.01" name="price" placeholder="{{ __('Price') }}" class="form-control form-control-sm" required>
                     </div>
                 @elseif($product->product_type == 'organics')
                     <div class="col-md-2">
-                        <input type="number" step="0.001" name="weight" placeholder="{{ __('Weight (Kg)') }}" class="form-control form-control-sm" required>
+                        <input type="number" step="0.001" name="weight" placeholder="{{ __('Weight (Kg)') }}" class="form-control form-control-sm bg-light" readonly>
                     </div>
                     <div class="col-md-2">
                         <input type="number" step="0.01" name="price" placeholder="{{ __('Price') }}" class="form-control form-control-sm" required>
@@ -88,26 +92,23 @@
                     <td class="align-middle">{{ __($v->variant->name) }}</td>
                     
                     @if($product->product_type == 'egg')
-                        <td><input type="number" class="form-control form-control-sm" name="units_per_package" value="{{ $v->units_per_package }}" form="update-form-{{ $v->id }}" required></td>
-                        <td><input type="number" class="form-control form-control-sm" name="items_per_unit" value="{{ $v->items_per_unit }}" form="update-form-{{ $v->id }}" required></td>
+                        <td><input type="number" class="form-control form-control-sm bg-light" value="{{ $v->units_per_package }}" disabled></td>
+                        <td><input type="number" class="form-control form-control-sm bg-light" value="{{ $v->items_per_unit }}" disabled></td>
                         <td class="align-middle">{{ $v->units_per_package * $v->items_per_unit }}</td>
                         <td>
-                            <input type="number" step="0.01" class="form-control form-control-sm bg-light" value="{{ $v->price }}" disabled>
-                            <input type="hidden" name="price" value="{{ $v->price }}" form="update-form-{{ $v->id }}">
+                            <input type="number" step="0.01" class="form-control form-control-sm" name="price" value="{{ $v->price }}" form="update-form-{{ $v->id }}" required>
                         </td>
                     @elseif($product->product_type == 'meat')
-                        <td><input type="number" step="0.001" class="form-control form-control-sm" name="weight" value="{{ $v->weight }}" form="update-form-{{ $v->id }}" required></td>
-                        <td><input type="number" class="form-control form-control-sm" name="units_per_package" value="{{ $v->units_per_package }}" form="update-form-{{ $v->id }}" required></td>
+                        <td><input type="number" step="0.001" class="form-control form-control-sm bg-light" value="{{ $v->weight }}" disabled></td>
+                        <td><input type="number" class="form-control form-control-sm bg-light" value="{{ $v->units_per_package }}" disabled></td>
                         <td>
-                            <input type="number" step="0.01" class="form-control form-control-sm bg-light" value="{{ $v->price }}" disabled>
-                            <input type="hidden" name="price" value="{{ $v->price }}" form="update-form-{{ $v->id }}">
+                            <input type="number" step="0.01" class="form-control form-control-sm" name="price" value="{{ $v->price }}" form="update-form-{{ $v->id }}" required>
                         </td>
                         <td class="align-middle">{{ number_format($v->total_price, 2) }}</td>
                     @elseif($product->product_type == 'organics')
-                        <td><input type="number" step="0.001" class="form-control form-control-sm" name="weight" value="{{ $v->weight }}" form="update-form-{{ $v->id }}" required></td>
+                        <td><input type="number" step="0.001" class="form-control form-control-sm bg-light" value="{{ $v->weight }}" disabled></td>
                         <td>
-                            <input type="number" step="0.01" class="form-control form-control-sm bg-light" value="{{ $v->price }}" disabled>
-                            <input type="hidden" name="price" value="{{ $v->price }}" form="update-form-{{ $v->id }}">
+                            <input type="number" step="0.01" class="form-control form-control-sm" name="price" value="{{ $v->price }}" form="update-form-{{ $v->id }}" required>
                         </td>
                         <td class="align-middle">{{ number_format($v->total_price, 2) }}</td>
                     @endif
@@ -140,3 +141,19 @@
         </table>
     </div>
 </div>
+
+<script>
+    // Handle variant selection to populate read-only fields
+    $(document).off('change', '.variant-select2').on('change', '.variant-select2', function() {
+        var selectedOption = $(this).find('option:selected');
+        var form = $(this).closest('form');
+        
+        var units = selectedOption.data('units');
+        var items = selectedOption.data('items');
+        var weight = selectedOption.data('weight');
+        
+        if (units !== undefined && units !== null) form.find('input[name="units_per_package"]').val(units);
+        if (items !== undefined && items !== null) form.find('input[name="items_per_unit"]').val(items);
+        if (weight !== undefined && weight !== null) form.find('input[name="weight"]').val(weight);
+    });
+</script>
